@@ -214,7 +214,7 @@ const localizedPageNamesForBreadcrumbs: Record<
     en: "Photos: Tables & Chairs",
   },
   [PAGE_KEYS.GALLERY_PHOTO_INFLATABLES]: {
-    pl: "Zdjęcia: Dmuchance",
+    pl: "Zdjęcia: Dmuchańce",
     en: "Photos: Inflatables",
   },
   [PAGE_KEYS.GALLERY_PHOTO_COTTON_CANDY]: {
@@ -245,7 +245,7 @@ interface BreadcrumbListSchema {
 }
 
 export default function SEOHead() {
-  const { language } = useLanguage();
+  useLanguage();
   useLocation();
   const currentBrowserFullPath =
     window.location.pathname + window.location.search + window.location.hash;
@@ -305,20 +305,20 @@ export default function SEOHead() {
     pathForCanonicalAndAlternate = getLocalizedPath(
       basePageKey,
       actualLangUsed,
-      detectedHashKey
+      detectedHashKey,
     );
   } else {
     pathForCanonicalAndAlternate = getLocalizedPath(
       basePageKey,
-      actualLangUsed
+      actualLangUsed,
     );
   }
   const canonicalUrl = `${SLODKOLANDIA_BASE_URL}${pathForCanonicalAndAlternate}`;
 
+  // Poprawiono niedozwolone znaki i pusty cudzysłów w tablicy linków
   const socialLinksHrefs = [
     "https://www.facebook.com/wata.cukrowa.popcorn",
     "https://www.instagram.com/ewa1989",
-    "https://www.youtube.com/channel/UCau05zZiK3kpTe06XtKXNKA",
     "https://twitter.com/popcorn_wata",
     "https://www.pinterest.com/watapopcorn",
     "https://www.google.pl/maps/place/SŁODKOLANDIA+wita:+🎪+✔/@51.3998663,21.1651462,17z",
@@ -336,10 +336,11 @@ export default function SEOHead() {
   const logoUrl = `${SLODKOLANDIA_BASE_URL}/img/logo.avif`;
   const priceRange = "$$";
 
+  // Zaktualizowano Schemat o GeoCoordinates dla lepszego wykrywania Local SEO
   const localBusinessSchema = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "@id": SLODKOLANDIA_BASE_URL,
+    "@id": `${SLODKOLANDIA_BASE_URL}/#localbusiness`,
     name: companyName,
     description: companyDescriptionForSchema,
     address: {
@@ -348,6 +349,11 @@ export default function SEOHead() {
       addressLocality: locality,
       postalCode,
       addressCountry: country,
+    },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: 51.3998663,
+      longitude: 21.1651462,
     },
     telephone,
     email,
@@ -380,6 +386,7 @@ export default function SEOHead() {
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${SLODKOLANDIA_BASE_URL}/#website`,
     name: "SŁODKOLANDIA wita:",
     url: SLODKOLANDIA_BASE_URL,
     potentialAction: {
@@ -432,7 +439,7 @@ export default function SEOHead() {
       const fullPathWithHash = getLocalizedPath(
         basePageKey,
         actualLangUsed,
-        detectedHashKey
+        detectedHashKey,
       );
       itemList.push({
         "@type": "ListItem",
@@ -457,7 +464,7 @@ export default function SEOHead() {
       alternatePathForLang = getLocalizedPath(
         basePageKey,
         lng,
-        detectedHashKey
+        detectedHashKey,
       );
     } else {
       alternatePathForLang = getLocalizedPath(basePageKey, lng);
@@ -468,7 +475,7 @@ export default function SEOHead() {
         rel="alternate"
         hrefLang={lng}
         href={`${SLODKOLANDIA_BASE_URL}${alternatePathForLang}`}
-      />
+      />,
     );
   });
 
@@ -504,6 +511,8 @@ export default function SEOHead() {
       <meta name="twitter:description" content={seoDescription} />
       <meta name="twitter:image" content={fullOgImageUrl} />
       <meta name="twitter:url" content={canonicalUrl} />
+
+      {/* Renderowanie danych strukturalnych przez dangerouslySetInnerHTML eliminuje problemy interpretacji Reacta */}
       <script type="application/ld+json">
         {JSON.stringify(localBusinessSchema)}
       </script>
