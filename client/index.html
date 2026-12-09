@@ -28,7 +28,7 @@
       property="og:image:secure_url"
       content="https://www.slodkolandia.cba.pl/img/f/6.jpg"
     />
-    <meta property="og:image:type" content="image/jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="pl_PL" />
@@ -84,17 +84,36 @@
       media="print"
       onload="this.media='all'"
     />
+    <link rel="ard" type="application/json" href="/.well-known/ard.json" />
+    <link rel="preload" as="image" href="/img/n/32.avif" fetchpriority="high" />
     <script>
-      (function (w, d, s, l, i) {
-        w[l] = w[l] || [];
-        w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-        var f = d.getElementsByTagName(s)[0],
-          j = d.createElement(s),
-          dl = l != "dataLayer" ? "&l=" + l : "";
-        j.async = true;
-        j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
-        f.parentNode.insertBefore(j, f);
-      })(window, document, "script", "dataLayer", "GTM-TZWVLFQZ");
+      (function (w, d, i) {
+        var loaded = false;
+        function loadGTM() {
+          if (loaded) return;
+          loaded = true;
+          ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (ev) {
+            w.removeEventListener(ev, loadGTM, { passive: true });
+          });
+          w.dataLayer = w.dataLayer || [];
+          w.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+          var f = d.getElementsByTagName("script")[0],
+            j = d.createElement("script");
+          j.async = true;
+          j.src = "https://www.googletagmanager.com/gtm.js?id=" + i;
+          f.parentNode.insertBefore(j, f);
+        }
+        ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (ev) {
+          w.addEventListener(ev, loadGTM, { passive: true, once: true });
+        });
+        w.addEventListener("load", function () {
+          if ("requestIdleCallback" in w) {
+            w.requestIdleCallback(function () { setTimeout(loadGTM, 3500); }, { timeout: 4500 });
+          } else {
+            setTimeout(loadGTM, 4500);
+          }
+        }, { once: true });
+      })(window, document, "GTM-TZWVLFQZ");
     </script>
   </head>
   <body>

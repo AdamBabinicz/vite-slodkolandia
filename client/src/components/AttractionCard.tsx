@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Info } from "lucide-react";
 import { Attraction } from "@/data/attractions";
-import Modal from "./Modal";
-import { motion } from "framer-motion";
+const Modal = lazy(() => import("./Modal"));
 import { useLanguage } from "@/hooks/useLanguage";
 
 interface AttractionCardProps {
@@ -94,19 +93,18 @@ export default function AttractionCard({
 
   return (
     <>
-      <motion.div
-        initial={{ opacity: 0, y: 50 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: index * 0.1 }}
-      >
+      <div className="h-full">
         <Card className="card-hover cursor-pointer group h-full flex flex-col">
           <CardContent className="p-0 flex-grow flex flex-col">
             <div className="relative overflow-hidden rounded-t-lg">
               <img
                 src={attraction.images[0]}
                 alt={translatedName}
+                width={600}
+                height={450}
                 className="w-full h-60 md:h-72 object-cover group-hover:scale-105 transition-transform duration-300"
                 loading="lazy"
+                decoding="async"
               />
               <div className="absolute top-3 left-3">
                 <Badge
@@ -156,13 +154,17 @@ export default function AttractionCard({
             </div>
           </CardContent>
         </Card>
-      </motion.div>
+            </div>
 
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        attraction={attraction}
-      />
+      {isModalOpen && (
+        <Suspense fallback={null}>
+          <Modal
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+            attraction={attraction}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

@@ -125,9 +125,9 @@ export default function Kontakt() {
                   <Phone className="h-8 w-8 text-white" />
                 </div>
               </div>
-              <h2 className="text-2xl md:text-4xl font-bold text-slate-800 mb-6">
+              <h1 className="text-2xl md:text-4xl font-bold text-slate-800 mb-6">
                 {t("contactPage.heroTitle")}
-              </h2>
+              </h1>
               <p className="text-xl text-slate-600 max-w-3xl mx-auto mb-8">
                 {t("contactPage.heroDescription")}
               </p>

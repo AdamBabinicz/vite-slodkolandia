@@ -298,7 +298,7 @@ export default function SEOHead() {
     ? `${SLODKOLANDIA_BASE_URL}${
         ogImageRelative.startsWith("/") ? "" : "/"
       }${ogImageRelative}`
-    : `${SLODKOLANDIA_BASE_URL}/img/og-default-fallback.png`;
+    : `${SLODKOLANDIA_BASE_URL}/img/n/32.jpg`;
 
   let pathForCanonicalAndAlternate: string;
   if (detectedHashKey) {

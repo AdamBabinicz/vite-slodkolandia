@@ -29,7 +29,6 @@ import {
   defaultLang,
   getInternalRoutePath,
 } from "@/config/paths";
-import { AnimatePresence, motion } from "framer-motion";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -38,53 +37,12 @@ export default function Navbar() {
 
   const { language, setLanguage: setContextLanguage, t } = useLanguage();
   const navRef = useRef<HTMLElement>(null);
-  const [scrollbarWidth, setScrollbarWidth] = useState(0);
-
-  useEffect(() => {
-    const calculateScrollbarWidth = () => {
-      const width = window.innerWidth - document.documentElement.clientWidth;
-      setScrollbarWidth(width > 0 ? width : 0);
-    };
-    calculateScrollbarWidth();
-    window.addEventListener("resize", calculateScrollbarWidth);
-    return () => window.removeEventListener("resize", calculateScrollbarWidth);
-  }, []);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  useEffect(() => {
-    const body = document.body;
-    const navElement = navRef.current;
-    if (!navElement || scrollbarWidth === undefined) return;
-    const initialNavRight = navElement.style.right || "";
-    const initialNavPaddingRight = navElement.style.paddingRight || "";
-
-    const observer = new MutationObserver(() => {
-      const bodyIsLocked = body.style.overflow === "hidden";
-      const bodyHasSufficientPadding =
-        (parseFloat(body.style.paddingRight) || 0) >= scrollbarWidth;
-
-      if (bodyIsLocked && !bodyHasSufficientPadding && scrollbarWidth > 0) {
-        navElement.style.right = `${scrollbarWidth}px`;
-        navElement.style.paddingRight = "0px";
-      } else {
-        navElement.style.right = initialNavRight;
-        navElement.style.paddingRight = initialNavPaddingRight;
-      }
-    });
-    observer.observe(body, { attributes: true, attributeFilter: ["style"] });
-    return () => {
-      observer.disconnect();
-      if (navElement) {
-        navElement.style.right = initialNavRight;
-        navElement.style.paddingRight = initialNavPaddingRight;
-      }
-    };
-  }, [scrollbarWidth]);
 
   const closeMobileMenu = () => {
     if (isMobileMenuOpen) {
@@ -162,8 +120,11 @@ export default function Navbar() {
                 <img
                   src="/img/logo.avif"
                   alt={t("hero.title")}
+                  width={40}
+                  height={40}
                   className="w-10 h-10"
-                  loading="lazy"
+                  loading="eager"
+                  decoding="async"
                 />
                 <span className="brand-title text-xl font-bold text-slate-800 dark:text-white whitespace-nowrap">
                   <span className="brand-main">
@@ -323,8 +284,7 @@ export default function Navbar() {
                       <img
                         src="/qr-opinia.png"
                         alt={t("reviewModal.qrAlt")}
-                        className="w-48 h-48"
-                      />
+                        className="w-48 h-48" width={192} height={192} loading="lazy" decoding="async" />
                     </div>
                     <p className="text-sm text-gray-600 dark:text-gray-100 text-center">
                       {t("reviewModal.qrLabelLine1")}
@@ -370,15 +330,8 @@ export default function Navbar() {
           </div>
         </div>
 
-        <AnimatePresence>
-          {isMobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="lg:hidden fixed inset-x-0 top-16 z-40 bg-white/95 dark:bg-slate-900/95 overflow-y-auto max-h-[calc(100vh-4rem)]"
-            >
+        {isMobileMenuOpen && (
+          <div className="lg:hidden fixed inset-x-0 top-16 z-40 bg-white/95 dark:bg-slate-900/95 overflow-y-auto max-h-[calc(100vh-4rem)]">
               <div className="px-4 pt-2 pb-24 space-y-1">
                 <WouterLink href={navLinkHref(PAGE_KEYS.HOME)}>
                   <Button
@@ -520,22 +473,15 @@ export default function Navbar() {
                   </a>
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </nav>
-      <AnimatePresence>
-        {isReviewModalOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/10 z-[55]"
-            onClick={() => setIsReviewModalOpen(false)}
-          />
+          </div>
         )}
-      </AnimatePresence>
+      </nav>
+      {isReviewModalOpen && (
+        <div
+          className="fixed inset-0 bg-black/10 z-[55]"
+          onClick={() => setIsReviewModalOpen(false)}
+        />
+      )}
     </>
   );
 }

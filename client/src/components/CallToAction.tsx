@@ -1,7 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Phone, Calendar, Star } from "lucide-react";
-import { motion } from "framer-motion";
 import { useLanguage } from "@/hooks/useLanguage";
 // Importujemy potrzebne funkcje i stałe
 import { getInternalRoutePath, PAGE_KEYS } from "@/config/paths";
@@ -23,10 +22,7 @@ export default function CallToAction({
 
   if (variant === "secondary") {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+      <div
         className={`bg-gradient-to-r from-sky-50 to-emerald-50 rounded-xl p-6 ${className}`}
       >
         <div className="text-center">
@@ -55,15 +51,12 @@ export default function CallToAction({
             </Link>
           </div>
         </div>
-      </motion.div>
+      </div>
     );
   }
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 50 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
+    <section
       className={`py-20 bg-gradient-to-br from-sky-500 to-emerald-500 ${className}`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -97,6 +90,6 @@ export default function CallToAction({
           </div>
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

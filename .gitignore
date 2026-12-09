@@ -5,3 +5,15 @@ server/public
 vite.config.ts.*
 *.tar.gz
 *.txt
+!client/public/robots.txt
+!client/public/llms.txt
+!llms.txt
+
+# Build, backup nieużywanych zdjęć i raporty testów
+_backup/
+attached_assets/
+test-results/
+playwright-report/
+blob-report/
+.env
+*.log

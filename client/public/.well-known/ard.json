@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "name": "SŁODKOLANDIA wita:",
+  "description": "Wypożyczalnia atrakcji imprezowych: namioty imprezowe, stoły, krzesła, zamki i zjeżdżalnie dmuchane, wata cukrowa, popcorn, fontanny czekoladowe (Radom, Warszawa, Lublin i okolice).",
+  "url": "https://www.slodkolandia.cba.pl",
+  "documentation": "https://www.slodkolandia.cba.pl/llms.txt",
+  "sitemap": "https://www.slodkolandia.cba.pl/sitemap.xml",
+  "contact": {
+    "email": "mariuszek1989poczta@wp.pl",
+    "telephone": "+48531890827",
+    "address": "ul. Żeromskiego 95/97, 26-610 Radom, Polska"
+  },
+  "languages": [
+    "pl",
+    "en"
+  ],
+  "endpoints": [
+    {
+      "name": "Strona główna",
+      "url": "https://www.slodkolandia.cba.pl/"
+    },
+    {
+      "name": "Oferta",
+      "url": "https://www.slodkolandia.cba.pl/oferta"
+    },
+    {
+      "name": "Cennik",
+      "url": "https://www.slodkolandia.cba.pl/cennik"
+    },
+    {
+      "name": "Galeria",
+      "url": "https://www.slodkolandia.cba.pl/galeria"
+    },
+    {
+      "name": "Opinie klientów",
+      "url": "https://www.slodkolandia.cba.pl/opinie-klientow"
+    },
+    {
+      "name": "O nas",
+      "url": "https://www.slodkolandia.cba.pl/o-nas"
+    },
+    {
+      "name": "Kontakt",
+      "url": "https://www.slodkolandia.cba.pl/kontakt"
+    }
+  ]
+}

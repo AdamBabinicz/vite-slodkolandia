@@ -1492,11 +1492,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const [language, setLanguageState] = useState<Language>(appDefaultLang);
-  const [isLanguageInitialized, setIsLanguageInitialized] = useState(false);
-
-  useEffect(() => {
-    setIsLanguageInitialized(true);
-  }, []);
+  const [isLanguageInitialized] = useState(true);
 
   const setLanguage = (
     newLang: Language,

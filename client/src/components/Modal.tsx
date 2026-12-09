@@ -20,29 +20,13 @@ export default function Modal({ isOpen, onClose, attraction }: ModalProps) {
   const { t, language } = useLanguage();
 
   useEffect(() => {
-    const body = document.body;
-    if (isOpen) {
-      const originalOverflow = window.getComputedStyle(body).overflow;
-      const originalPaddingRight = window.getComputedStyle(body).paddingRight;
-      const scrollbarWidth =
-        window.innerWidth - document.documentElement.clientWidth;
-
-      body.style.overflow = "hidden";
-      if (scrollbarWidth > 0) {
-        body.style.paddingRight = `${
-          parseFloat(originalPaddingRight || "0") + scrollbarWidth
-        }px`;
-      }
-      body.setAttribute("data-modal-scroll-locked", "true");
-
-      return () => {
-        body.style.overflow = originalOverflow;
-        if (scrollbarWidth > 0) {
-          body.style.paddingRight = originalPaddingRight;
-        }
-        body.removeAttribute("data-modal-scroll-locked");
-      };
-    }
+    if (!isOpen) return;
+    document.body.classList.add("overflow-hidden");
+    document.body.setAttribute("data-modal-scroll-locked", "true");
+    return () => {
+      document.body.classList.remove("overflow-hidden");
+      document.body.removeAttribute("data-modal-scroll-locked");
+    };
   }, [isOpen]);
 
   const getIconElement = (iconClass: string) => {

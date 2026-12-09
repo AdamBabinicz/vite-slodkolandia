@@ -34,8 +34,11 @@ export default function Footer() {
                   <img
                     src="/img/logo.avif"
                     alt="Logo Słodkolandia wita:"
+                    width={24}
+                    height={24}
                     className="w-6 h-6"
                     loading="lazy"
+                    decoding="async"
                   />
                 </span>
               </div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { Suspense, lazy, useEffect, useRef } from "react";
 import { Switch, Route, useLocation, Router as WouterRouter } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { HelmetProvider } from "react-helmet-async";
@@ -9,15 +9,16 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ScrollToTopButton from "./components/ScrollToTopButton";
 import Home from "./pages/Home";
-import Oferta from "./pages/Oferta";
-import Opinie from "./pages/Opinie";
-import Galeria from "./pages/Galeria";
-import Cennik from "./pages/Cennik";
-import Kontakt from "./pages/Kontakt";
-import ONas from "./pages/ONas";
-import Regulamin from "@/components/Regulamin";
-import PolitykaPrywatnosci from "@/components/PolitykaPrywatnosci";
-import NotFound from "./pages/not-found";
+
+const Oferta = lazy(() => import("./pages/Oferta"));
+const Opinie = lazy(() => import("./pages/Opinie"));
+const Galeria = lazy(() => import("./pages/Galeria"));
+const Cennik = lazy(() => import("./pages/Cennik"));
+const Kontakt = lazy(() => import("./pages/Kontakt"));
+const ONas = lazy(() => import("./pages/ONas"));
+const Regulamin = lazy(() => import("@/components/Regulamin"));
+const PolitykaPrywatnosci = lazy(() => import("@/components/PolitykaPrywatnosci"));
+const NotFound = lazy(() => import("./pages/not-found"));
 import { LanguageProvider, useLanguage } from "@/hooks/useLanguage";
 import {
   getLocalizedPath,
@@ -185,7 +186,8 @@ function LanguageRouterLogic() {
 function AppRoutes() {
   const { language } = useLanguage();
   return (
-    <Switch>
+    <Suspense fallback={<div className="min-h-screen" />}>
+      <Switch>
       <Route
         path={getInternalRoutePath(PAGE_KEYS.HOME, language)}
         component={Home}
@@ -223,7 +225,8 @@ function AppRoutes() {
         component={Opinie}
       />
       <Route component={NotFound} />
-    </Switch>
+      </Switch>
+    </Suspense>
   );
 }
 

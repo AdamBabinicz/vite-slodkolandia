@@ -8,9 +8,7 @@ import {
   Shield,
   Clock,
   Heart,
-  ChevronDown,
 } from "lucide-react";
-import { motion } from "framer-motion";
 import AttractionCard from "@/components/AttractionCard";
 import CallToAction from "@/components/CallToAction";
 import { attractions } from "@/data/attractions";
@@ -20,14 +18,19 @@ import { PAGE_KEYS, getInternalRoutePath } from "@/config/paths";
 
 export default function Home() {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [mountExtraSlides, setMountExtraSlides] = useState(false);
   const { t, language } = useLanguage();
 
   useEffect(() => {
+    const prepTimer = setTimeout(() => setMountExtraSlides(true), 4200);
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % heroImages.length);
     }, 5000);
 
-    return () => clearInterval(timer);
+    return () => {
+      clearTimeout(prepTimer);
+      clearInterval(timer);
+    };
   }, []);
 
   const featuredAttractions = attractions.slice(0, 6);
@@ -39,30 +42,33 @@ export default function Home() {
     <>
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
-          {heroImages.map((image, index) => (
-            <div
-              key={index}
-              className={`absolute inset-0 transition-opacity duration-1000 ${
-                index === currentSlide ? "opacity-100" : "opacity-0"
-              }`}
-            >
-              <img
-                src={image}
-                alt={`Event setup ${index + 1}`}
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 hero-gradient"></div>
-            </div>
-          ))}
+          {heroImages.map((image, index) => {
+            if (index > 0 && !mountExtraSlides) return null;
+            return (
+              <div
+                key={index}
+                className={`absolute inset-0 transition-opacity duration-1000 ${
+                  index === currentSlide ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                <img
+                  src={image}
+                  alt={`Event setup ${index + 1}`}
+                  width={1280}
+                  height={960}
+                  className="w-full h-full object-cover"
+                  loading={index === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                />
+                <div className="absolute inset-0 hero-gradient"></div>
+              </div>
+            );
+          })}
         </div>
 
         <div className="relative z-10 text-center text-white px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
+          <div>
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight">
               <span className="brand-title-home-main">
                 {t("hero.title")?.split(" wita:")[0]}
@@ -100,34 +106,20 @@ export default function Home() {
                 </Button>
               </Link>
             </div>
-          </motion.div>
+          </div>
         </div>
-
-        <motion.div
-          className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
-        >
-          {/* <ChevronDown className="h-8 w-8 text-white opacity-70" /> */}
-        </motion.div>
       </section>
 
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            className="text-center mb-16"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-          >
+          <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-slate-800 mb-4">
               {t("services.title")}
             </h2>
             <p className="text-xl text-slate-600 max-w-3xl mx-auto">
               {t("services.description")}
             </p>
-          </motion.div>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {featuredAttractions.map((attraction, index) => (
@@ -139,13 +131,7 @@ export default function Home() {
             ))}
           </div>
 
-          <motion.div
-            className="text-center mt-12"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            viewport={{ once: true }}
-          >
+          <div className="text-center mt-12">
             <Link href={offerPathForLink}>
               <Button
                 size="lg"
@@ -154,26 +140,20 @@ export default function Home() {
                 {t("services.seeAll")}
               </Button>
             </Link>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       <section className="py-20 bg-gradient-to-br from-sky-50 to-emerald-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            className="text-center mb-16"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-          >
+          <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-slate-800 mb-4">
               {t("whyUs.title")}
             </h2>
             <p className="text-xl text-slate-600 max-w-3xl mx-auto">
               {t("whyUs.description")}
             </p>
-          </motion.div>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
@@ -202,14 +182,7 @@ export default function Home() {
                 color: "bg-purple-100",
               },
             ].map((feature, index) => (
-              <motion.div
-                key={index}
-                className="text-center"
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                viewport={{ once: true }}
-              >
+              <div key={index} className="text-center">
                 <div
                   className={`w-20 h-20 ${feature.color} rounded-full flex items-center justify-center mx-auto mb-6`}
                 >
@@ -219,7 +192,7 @@ export default function Home() {
                   {t(feature.titleKey)}
                 </h3>
                 <p className="text-slate-600">{t(feature.descriptionKey)}</p>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -236,21 +209,14 @@ export default function Home() {
               { number: "11", labelKey: "home.stats.yearsExperience" },
               { number: "100 km", labelKey: "home.stats.serviceRadius" },
             ].map((stat, index) => (
-              <motion.div
-                key={index}
-                className="text-center"
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                viewport={{ once: true }}
-              >
+              <div key={index} className="text-center">
                 <div className="text-3xl md:text-4xl font-bold text-sky-700 mb-2">
                   {stat.number}
                 </div>
                 <div className="text-slate-600 text-sm md:text-base">
                   {t(stat.labelKey)}
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>

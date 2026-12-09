@@ -137,9 +137,9 @@ export default function Oferta() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
             >
-              <h2 className="text-2xl md:text-4xl font-bold text-slate-800 dark:text-white mb-6">
+              <h1 className="text-2xl md:text-4xl font-bold text-slate-800 dark:text-white mb-6">
                 {t("offerPage.heroTitle")}
-              </h2>
+              </h1>
               <p className="text-lg md:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">
                 {t("offerPage.heroDescription")}
               </p>

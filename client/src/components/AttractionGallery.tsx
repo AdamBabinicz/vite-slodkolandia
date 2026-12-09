@@ -38,8 +38,7 @@ export default function AttractionGallery({
                 src={image}
                 alt={`${title} - zdjęcie ${index + 1}`}
                 className="w-full h-80 object-cover group-hover:scale-110 transition-transform duration-300"
-                loading="lazy"
-              />
+                width={800} height={600} loading="lazy" decoding="async" />
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-center justify-center">
                 <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                   <div className="bg-white/90 rounded-full p-3">

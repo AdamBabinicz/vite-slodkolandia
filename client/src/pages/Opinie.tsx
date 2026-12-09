@@ -40,7 +40,7 @@ const ReviewCard = ({
     <blockquote className="text-muted-foreground dark:text-slate-300 italic flex-grow">
       "{text}"
     </blockquote>
-    <p className="text-xs text-slate-400 mt-4 text-right">{source}</p>
+    <p className="text-xs text-slate-600 dark:text-slate-300 mt-4 text-right">{source}</p>
   </motion.div>
 );
 
@@ -126,9 +126,9 @@ export default function Opinie() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
             >
-              <h2 className="text-3xl md:text-4xl font-bold text-slate-800 dark:text-white mb-6">
+              <h1 className="text-3xl md:text-4xl font-bold text-slate-800 dark:text-white mb-6">
                 {t("reviews.pageTitle")}
-              </h2>
+              </h1>
               <p className="text-lg md:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
                 {t("reviews.pageSubtitle")}
               </p>

@@ -1,16 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset
-      xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-            http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-<!-- created with Free Online Sitemap Generator www.xml-sitemaps.com -->
-
-
-<url>
-  <loc>https://www.slodkolandia.cba.pl/</loc>
-  <lastmod>2025-06-03T10:06:38+00:00</lastmod>
-</url>
-
-
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.slodkolandia.cba.pl/</loc><lastmod>2026-12-09</lastmod><priority>1.0</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/oferta</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/cennik</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/galeria</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/opinie-klientow</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/o-nas</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/kontakt</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/regulamin</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/polityka-prywatnosci</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/en</loc><lastmod>2026-12-09</lastmod><priority>1.0</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/en/offer</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/en/pricing</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/en/gallery</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/en/client-reviews</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/en/about-us</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/en/contact</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/en/terms-of-service</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.slodkolandia.cba.pl/en/privacy-policy</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
 </urlset>

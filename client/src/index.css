@@ -11,12 +11,12 @@
   --card-foreground: 240 10% 3.9%;
   --popover: 0 0% 100%;
   --popover-foreground: 240 10% 3.9%;
-  --primary: 207 90% 54%;
+  --primary: 207 90% 36%;
   --primary-foreground: 210 20% 98%;
   --secondary: 240 4.8% 95.9%;
   --secondary-foreground: 240 5.9% 10%;
   --muted: 240 4.8% 95.9%;
-  --muted-foreground: 240 3.8% 46.1%;
+  --muted-foreground: 240 4.5% 38%;
   --accent: 158 84% 41%;
   --accent-foreground: 0 0% 98%;
   --destructive: 0 84.2% 60.2%;
@@ -60,7 +60,7 @@
   }
   html {
     scroll-behavior: smooth;
-    /* scrollbar-gutter: stable; */
+    scrollbar-gutter: stable;
     overflow-x: hidden;
   }
   body {
@@ -117,8 +117,7 @@
     color: hsl(var(--foreground));
   }
 
-  .dark nav.bg-slate-900,
-  .dark nav.bg-slate-900\/95 {
+  .dark nav[class*="bg-slate-900"] {
     background: linear-gradient(
       135deg,
       hsl(var(--muted)) 0%,

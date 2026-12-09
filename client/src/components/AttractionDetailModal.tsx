@@ -152,8 +152,7 @@ export default function AttractionDetailModal({
                   src={img}
                   alt={`${attraction.name} - ${index + 1}`}
                   className="rounded-md object-cover aspect-video w-full h-full"
-                  loading="lazy"
-                />
+                  width={600} height={450} loading="lazy" decoding="async" />
               ))}
             </div>
           </div>

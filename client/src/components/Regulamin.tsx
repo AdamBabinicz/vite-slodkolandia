@@ -1,6 +1,5 @@
 import React from "react";
 import { motion } from "framer-motion";
-import SEOHead from "@/components/SEOHead";
 import { useLanguage } from "@/hooks/useLanguage";
 import { FileText, Info } from "lucide-react";
 import { getLocalizedPath, PAGE_KEYS } from "@/config/paths"; //
@@ -40,11 +39,6 @@ export default function Regulamin() {
 
   return (
     <>
-      <SEOHead
-        title={t("seo.termsTitle")}
-        description={t("seo.termsDescription")}
-        canonical={getLocalizedPath(PAGE_KEYS.TERMS, language)}
-      />
       <div className="pt-16">
         <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-800 dark:to-slate-400">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -59,9 +53,9 @@ export default function Regulamin() {
                   <FileText className="h-8 w-8 text-white" />
                 </div>
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold text-slate-800 dark:text-slate-100 mb-3">
+              <h1 className="text-3xl md:text-4xl font-bold text-slate-800 dark:text-slate-100 mb-3">
                 {t("termsPage.title")}
-              </h2>
+              </h1>
               <p className="text-sm text-slate-500 dark:text-slate-200">
                 {t("termsPage.lastUpdated")}
               </p>

@@ -110,14 +110,15 @@ export default function Galeria() {
             console.log(
               `[Galeria initial load] Scrolling to element id="${hashFromUrl}"`
             );
-            const navbarElement = document.querySelector("nav");
-            const navbarHeight = navbarElement ? navbarElement.offsetHeight : 0;
-            const yOffset = -(navbarHeight + 24);
-            const y =
-              element.getBoundingClientRect().top +
-              window.pageYOffset +
-              yOffset;
-            window.scrollTo({ top: y, behavior: "smooth" });
+            requestAnimationFrame(() => {
+              const navbarElement = document.querySelector("nav");
+              const navbarHeight = navbarElement ? navbarElement.offsetHeight : 0;
+              const y =
+                element.getBoundingClientRect().top +
+                window.scrollY -
+                (navbarHeight + 24);
+              window.scrollTo({ top: y, behavior: "smooth" });
+            });
           } else {
             console.warn(
               `[Galeria initial load] Element with id="${hashFromUrl}" not found for scrolling.`
@@ -140,17 +141,17 @@ export default function Galeria() {
   const handleFilterButtonClick = (filterId: string) => {
     setActiveCategory(filterId);
     // Jeśli chcesz przewinąć do góry sekcji galerii po zmianie filtra:
-    const galleryContainer = document.getElementById("gallery-content-area");
-    if (galleryContainer) {
+    requestAnimationFrame(() => {
+      const galleryContainer = document.getElementById("gallery-content-area");
+      if (!galleryContainer) return;
       const navbarElement = document.querySelector("nav");
       const navbarHeight = navbarElement ? navbarElement.offsetHeight : 0;
-      const yOffset = -(navbarHeight + 0); // Możesz dostosować offset
       const y =
         galleryContainer.getBoundingClientRect().top +
-        window.pageYOffset +
-        yOffset;
+        window.scrollY -
+        navbarHeight;
       window.scrollTo({ top: y, behavior: "smooth" });
-    }
+    });
   };
 
   return (
@@ -175,9 +176,9 @@ export default function Galeria() {
                   <Images className="h-8 w-8 text-white" />
                 </div>
               </div>
-              <h2 className="text-4xl md:text-5xl font-bold text-slate-800 dark:text-white mb-6">
+              <h1 className="text-4xl md:text-5xl font-bold text-slate-800 dark:text-white mb-6">
                 {t("galleryPage.heroTitle")}
-              </h2>
+              </h1>
               <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">
                 {t("galleryPage.heroDescription")}
               </p>
@@ -218,7 +219,7 @@ export default function Galeria() {
                       }
                       className={`ml-2 ${
                         activeCategory === category.id
-                          ? "border-primary-foreground/50 text-primary-foreground/80"
+                          ? "border-white/75 text-white"
                           : "bg-muted text-muted-foreground dark:bg-slate-700 dark:text-slate-300"
                       }`}
                     >

@@ -134,9 +134,9 @@ export default function Cennik() {
                   <Calculator className="h-8 w-8 text-white" />
                 </div>
               </div>
-              <h2 className="text-2xl md:text-4xl font-bold text-slate-800 dark:text-white mb-6">
+              <h1 className="text-2xl md:text-4xl font-bold text-slate-800 dark:text-white mb-6">
                 {t("pricingPage.heroTitle")}
-              </h2>
+              </h1>
               <p className="text-lg md:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">
                 {t("pricingPage.heroDescription")}
               </p>

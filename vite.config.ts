@@ -1,26 +1,40 @@
-// vite.config.ts
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
-import { fileURLToPath } from "url"; // Dodaj ten import
+import { fileURLToPath } from "url";
 
-// Uzyskaj __dirname dla modułów ES
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export default defineConfig({
-  // Jeśli zakładasz, że index.html i src są w folderze 'client'
   root: "client",
   plugins: [react()],
   resolve: {
     alias: {
-      // Alias @ będzie teraz odnosił się do 'client/src'
       "@": path.resolve(__dirname, "client/src"),
     },
   },
   build: {
-    // Domyślnie Vite zbuduje pliki do 'client/dist'.
-    // Ustawienie outDir, aby pasowało do struktury, gdzie serwer jest w głównym 'dist'
-    outDir: path.resolve(__dirname, "dist/client"), // Buduje do SweetLand/dist/client
+    outDir: path.resolve(__dirname, "dist/client"),
+    emptyOutDir: true,
+    sourcemap: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+          if (id.includes("framer-motion")) return "vendor-motion";
+          if (id.includes("lucide-react") || id.includes("react-icons")) return "vendor-icons";
+          if (id.includes("@radix-ui")) return "vendor-radix";
+          if (
+            id.includes("/react/") || id.includes("\\react\\") ||
+            id.includes("/react-dom/") || id.includes("\\react-dom\\") ||
+            id.includes("/scheduler/") || id.includes("\\scheduler\\") ||
+            id.includes("wouter") || id.includes("react-helmet-async")
+          ) {
+            return "vendor-react";
+          }
+        },
+      },
+    },
   },
 });

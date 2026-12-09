@@ -1,0 +1,89 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const DIST = path.resolve(process.cwd(), "dist/client");
+let errors = 0;
+
+function fail(msg) {
+  console.error("❌", msg);
+  errors++;
+}
+function ok(msg) {
+  console.log("✅", msg);
+}
+
+if (!fs.existsSync(DIST)) {
+  console.error("Brak dist/client — najpierw uruchom npm run build.");
+  process.exit(1);
+}
+
+// 1. index.html
+const html = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
+if (!html.includes('<link rel="ard"') || !html.includes("/.well-known/ard.json")) {
+  fail("Brak linku rel=ard w dist/client/index.html");
+} else ok("index.html ma link ARD");
+
+if (html.includes("vendor-motion")) {
+  fail("vendor-motion nadal obecny w modulepreload index.html");
+} else ok("Brak vendor-motion w modulepreload na starcie /");
+
+if (!html.includes('rel="preload" as="image"')) {
+  fail("Brak preload głównego zdjęcia Hero");
+} else ok("Preload zdjęcia Hero obecny");
+
+// 2. ARD / SEO / Manifest
+const ardPath = path.join(DIST, ".well-known/ard.json");
+try {
+  const ard = JSON.parse(fs.readFileSync(ardPath, "utf8"));
+  if (!ard.name || !ard.url || !Array.isArray(ard.endpoints)) throw new Error("niekompletne pola");
+  ok(`.well-known/ard.json poprawny (${ard.endpoints.length} endpointów)`);
+} catch (e) {
+  fail(`.well-known/ard.json błąd: ${e.message}`);
+}
+
+for (const reqFile of ["robots.txt", "sitemap.xml", "llms.txt", ".htaccess", "site.webmanifest"]) {
+  const fp = path.join(DIST, reqFile);
+  if (!fs.existsSync(fp)) fail(`Brak pliku ${reqFile} w dist/client`);
+  else ok(`Obecny ${reqFile}`);
+}
+
+try {
+  const manifest = JSON.parse(fs.readFileSync(path.join(DIST, "site.webmanifest"), "utf8"));
+  for (const ic of manifest.icons || []) {
+    const iconFile = path.join(DIST, ic.src.replace(/^\//, ""));
+    if (!fs.existsSync(iconFile)) fail(`Brak ikony z manifestu: ${ic.src}`);
+  }
+  ok("Wszystkie ikony z site.webmanifest istnieją");
+} catch (e) {
+  fail(`Błąd site.webmanifest: ${e.message}`);
+}
+
+// 3. Budżet wagowy zasobów
+let totalBytes = 0;
+let fileCount = 0;
+let maxImg = { file: "", bytes: 0 };
+function walk(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full);
+    else {
+      fileCount++;
+      const sz = fs.statSync(full).size;
+      if (!full.endsWith(".map")) totalBytes += sz;
+      if (/\.(avif|webp|jpe?g|png|gif)$/i.test(entry.name) && sz > maxImg.bytes) {
+        maxImg = { file: path.relative(DIST, full), bytes: sz };
+      }
+      if (/\.gif$/i.test(entry.name)) fail(`Ciężki GIF w dist/client: ${full}`);
+    }
+  }
+}
+walk(DIST);
+ok(`dist/client bez .map: ${(totalBytes / (1024 * 1024)).toFixed(2)} MB (${fileCount} plików)`);
+if (maxImg.bytes > 220 * 1024) fail(`Największy obraz przekracza 220 KiB: ${maxImg.file} (${(maxImg.bytes / 1024).toFixed(1)} KiB)`);
+else ok(`Największy obraz w normie: ${maxImg.file} (${(maxImg.bytes / 1024).toFixed(1)} KiB)`);
+
+if (errors > 0) {
+  console.error(`\nAudyt zakończony z ${errors} błędami.`);
+  process.exit(1);
+}
+console.log("\n🎉 Audyt dist/client zaliczony w 100%!");
