@@ -35,10 +35,24 @@ if (!html.includes('rel="preload" as="image"')) {
 const ardPath = path.join(DIST, ".well-known/ard.json");
 try {
   const ard = JSON.parse(fs.readFileSync(ardPath, "utf8"));
+  if (typeof ard.specVersion !== "string" || !Array.isArray(ard.entries)) {
+    throw new Error("brak wymaganych pol specVersion lub entries[]");
+  }
   if (!ard.name || !ard.url || !Array.isArray(ard.endpoints)) throw new Error("niekompletne pola");
-  ok(`.well-known/ard.json poprawny (${ard.endpoints.length} endpointów)`);
+  ok(`.well-known/ard.json poprawny (ARD v${ard.specVersion}, entries: ${ard.entries.length}, endpointy: ${ard.endpoints.length})`);
 } catch (e) {
   fail(`.well-known/ard.json błąd: ${e.message}`);
+}
+
+const robotsTxt = fs.readFileSync(path.join(DIST, "robots.txt"), "utf8");
+const allowedRobotsDirectives = new Set(["user-agent", "allow", "disallow", "sitemap", "crawl-delay", "host"]);
+for (const rawLine of robotsTxt.split(/\r?\n/)) {
+  const line = rawLine.trim();
+  if (!line || line.startsWith("#")) continue;
+  const key = line.split(":", 1)[0].trim().toLowerCase();
+  if (!allowedRobotsDirectives.has(key)) {
+    fail(`Nieznana dyrektywa w robots.txt: ${line}`);
+  }
 }
 
 for (const reqFile of ["robots.txt", "sitemap.xml", "llms.txt", ".htaccess", "site.webmanifest"]) {
