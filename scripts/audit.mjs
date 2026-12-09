@@ -96,6 +96,20 @@ ok(`dist/client bez .map: ${(totalBytes / (1024 * 1024)).toFixed(2)} MB (${fileC
 if (maxImg.bytes > 220 * 1024) fail(`Największy obraz przekracza 220 KiB: ${maxImg.file} (${(maxImg.bytes / 1024).toFixed(1)} KiB)`);
 else ok(`Największy obraz w normie: ${maxImg.file} (${(maxImg.bytes / 1024).toFixed(1)} KiB)`);
 
+
+if (html.includes("@TwojeKontoTwitter")) fail("Placeholder @TwojeKontoTwitter nadal obecny w index.html");
+else ok("Brak placeholderów Twitter w index.html");
+
+const htContent = fs.readFileSync(path.join(DIST, ".htaccess"), "utf8");
+if (/FilesMatch[^\n]*webmanifest[^\n]*\n[^\n]*immutable/i.test(htContent)) {
+  fail("site.webmanifest nadal oznaczony jako immutable w .htaccess");
+} else ok(".htaccess poprawnie obsługuje cache site.webmanifest");
+
+const sitemapXml = fs.readFileSync(path.join(DIST, "sitemap.xml"), "utf8");
+const sitemapCount = (sitemapXml.match(/<loc>/g) || []).length;
+if (sitemapCount < 18) fail(`Zbyt mało URL-i w sitemap.xml: ${sitemapCount}`);
+else ok(`sitemap.xml zawiera ${sitemapCount} adresów URL`);
+
 if (errors > 0) {
   console.error(`\nAudyt zakończony z ${errors} błędami.`);
   process.exit(1);

@@ -66,7 +66,7 @@ function LanguageRouterLogic() {
     if (userInitiatedLangChangeRef.current === contextLanguage) return;
     userInitiatedLangChangeRef.current = contextLanguage;
     logicRunCounter.current = 0;
-    const currentBrowserFullPath = wouterLocation;
+    const currentBrowserFullPath = window.location.pathname + window.location.search + window.location.hash;
     const {
       pageKey: currentPageKeyFromUrl,
       lang: langCurrentlyInUrl,
@@ -111,7 +111,7 @@ function LanguageRouterLogic() {
 
   useEffect(() => {
     if (!isLanguageInitialized) return;
-    const currentBrowserFullPathForCheck = wouterLocation;
+    const currentBrowserFullPathForCheck = window.location.pathname + window.location.search + window.location.hash;
     const { lang: langInCurrentUrlCheck } = findPageKeyByLocalizedPath(
       currentBrowserFullPathForCheck
     );
@@ -122,7 +122,7 @@ function LanguageRouterLogic() {
       return;
     logicRunCounter.current += 1;
     const runId = logicRunCounter.current;
-    const currentBrowserFullPath = wouterLocation;
+    const currentBrowserFullPath = window.location.pathname + window.location.search + window.location.hash;
     if (runId > 6) {
       logicRunCounter.current = 0;
       userInitiatedLangChangeRef.current = null;
@@ -137,10 +137,14 @@ function LanguageRouterLogic() {
       setGlobalLanguage(langDetectedInUrl, { preventNavigation: true });
       return;
     }
-    const pageKeyToUse =
-      parsedPageKeyFromUrl && parsedPageKeyFromUrl !== PAGE_KEYS.NOT_FOUND
-        ? parsedPageKeyFromUrl
-        : PAGE_KEYS.HOME;
+    if (!parsedPageKeyFromUrl || parsedPageKeyFromUrl === PAGE_KEYS.NOT_FOUND) {
+      logicRunCounter.current = 0;
+      if (userInitiatedLangChangeRef.current === contextLanguage) {
+        userInitiatedLangChangeRef.current = null;
+      }
+      return;
+    }
+    const pageKeyToUse = parsedPageKeyFromUrl;
     const canonicalAbsolutePath = getLocalizedPath(
       pageKeyToUse,
       contextLanguage,

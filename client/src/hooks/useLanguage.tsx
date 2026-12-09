@@ -1491,7 +1491,13 @@ const LanguageContext = createContext<LanguageContextType | undefined>(
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const [language, setLanguageState] = useState<Language>(appDefaultLang);
+  const [language, setLanguageState] = useState<Language>(() => {
+    if (typeof window !== "undefined") {
+      const firstSegment = window.location.pathname.split("/").filter(Boolean)[0];
+      if (firstSegment === "en") return "en";
+    }
+    return appDefaultLang;
+  });
   const [isLanguageInitialized] = useState(true);
 
   const setLanguage = (

@@ -68,13 +68,13 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
 
   test("Przełącznik języka PL -> EN zmienia nagłówek oferty", async ({ page }) => {
     await page.goto("/oferta", { waitUntil: "networkidle" });
-    const langBtn = page.getByRole("button", { name: /PL|EN|język|language/i }).first();
+    const langBtn = page.getByRole("button", { name: /zmień język|change language/i }).first();
     await langBtn.click();
-    const enItem = page.getByText("English", { exact: false }).first();
-    if (await enItem.isVisible()) {
-      await enItem.click();
-      await expect(page).toHaveURL(/\/en\/offer/);
-    }
+    const enItem = page.getByRole("menuitem", { name: /English/i });
+    await expect(enItem).toBeVisible();
+    await enItem.click();
+    await expect(page).toHaveURL(/\/en\/offer/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 
   test("Endpointy ARD, robots.txt, sitemap.xml i llms.txt działają poprawnie", async ({ request }) => {
@@ -83,11 +83,33 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     expect(ard.headers()["content-type"]).toContain("application/json");
     const json = await ard.json();
     expect(json.name).toBeTruthy();
+    expect(typeof json.specVersion).toBe("string");
+    expect(Array.isArray(json.entries)).toBe(true);
     expect(Array.isArray(json.endpoints)).toBe(true);
 
     for (const p of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/site.webmanifest"]) {
       const res = await request.get(p);
       expect(res.status(), `Status dla ${p}`).toBe(200);
+      if (p === "/robots.txt") {
+        const body = await res.text();
+        expect(body).not.toMatch(/^LLMs:/im);
+      }
     }
+  });
+
+  test("Wersje EN głównych podstron renderują się poprawnie", async ({ page }) => {
+    for (const route of ["/en", "/en/offer", "/en/contact"]) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await expect(page.locator("h1").first()).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    }
+  });
+
+  test("Strona 404 wyświetla komunikat i meta noindex zamiast pustego błędu", async ({ page }) => {
+    await page.goto("/nieistniejaca-podstrona-test", { waitUntil: "networkidle" });
+    await expect(page.locator("h1").first()).toContainText("404");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/i);
+    await page.getByRole("link", { name: /Wróć na stronę główną/i }).click();
+    await expect(page).toHaveURL(/\/$/);
   });
 });

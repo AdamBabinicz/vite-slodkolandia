@@ -257,6 +257,7 @@ export default function SEOHead() {
   } = findPageKeyByLocalizedPath(currentBrowserFullPath);
 
   const basePageKey: PageKey = detectedPageKey || PAGE_KEYS.HOME;
+  const isNotFoundPage = basePageKey === PAGE_KEYS.NOT_FOUND;
   const actualLangUsed = langUsedInUrl || defaultLang;
 
   let effectivePageKeyForMeta: PageKey = basePageKey;
@@ -389,16 +390,6 @@ export default function SEOHead() {
     "@id": `${SLODKOLANDIA_BASE_URL}/#website`,
     name: "SŁODKOLANDIA wita:",
     url: SLODKOLANDIA_BASE_URL,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${SLODKOLANDIA_BASE_URL}${
-          actualLangUsed === defaultLang ? "" : "/" + actualLangUsed
-        }/search?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
     inLanguage: actualLangUsed,
   };
 
@@ -491,13 +482,19 @@ export default function SEOHead() {
       <html lang={actualLangUsed} />
       <title>{seoTitle}</title>
       <meta name="description" content={seoDescription} />
-      <link rel="canonical" href={canonicalUrl} />
-      {alternateLinks}
-      <link
-        rel="alternate"
-        hrefLang="x-default"
-        href={`${SLODKOLANDIA_BASE_URL}${xDefaultPath}`}
-      />
+      {isNotFoundPage ? (
+        <meta name="robots" content="noindex, nofollow" />
+      ) : (
+        <>
+          <link rel="canonical" href={canonicalUrl} />
+          {alternateLinks}
+          <link
+            rel="alternate"
+            hrefLang="x-default"
+            href={`${SLODKOLANDIA_BASE_URL}${xDefaultPath}`}
+          />
+        </>
+      )}
       <meta property="og:title" content={seoTitle} />
       <meta property="og:description" content={seoDescription} />
       <meta property="og:url" content={canonicalUrl} />
