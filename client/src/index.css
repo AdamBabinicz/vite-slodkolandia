@@ -28,24 +28,24 @@
 }
 
 .dark {
-  --background: 210 25% 60%;
+  --background: 222 47% 11%;
   --foreground: 210 40% 98%;
-  --card: 220 13% 90%;
-  --card-foreground: 240 10% 3.9%;
-  --popover: 220 13% 90%;
-  --popover-foreground: 240 10% 3.9%;
+  --card: 217 33% 17%;
+  --card-foreground: 210 40% 98%;
+  --popover: 217 33% 17%;
+  --popover-foreground: 210 40% 98%;
   --primary: 145 75% 45%;
   --primary-foreground: 0 0% 98%;
-  --secondary: 220 13% 80%;
-  --secondary-foreground: 240 10% 3.9%;
-  --muted: 220 13% 85%;
-  --muted-foreground: 240 5% 35%;
+  --secondary: 217 33% 22%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217 33% 14%;
+  --muted-foreground: 215 20% 70%;
   --accent: 33 96% 53%;
   --accent-foreground: 0 0% 100%;
-  --destructive: 0 72.2% 50.6%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 98%;
-  --border: 220 13% 75%;
-  --input: 220 13% 75%;
+  --border: 217 33% 26%;
+  --input: 217 33% 26%;
   --ring: 145 75% 45%;
 }
 
@@ -157,7 +157,7 @@
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
   }
   .dark .card-hover:hover {
-    box-shadow: 0 10px 25px hsla(var(--background), 0.7);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
   }
 
   .modal-backdrop {

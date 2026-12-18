@@ -23,13 +23,13 @@ export default function CallToAction({
   if (variant === "secondary") {
     return (
       <div
-        className={`bg-gradient-to-r from-sky-50 to-emerald-50 rounded-xl p-6 ${className}`}
+        className={`bg-gradient-to-r from-sky-50 to-emerald-50 dark:from-slate-800 dark:to-slate-900 dark:border dark:border-slate-700 rounded-xl p-6 ${className}`}
       >
         <div className="text-center">
-          <h3 className="text-xl font-bold text-slate-800 mb-2">
+          <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-2">
             {t("cta.secondaryTitle")}
           </h3>
-          <p className="text-slate-600 mb-4">{t("cta.secondaryDescription")}</p>
+          <p className="text-slate-600 dark:text-slate-300 mb-4">{t("cta.secondaryDescription")}</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a
               href="tel:+48531890827"
@@ -57,7 +57,7 @@ export default function CallToAction({
 
   return (
     <section
-      className={`py-20 bg-gradient-to-br from-sky-500 to-emerald-500 ${className}`}
+      className={`py-20 bg-gradient-to-br from-sky-500 to-emerald-500 dark:from-slate-900 dark:via-emerald-950 dark:to-slate-900 dark:border-y dark:border-slate-800 ${className}`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div className="text-white">

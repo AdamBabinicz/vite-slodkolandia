@@ -121,7 +121,7 @@ export default function Cennik() {
     <>
       <div className="pt-16">
         {/* ... (sekcje hero, filtry - bez zmian) ... */}
-        <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-400">
+        <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               className="text-center"
@@ -164,7 +164,7 @@ export default function Cennik() {
           </div>
         </section>
 
-        <section className="py-12 md:py-16 bg-muted dark:bg-muted">
+        <section className="py-12 md:py-16 bg-muted dark:bg-slate-950">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -173,7 +173,7 @@ export default function Cennik() {
               viewport={{ once: true }}
               className="text-center mb-10 md:mb-12"
             >
-              <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3 md:mb-4 dark:text-card-foreground/60">
+              <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3 md:mb-4 dark:text-slate-100">
                 {t("pricingPage.individualTitle")}
               </h2>
               <p className="text-lg md:text-xl text-muted-foreground mb-8">
@@ -240,7 +240,7 @@ export default function Cennik() {
                   >
                     <Card className="h-full flex flex-col hover:shadow-lg transition-shadow bg-card text-card-foreground">
                       <CardHeader>
-                        <CardTitle className="text-lg font-bold text-foreground mb-1 dark:text-card-foreground/60">
+                        <CardTitle className="text-lg font-bold text-foreground mb-1 dark:text-slate-100">
                           {translatedName}
                         </CardTitle>
                         <Badge
@@ -306,7 +306,7 @@ export default function Cennik() {
         </section>
 
         {/* ... (pozostałe sekcje - bez zmian) ... */}
-        <section className="py-12 md:py-16 bg-background dark:bg-background">
+        <section className="py-12 md:py-16 bg-background dark:bg-slate-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-12 items-start">
               <motion.div
@@ -412,7 +412,7 @@ export default function Cennik() {
           </div>
         </section>
 
-        <section className="py-12 md:py-16 bg-amber-100/50 dark:bg-accent/10">
+        <section className="py-12 md:py-16 bg-amber-100/50 dark:bg-slate-950">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 30 }}

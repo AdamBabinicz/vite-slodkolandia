@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "slodkolandia",
+  "front_man": "slodkolandia_front",
+  "available": false,
+  "reason": "Static Open Agentic Web node (MVP Profile 0.3); a public MCP facade requires an application host."
+}

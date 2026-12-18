@@ -1,0 +1,79 @@
+{
+  "brand": "SŁODKOLANDIA wita: Assistant",
+  "networks": [
+    {
+      "name": "slodkolandia",
+      "front_man": "slodkolandia_front",
+      "hocon": "./slodkolandia.network.json",
+      "description": "SŁODKOLANDIA wita: — zweryfikowany katalog atrakcji eventowych w Radomiu (+100 km), deterministyczny kalkulator wyceny PLN oraz kontrola strefy dojazdu.",
+      "tags": [
+        "agentified-website",
+        "event-rental",
+        "radom"
+      ],
+      "sample_queries": [
+        "Ile kosztuje wynajem waty cukrowej na 3 godziny w Radomiu?",
+        "Czy obsługujecie imprezy w Kozienicach albo w Warszawie i jaki jest koszt dojazdu?",
+        "Jakie macie atrakcje na wesele lub urodziny i od jakiej ceny startują namioty oraz dmuchańce?",
+        "Czy możecie sprawdzić dostępność terminu w kalendarzu albo przyjąć zaliczkę online?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Public read-only catalog, deterministic estimator and service area checks via bridge; no outbound peers called."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "slodkolandia",
+    "front_man": "slodkolandia_front",
+    "available": false,
+    "reason": "Static Open Agentic Web node (MVP Profile 0.3); a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0EA5E9"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "slodkolandia",
+        "front_man": "slodkolandia_front",
+        "aliases": [
+          "slodkolandia",
+          "slodkolandia_front"
+        ],
+        "url": "slodkolandia"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_offer_catalog",
+      "estimate_service_quote",
+      "check_service_area"
+    ]
+  }
+}

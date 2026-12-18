@@ -1,27 +1,27 @@
 # SŁODKOLANDIA wita: - Wypożyczalnia Atrakcji Imprezowych
 
-> SŁODKOLANDIA wita: to firma z siedzibą w Radomiu, specjalizująca się w wynajmie atrakcji imprezowych, wyposażenia eventowego oraz obsłudze gastronomicznej wydarzeń.
+> SŁODKOLANDIA wita: to firma z Radomia obsługująca eventy w promieniu do 100 km (Radom, Warszawa, Lublin i okolice).
 
 ## Podstawowe informacje
-- Nazwa firmy: SŁODKOLANDIA wita:
-- Strona internetowa: https://www.slodkolandia.cba.pl
+- Nazwa: SŁODKOLANDIA wita:
+- URL: https://www.slodkolandia.cba.pl
 - Adres: ul. Żeromskiego 95/97, 26-610 Radom, Polska
 - Telefon: +48 531 890 827
 - E-mail: mariuszek1989poczta@wp.pl
-- Obszar działania: Radom, Warszawa, Lublin i okolice (do 100 km)
+- Obszar działania: Radom + 100 km (transport do 15 km od Radomia bezpłatnie)
 
-## Oferta i Usługi
-- Namioty imprezowe i plenerowe
-- Meble eventowe (stoły, krzesła, obrusy)
-- Zamki i zjeżdżalnie dmuchane
-- Wata cukrowa i popcorn
-- Fontanny czekoladowe
+## Cennik orientacyjny (PLN)
+- Namioty Imprezowe (standard): od 600 zł / impreza (duży wariant: od 800 zł / impreza)
+- Stoły eventowe: 25 zł / szt./dzień | Krzesła: 10 zł / szt./dzień | Obrusy: 20 zł / szt./dzień (trawa dekoracyjna i oświetlenie nocne gratis do namiotu)
+- Zamki i Zjeżdżalnie Dmuchane: od 800 zł / impreza
+- Wata Cukrowa z obsługą: od 120 zł / godzina
+- Popcorn z obsługą: od 140 zł / godzina
+- Fontanna Czekoladowa: od 800 zł / impreza
+- Kompleksowa Obsługa Eventów: od 500 zł / event
 
-## Główne podstrony (PL)
-- [Strona Główna](https://www.slodkolandia.cba.pl/)
-- [Oferta](https://www.slodkolandia.cba.pl/oferta)
-- [Cennik](https://www.slodkolandia.cba.pl/cennik)
-- [Galeria](https://www.slodkolandia.cba.pl/galeria)
-- [Opinie Klientów](https://www.slodkolandia.cba.pl/opinie-klientow)
-- [O nas](https://www.slodkolandia.cba.pl/o-nas)
-- [Kontakt](https://www.slodkolandia.cba.pl/kontakt)
+## Open Agentic Web (MVP Profile 0.3)
+- Manifest: https://www.slodkolandia.cba.pl/agent-manifest.json
+- Sieć agentów: https://www.slodkolandia.cba.pl/slodkolandia.network.json
+- MCP: https://www.slodkolandia.cba.pl/agent-mcp.json
+- Links: https://www.slodkolandia.cba.pl/links.json
+- ARD: https://www.slodkolandia.cba.pl/.well-known/ard.json

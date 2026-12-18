@@ -1,112 +1,78 @@
-# 🔒 Blokada listowania katalogów
 Options -Indexes
-
-# 📜 Kodowanie znaków
 AddDefaultCharset utf-8
-
 RewriteEngine On
 
-# 🔐 Przekierowanie na HTTPS (ważne, jeśli brak certyfikatu – nie działa!)
 RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# 🌐 Przekierowanie z non-www na www (z wyjątkiem localhost)
 RewriteCond %{HTTP_HOST} !^www\. [NC]
 RewriteCond %{HTTP_HOST} !^localhost [NC]
 RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# 🛡️ Nagłówki bezpieczeństwa + cache
 <IfModule mod_headers.c>
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
     Header set X-Content-Type-Options "nosniff"
     Header set X-Frame-Options "SAMEORIGIN"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; script-src 'self' https: 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; connect-src 'self' https:; frame-src 'self' https:;"
 
-    # ✅ Content-Security-Policy z 'unsafe-inline' aby działały inline skrypty i eventy
-    Header set Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; script-src 'self' https: 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; connect-src 'self' https:; frame-src 'self';"
-
-    # Cache Control - trwały cache dla zasobów statycznych
     <FilesMatch "\.(ico|jpe?g|png|gif|svg|avif|webp|mp4|webm|woff2?|ttf|otf)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
-
-    # Cache dla CSS i JS
     <FilesMatch "\.(css|js)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
-
-    # Cache wyłączone dla index.html
-    <FilesMatch "^index\.html$">
+    <FilesMatch "^(index\.html|agent-manifest\.json|agent-mcp\.json|links\.json|slodkolandia\.network\.json|slodkolandia\.hocon|site-actions\.js|slodkolandia-catalog\.js|bridge-actions\.js|action-bridge\.html|llms\.txt)$">
         Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
         Header set Pragma "no-cache"
         Header set Expires "0"
     </FilesMatch>
-
+    <FilesMatch "\.(json|hocon|js)$|^action-bridge\.html$">
+        Header always set Access-Control-Allow-Origin "*"
+        Header always set Access-Control-Allow-Methods "GET, OPTIONS"
+        Header always set Access-Control-Allow-Headers "Content-Type, Authorization"
+    </FilesMatch>
+    <FilesMatch "^action-bridge\.html$">
+        Header always unset X-Frame-Options
+        Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-ancestors *;"
+    </FilesMatch>
     Header append Vary "Accept-Encoding"
 </IfModule>
 
-# ⏳ Expires (mod_expires) – domyślne czasy życia zasobów
 <IfModule mod_expires.c>
     ExpiresActive On
-    ExpiresDefault                              "access plus 1 month"
-    ExpiresByType text/html                     "access plus 0 seconds"
-    ExpiresByType application/json              "access plus 0 seconds"
-    ExpiresByType application/ld+json           "access plus 0 seconds"
-    ExpiresByType application/xml               "access plus 0 seconds"
-    ExpiresByType text/xml                      "access plus 0 seconds"
-    ExpiresByType image/vnd.microsoft.icon      "access plus 1 year"
-    ExpiresByType image/x-icon                  "access plus 1 year"
-    ExpiresByType image/ico                     "access plus 1 year"
-    ExpiresByType image/avif                    "access plus 1 year"
-    ExpiresByType image/webp                    "access plus 1 year"
-    ExpiresByType image/gif                     "access plus 1 year"
-    ExpiresByType image/jpeg                    "access plus 1 year"
-    ExpiresByType image/png                     "access plus 1 year"
-    ExpiresByType image/svg+xml                 "access plus 1 year"
-    ExpiresByType video/mp4                     "access plus 1 year"
-    ExpiresByType video/webm                    "access plus 1 year"
-    ExpiresByType font/otf                      "access plus 1 year"
-    ExpiresByType font/ttf                      "access plus 1 year"
-    ExpiresByType font/woff                     "access plus 1 year"
-    ExpiresByType font/woff2                    "access plus 1 year"
-    ExpiresByType application/vnd.ms-fontobject "access plus 1 year"
-    ExpiresByType application/x-font-ttf        "access plus 1 year"
-    ExpiresByType application/x-font-woff       "access plus 1 year"
-    ExpiresByType text/css                      "access plus 1 year"
-    ExpiresByType application/javascript        "access plus 1 year"
-    ExpiresByType text/javascript               "access plus 1 year"
-    ExpiresByType application/pdf               "access plus 1 month"
-    ExpiresByType application/x-shockwave-flash "access plus 1 month"
-    ExpiresByType application/manifest+json     "access plus 1 week"
+    ExpiresDefault "access plus 1 month"
+    ExpiresByType text/html "access plus 0 seconds"
+    ExpiresByType application/json "access plus 0 seconds"
+    ExpiresByType application/ld+json "access plus 0 seconds"
+    ExpiresByType application/xml "access plus 0 seconds"
+    ExpiresByType image/avif "access plus 1 year"
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
 </IfModule>
 
-# 🔁 Reguła dla aplikacji SPA – działa z React/Vue/Angular
+RewriteCond %{REQUEST_METHOD} OPTIONS
+RewriteRule ^ - [R=204,L]
+
 RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{REQUEST_URI} !^/(agent-manifest\.json|agent-mcp\.json|links\.json|slodkolandia\.network\.json|slodkolandia\.hocon|site-actions\.js|slodkolandia-catalog\.js|llms\.txt)$
+RewriteCond %{REQUEST_URI} !^/(bridge|runtime)/
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ /index.html [L]
 
-# 💨 GZIP/DEFLATE kompresja
 <IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
-    AddOutputFilterByType DEFLATE image/svg+xml
-    AddOutputFilterByType DEFLATE font/ttf font/otf font/woff font/woff2
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json image/svg+xml
 </IfModule>
 
-# 📸 Nowoczesne formaty obrazów
 AddType image/avif .avif
 AddType image/webp .webp
+AddType application/json .json
+AddType application/javascript .js
+AddType application/manifest+json .webmanifest
+AddType text/plain .hocon
 
-# 🛡️ Blokowanie znanych złych botów
-RewriteCond %{HTTP_USER_AGENT} ^BlackWidow [NC,OR]
-RewriteCond %{HTTP_USER_AGENT} ^HTTrack [NC]
-RewriteRule ^.* - [F,L]
-
-# 🚫 Zabezpieczenie poufnych plików
 <FilesMatch "\.(htaccess|htpasswd|ini|log|sh|conf|config|cnf|sql|bak|backup|swp|~)$">
   Require all denied
 </FilesMatch>
-
-AddType application/json .json
-AddType application/manifest+json .webmanifest

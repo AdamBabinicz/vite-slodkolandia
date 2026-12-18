@@ -59,7 +59,7 @@ export default function Home() {
                   className="w-full h-full object-cover"
                   loading={index === 0 ? "eager" : "lazy"}
                   decoding="async"
-                  fetchPriority={index === 0 ? "high" : "auto"}
+                  {...({ fetchpriority: index === 0 ? "high" : "auto" } as object)}
                 />
                 <div className="absolute inset-0 hero-gradient"></div>
               </div>
@@ -99,7 +99,7 @@ export default function Home() {
                 <Button
                   variant="outline"
                   size="lg"
-                  className="border-2 bg-sky-800 border-white text-white hover:bg-white hover:text-sky-600 px-8 py-4 rounded-full text-lg font-semibold transition-all transform hover:scale-105"
+                  className="border-2 bg-sky-800 border-white text-white hover:bg-white hover:text-sky-600 dark:text-sky-400 px-8 py-4 rounded-full text-lg font-semibold transition-all transform hover:scale-105"
                 >
                   <Calendar className="h-5 w-5 mr-2" />
                   {t("hero.askDate")}
@@ -110,13 +110,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-20 bg-white">
+      <section className="py-20 bg-white dark:bg-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-slate-800 mb-4">
+            <h2 className="text-4xl font-bold text-slate-800 dark:text-slate-100 mb-4">
               {t("services.title")}
             </h2>
-            <p className="text-xl text-slate-600 max-w-3xl mx-auto">
+            <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
               {t("services.description")}
             </p>
           </div>
@@ -144,13 +144,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-20 bg-gradient-to-br from-sky-50 to-emerald-50">
+      <section className="py-20 bg-gradient-to-br from-sky-50 to-emerald-50 dark:from-slate-950 dark:to-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-slate-800 mb-4">
+            <h2 className="text-4xl font-bold text-slate-800 dark:text-slate-100 mb-4">
               {t("whyUs.title")}
             </h2>
-            <p className="text-xl text-slate-600 max-w-3xl mx-auto">
+            <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
               {t("whyUs.description")}
             </p>
           </div>
@@ -158,28 +158,28 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
               {
-                icon: <Award className="h-8 w-8 text-sky-600" />,
+                icon: <Award className="h-8 w-8 text-sky-600 dark:text-sky-400" />,
                 titleKey: "whyUs.experience",
                 descriptionKey: "whyUs.experienceDesc",
-                color: "bg-sky-100",
+                color: "bg-sky-100 dark:bg-sky-950",
               },
               {
-                icon: <Shield className="h-8 w-8 text-emerald-600" />,
+                icon: <Shield className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />,
                 titleKey: "whyUs.safety",
                 descriptionKey: "whyUs.safetyDesc",
-                color: "bg-emerald-100",
+                color: "bg-emerald-100 dark:bg-emerald-950",
               },
               {
-                icon: <Clock className="h-8 w-8 text-amber-600" />,
+                icon: <Clock className="h-8 w-8 text-amber-600 dark:text-amber-400" />,
                 titleKey: "whyUs.punctuality",
                 descriptionKey: "whyUs.punctualityDesc",
-                color: "bg-amber-100",
+                color: "bg-amber-100 dark:bg-amber-950",
               },
               {
-                icon: <Heart className="h-8 w-8 text-purple-600" />,
+                icon: <Heart className="h-8 w-8 text-purple-600 dark:text-purple-400" />,
                 titleKey: "whyUs.individual",
                 descriptionKey: "whyUs.individualDesc",
-                color: "bg-purple-100",
+                color: "bg-purple-100 dark:bg-purple-950",
               },
             ].map((feature, index) => (
               <div key={index} className="text-center">
@@ -188,7 +188,7 @@ export default function Home() {
                 >
                   {feature.icon}
                 </div>
-                <h3 className="text-xl font-bold text-slate-800 mb-3">
+                <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-3">
                   {t(feature.titleKey)}
                 </h3>
                 <p className="text-slate-600">{t(feature.descriptionKey)}</p>
@@ -200,7 +200,7 @@ export default function Home() {
 
       <CallToAction />
 
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {[
@@ -210,10 +210,10 @@ export default function Home() {
               { number: "100 km", labelKey: "home.stats.serviceRadius" },
             ].map((stat, index) => (
               <div key={index} className="text-center">
-                <div className="text-3xl md:text-4xl font-bold text-sky-700 mb-2">
+                <div className="text-3xl md:text-4xl font-bold text-sky-700 dark:text-emerald-400 mb-2">
                   {stat.number}
                 </div>
-                <div className="text-slate-600 text-sm md:text-base">
+                <div className="text-slate-600 dark:text-slate-300 text-sm md:text-base">
                   {t(stat.labelKey)}
                 </div>
               </div>

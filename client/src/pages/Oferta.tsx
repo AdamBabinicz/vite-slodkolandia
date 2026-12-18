@@ -129,7 +129,7 @@ export default function Oferta() {
   return (
     <>
       <div className="pt-16">
-        <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-400">
+        <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               className="text-center"
@@ -153,7 +153,7 @@ export default function Oferta() {
           </div>
         </section>
 
-        <section className="py-6 bg-white dark:bg-muted-foreground border-b border-border sticky top-16 z-30">
+        <section className="py-6 bg-white dark:bg-slate-900 border-b border-border sticky top-16 z-30">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3">
               <div className="w-full md:w-auto flex items-center justify-center md:justify-start mb-2 md:mb-0 md:mr-4">
@@ -193,7 +193,7 @@ export default function Oferta() {
           </div>
         </section>
 
-        <section className="py-12 md:py-16 bg-gradient-to-tl from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-400">
+        <section className="py-12 md:py-16 bg-gradient-to-tl from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               className="mb-8"

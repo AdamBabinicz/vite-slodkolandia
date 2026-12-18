@@ -16,7 +16,7 @@ const ReviewCard = ({
   source: string;
 }) => (
   <motion.div
-    className="bg-card dark:bg-slate-800/40 p-6 rounded-lg shadow-lg flex flex-col h-full"
+    className="bg-card dark:bg-slate-800 dark:border dark:border-slate-700 p-6 rounded-lg shadow-lg flex flex-col h-full"
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     exit={{ opacity: 0, y: -20 }}
@@ -118,7 +118,7 @@ export default function Opinie() {
   return (
     <>
       <div className="pt-16">
-        <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-400">
+        <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               className="text-center"
@@ -136,7 +136,7 @@ export default function Opinie() {
           </div>
         </section>
 
-        <section className="py-12 md:py-20 bg-background dark:bg-slate-900/40">
+        <section className="py-12 md:py-20 bg-background dark:bg-slate-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               <AnimatePresence>

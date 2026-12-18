@@ -21,12 +21,12 @@ export default function Kontakt() {
 
   const contactMethods = [
     {
-      icon: <Phone className="h-6 w-6 text-sky-600" />,
+      icon: <Phone className="h-6 w-6 text-sky-600 dark:text-sky-400" />,
       titleKey: "contactPage.phoneTitle",
       descriptionKey: "contactPage.phoneDescription",
       details: "+48 531 890 827",
       action: "tel:+48531890827",
-      bgColor: "bg-sky-100",
+      bgColor: "bg-sky-100 dark:bg-sky-950",
     },
     {
       icon: <Mail className="h-6 w-6 text-emerald-600" />,
@@ -34,7 +34,7 @@ export default function Kontakt() {
       descriptionKey: "contactPage.emailDescription",
       details: "mariuszek1989poczta@wp.pl",
       action: "mailto:mariuszek1989poczta@wp.pl",
-      bgColor: "bg-emerald-100",
+      bgColor: "bg-emerald-100 dark:bg-emerald-950",
     },
     {
       icon: <BsMessenger className="h-6 w-6 text-purple-600" />,
@@ -42,7 +42,7 @@ export default function Kontakt() {
       descriptionKey: "contactPage.whatsappDescription",
       details: "+48 531 890 827",
       action: "https://m.me/wata.cukrowa.popcorn",
-      bgColor: "bg-purple-100",
+      bgColor: "bg-purple-100 dark:bg-purple-950",
     },
     {
       icon: <Calendar className="h-6 w-6 text-amber-600" />,
@@ -50,7 +50,7 @@ export default function Kontakt() {
       descriptionKey: "contactPage.meetingDescription",
       detailsKey: "contactPage.meetingDetails",
       action: "tel:+48531890827",
-      bgColor: "bg-amber-100",
+      bgColor: "bg-amber-100 dark:bg-amber-950",
     },
   ];
 
@@ -112,7 +112,7 @@ export default function Kontakt() {
       /> */}
 
       <div className="pt-16">
-        <section className="py-20 bg-gradient-to-br from-sky-50 to-emerald-50">
+        <section className="py-20 bg-gradient-to-br from-sky-50 to-emerald-50 dark:from-slate-900 dark:to-slate-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               className="text-center"
@@ -125,10 +125,10 @@ export default function Kontakt() {
                   <Phone className="h-8 w-8 text-white" />
                 </div>
               </div>
-              <h1 className="text-2xl md:text-4xl font-bold text-slate-800 mb-6">
+              <h1 className="text-2xl md:text-4xl font-bold text-slate-800 dark:text-slate-100 mb-6">
                 {t("contactPage.heroTitle")}
               </h1>
-              <p className="text-xl text-slate-600 max-w-3xl mx-auto mb-8">
+              <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">
                 {t("contactPage.heroDescription")}
               </p>
               <div className="flex flex-wrap justify-center gap-4">
@@ -146,7 +146,7 @@ export default function Kontakt() {
           </div>
         </section>
 
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-white dark:bg-slate-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -155,10 +155,10 @@ export default function Kontakt() {
               viewport={{ once: true }}
               className="text-center mb-12"
             >
-              <h2 className="text-3xl font-bold text-slate-800 mb-4">
+              <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100 mb-4">
                 {t("contactPage.quickContactTitle")}
               </h2>
-              <p className="text-xl text-slate-600">
+              <p className="text-xl text-slate-600 dark:text-slate-300">
                 {t("contactPage.quickContactDescription")}
               </p>
             </motion.div>
@@ -178,18 +178,18 @@ export default function Kontakt() {
                         className={`w-16 h-16 ${method.bgColor} rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform`}
                       >
                         {React.cloneElement(method.icon, {
-                          className: `${method.icon.props.className} dark:text-slate-600`,
+                          className: `${method.icon.props.className} dark:text-current`,
                         })}
                       </div>
-                      <h3 className="text-lg font-bold text-slate-800 mb-2">
+                      <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">
                         {t(method.titleKey)}
                       </h3>
-                      <p className="text-sm text-slate-600 mb-3">
+                      <p className="text-sm text-slate-600 dark:text-slate-300 mb-3">
                         {t(method.descriptionKey)}
                       </p>
                       <a
                         href={method.action}
-                        className="text-sky-600 hover:text-sky-700 font-semibold text-sm block"
+                        className="text-sky-600 dark:text-sky-400 hover:text-sky-700 font-semibold text-sm block"
                         target={
                           method.action.startsWith("http")
                             ? "_blank"
@@ -218,7 +218,7 @@ export default function Kontakt() {
               viewport={{ once: true }}
               className="text-center mt-12"
             >
-              <div className="bg-gradient-to-r from-sky-500 to-emerald-500 rounded-xl p-8 text-white">
+              <div className="bg-gradient-to-r from-sky-500 to-emerald-500 dark:from-slate-900 dark:to-emerald-950 dark:border dark:border-slate-700 rounded-xl p-8 text-white">
                 <h3 className="text-2xl font-bold mb-4">
                   {t("contactPage.callToActionTitle")}
                 </h3>
@@ -227,7 +227,7 @@ export default function Kontakt() {
                 </p>
                 <a
                   href="tel:+48531890827"
-                  className="h-11 bg-white text-sky-600 px-8 rounded-full text-lg font-semibold hover:bg-slate-100 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg inline-flex items-center justify-center gap-2"
+                  className="h-11 bg-white text-sky-600 dark:text-sky-400 px-8 rounded-full text-lg font-semibold hover:bg-slate-100 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg inline-flex items-center justify-center gap-2"
                 >
                   <Phone className="h-5 w-5 mr-2 inline" />
                   +48 531 890 827
@@ -237,7 +237,7 @@ export default function Kontakt() {
           </div>
         </section>
 
-        <section className="py-16 bg-slate-50">
+        <section className="py-16 bg-slate-50 dark:bg-slate-950">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
               <motion.div
@@ -259,8 +259,8 @@ export default function Kontakt() {
                 <Card>
                   {" "}
                   <CardHeader>
-                    <CardTitle className="flex items-center text-slate-800">
-                      <Clock className="h-5 w-5 mr-2 text-sky-600" />{" "}
+                    <CardTitle className="flex items-center text-slate-800 dark:text-slate-100">
+                      <Clock className="h-5 w-5 mr-2 text-sky-600 dark:text-sky-400" />{" "}
                       {t("contactPage.workingHoursTitle")}
                     </CardTitle>
                   </CardHeader>
@@ -269,20 +269,20 @@ export default function Kontakt() {
                       {workingHours.map((schedule, index) => (
                         <div
                           key={index}
-                          className="flex justify-between items-center py-2 border-b border-slate-100 last:border-b-0"
+                          className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-700 last:border-b-0"
                         >
-                          <span className="text-slate-700 font-medium">
+                          <span className="text-slate-700 dark:text-slate-200 font-medium">
                             {t(schedule.dayKey)}
                           </span>
-                          <span className="text-sky-600 font-semibold">
+                          <span className="text-sky-600 dark:text-sky-400 font-semibold">
                             {t(schedule.hoursKey)}
                           </span>
                         </div>
                       ))}
                     </div>
-                    <div className="mt-4 p-3 bg-sky-50 rounded-lg">
+                    <div className="mt-4 p-3 bg-sky-50 dark:bg-slate-800 dark:border dark:border-slate-700 rounded-lg">
                       {" "}
-                      <p className="text-sm text-sky-800">
+                      <p className="text-sm text-sky-800 dark:text-sky-300">
                         <strong>{t("contactPage.workingHoursNote")}</strong>
                       </p>
                     </div>
@@ -291,7 +291,7 @@ export default function Kontakt() {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle className="flex items-center text-slate-800">
+                    <CardTitle className="flex items-center text-slate-800 dark:text-slate-100">
                       <MapPin className="h-5 w-5 mr-2 text-emerald-600" />
                       {t("contactPage.serviceAreaTitle")}
                     </CardTitle>
@@ -303,7 +303,7 @@ export default function Kontakt() {
                         {t("contactPage.serviceAreaFreeTransport100km")}
                       </h3>
                     </div>
-                    <p className="text-slate-700 font-medium">
+                    <p className="text-slate-700 dark:text-slate-200 font-medium">
                       {t("contactPage.serviceAreaMainCities")}
                     </p>
                     <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
@@ -311,15 +311,15 @@ export default function Kontakt() {
                         <Badge
                           key={cityKey}
                           variant="secondary"
-                          className="py-2 px-4 text-sm font-semibold bg-emerald-100 text-emerald-700 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600"
+                          className="py-2 px-4 text-sm font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600"
                         >
                           <StarIcon className="h-4 w-4 mr-1.5 text-yellow-500 dark:text-yellow-400" />
                           {t(cityKey)}
                         </Badge>
                       ))}
                     </div>
-                    <div className="mt-4 p-3 bg-emerald-50 rounded-lg">
-                      <p className="text-sm text-emerald-800">
+                    <div className="mt-4 p-3 bg-emerald-50 dark:bg-slate-800 dark:border dark:border-slate-700 rounded-lg">
+                      <p className="text-sm text-emerald-800 dark:text-emerald-300">
                         <strong>{t("contactPage.serviceAreaNote")}</strong>
                       </p>
                     </div>
@@ -329,7 +329,7 @@ export default function Kontakt() {
                 <Card>
                   {" "}
                   <CardHeader>
-                    <CardTitle className="text-slate-800">
+                    <CardTitle className="text-slate-800 dark:text-slate-100">
                       {t("contactPage.additionalInfoTitle")}
                     </CardTitle>
                   </CardHeader>
@@ -364,10 +364,10 @@ export default function Kontakt() {
                           className={`w-2 h-2 ${info.color} rounded-full mt-1.5 flex-shrink-0`}
                         ></div>
                         <div>
-                          <h4 className="font-semibold text-slate-800">
+                          <h4 className="font-semibold text-slate-800 dark:text-slate-100">
                             {t(info.titleKey)}
                           </h4>
-                          <p className="text-sm text-slate-600">
+                          <p className="text-sm text-slate-600 dark:text-slate-300">
                             {t(info.descKey)}
                           </p>
                         </div>
@@ -380,7 +380,7 @@ export default function Kontakt() {
           </div>
         </section>
 
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-white dark:bg-slate-900">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -389,10 +389,10 @@ export default function Kontakt() {
               viewport={{ once: true }}
               className="text-center mb-12"
             >
-              <h2 className="text-3xl font-bold text-slate-800 mb-4">
+              <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100 mb-4">
                 {t("contactPage.faqTitle")}
               </h2>
-              <p className="text-xl text-slate-600">
+              <p className="text-xl text-slate-600 dark:text-slate-300">
                 {t("contactPage.faqDescription")}
               </p>
             </motion.div>
@@ -409,10 +409,10 @@ export default function Kontakt() {
                   <Card className="hover:shadow-md transition-shadow">
                     {" "}
                     <CardContent className="p-6">
-                      <h3 className="text-lg font-semibold text-slate-800 mb-3">
+                      <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-3">
                         {t(faq.questionKey)}
                       </h3>
-                      <p className="text-slate-600 leading-relaxed">
+                      <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                         {t(faq.answerKey)}
                       </p>
                     </CardContent>

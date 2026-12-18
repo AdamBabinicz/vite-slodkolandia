@@ -116,11 +116,11 @@ export default function InquiryForm() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
     >
-      <Card className="border border-slate-200 shadow-lg">
+      <Card className="border border-slate-200 dark:border-slate-700 shadow-lg">
         {" "}
         {/* Zachowano oryginalne klasy Card */}
         <CardHeader>
-          <CardTitle className="text-2xl font-bold text-slate-800">
+          <CardTitle className="text-2xl font-bold text-slate-800 dark:text-slate-100">
             {" "}
             {/* Zachowano oryginalne klasy CardTitle */}
             {t("inquiryForm.title")}
@@ -131,7 +131,7 @@ export default function InquiryForm() {
             <div>
               <Label
                 htmlFor="name"
-                className="text-sm font-medium text-slate-700" // Zachowano oryginalne klasy Label
+                className="text-sm font-medium text-slate-700 dark:text-slate-200" // Zachowano oryginalne klasy Label
               >
                 {t("inquiryForm.nameLabel")}
               </Label>
@@ -152,7 +152,7 @@ export default function InquiryForm() {
             <div>
               <Label
                 htmlFor="email"
-                className="text-sm font-medium text-slate-700" // Zachowano oryginalne klasy Label
+                className="text-sm font-medium text-slate-700 dark:text-slate-200" // Zachowano oryginalne klasy Label
               >
                 {t("inquiryForm.emailLabel")}
               </Label>
@@ -174,7 +174,7 @@ export default function InquiryForm() {
             <div>
               <Label
                 htmlFor="phone"
-                className="text-sm font-medium text-slate-700" // Zachowano oryginalne klasy Label
+                className="text-sm font-medium text-slate-700 dark:text-slate-200" // Zachowano oryginalne klasy Label
               >
                 {t("inquiryForm.phoneLabel")}
               </Label>
@@ -191,7 +191,7 @@ export default function InquiryForm() {
             <div>
               <Label
                 htmlFor="eventDate"
-                className="text-sm font-medium text-slate-700" // Zachowano oryginalne klasy Label
+                className="text-sm font-medium text-slate-700 dark:text-slate-200" // Zachowano oryginalne klasy Label
               >
                 {t("inquiryForm.eventDateLabel")}
               </Label>
@@ -206,7 +206,7 @@ export default function InquiryForm() {
             </div>
 
             <div>
-              <Label className="text-sm font-medium text-slate-700 mb-3 block">
+              <Label className="text-sm font-medium text-slate-700 dark:text-slate-200 mb-3 block">
                 {" "}
                 {/* Zachowano oryginalne klasy Label */}
                 {t("inquiryForm.attractionsLabel")}
@@ -237,7 +237,7 @@ export default function InquiryForm() {
             <div>
               <Label
                 htmlFor="message"
-                className="text-sm font-medium text-slate-700" // Zachowano oryginalne klasy Label
+                className="text-sm font-medium text-slate-700 dark:text-slate-200" // Zachowano oryginalne klasy Label
               >
                 {t("inquiryForm.messageLabel")}
               </Label>

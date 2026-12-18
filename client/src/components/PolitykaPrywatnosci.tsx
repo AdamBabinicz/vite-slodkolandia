@@ -45,7 +45,7 @@ export default function PolitykaPrywatnosci() {
   return (
     <>
       <div className="pt-16">
-        <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-800 dark:to-slate-400">
+        <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               className="text-center"
@@ -68,7 +68,7 @@ export default function PolitykaPrywatnosci() {
           </div>
         </section>
 
-        <section className="py-12 bg-white dark:bg-slate-900/40">
+        <section className="py-12 bg-white dark:bg-slate-900">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             {sections.map((section, index) => (
               <motion.div

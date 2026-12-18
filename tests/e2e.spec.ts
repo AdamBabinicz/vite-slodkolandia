@@ -112,4 +112,40 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     await page.getByRole("link", { name: /Wróć na stronę główną/i }).click();
     await expect(page).toHaveURL(/\/$/);
   });
+  test("Open Agentic Web i Schema.org JSON-LD działają poprawnie", async ({ page, request }) => {
+    for (const ep of ["/agent-manifest.json", "/slodkolandia.network.json", "/links.json", "/agent-mcp.json", "/.well-known/nsdeploy.json", "/.well-known/nsdeploy-agent.json", "/bridge/agent-manifest.json"]) {
+      const res = await request.get(ep);
+      expect(res.status()).toBe(200);
+      expect(res.headers()["content-type"]).toContain("application/json");
+      expect(res.headers()["access-control-allow-origin"]).toBe("*");
+    }
+    for (const ep of ["/slodkolandia-catalog.js", "/site-actions.js", "/bridge/bridge-actions.js", "/runtime/index.js"]) {
+      const res = await request.get(ep);
+      expect(res.status()).toBe(200);
+      expect(res.headers()["content-type"]).toMatch(/javascript/i);
+      expect(res.headers()["access-control-allow-origin"]).toBe("*");
+    }
+    const bridgeHtml = await request.get("/bridge/action-bridge.html");
+    expect(bridgeHtml.status()).toBe(200);
+    expect(bridgeHtml.headers()["x-frame-options"]).toBeUndefined();
+    await page.goto("/", { waitUntil: "networkidle" });
+    const ldJsonText = await page.locator('script[type="application/ld+json"]').first().textContent();
+    const ldJson = JSON.parse(ldJsonText || "{}");
+    expect(ldJson["@type"]).toBe("LocalBusiness");
+    expect(Array.isArray(ldJson.hasOfferCatalog?.itemListElement)).toBe(true);
+  });
+
+  test("Przełącznik motywu jasny/ciemny wyraźnie zmienia tło i utrwala wybór", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const body = page.locator("body");
+    const lightBg = await body.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const themeBtn = page.getByRole("button", { name: /tryb ciemny|dark/i }).first();
+    await themeBtn.click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    const darkBg = await body.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(darkBg).not.toBe(lightBg);
+    expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe("dark");
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveClass(/dark/);
+  });
 });

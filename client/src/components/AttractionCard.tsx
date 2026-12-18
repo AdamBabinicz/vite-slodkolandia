@@ -94,7 +94,7 @@ export default function AttractionCard({
   return (
     <>
       <div className="h-full">
-        <Card className="card-hover cursor-pointer group h-full flex flex-col">
+        <Card className="card-hover cursor-pointer group h-full flex flex-col dark:border-slate-700">
           <CardContent className="p-0 flex-grow flex flex-col">
             <div className="relative overflow-hidden rounded-t-lg">
               <img
@@ -121,15 +121,15 @@ export default function AttractionCard({
 
             <div className="p-4 flex-grow flex flex-col justify-between">
               <div>
-                <h3 className="text-lg font-bold text-slate-700  dark:text-slate-800 mb-1.5 line-clamp-2">
+                <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-1.5 line-clamp-2">
                   {translatedName}
                 </h3>
-                <p className="text-slate-500 dark:text-slate-600 mb-3 text-xs leading-relaxed line-clamp-3 min-h-[3.75rem]">
+                <p className="text-slate-600 dark:text-slate-300 mb-3 text-xs leading-relaxed line-clamp-3 min-h-[3.75rem]">
                   {translatedShortDescription}
                 </p>
 
                 <div className="flex items-center justify-between mb-3">
-                  <div className="text-md font-semibold text-sky-700 dark:text-sky-800">
+                  <div className="text-md font-semibold text-sky-700 dark:text-emerald-400">
                     {formattedPriceText}
                     {!(
                       isItemized && attraction.id === "stoly-krzesla-obrusy"

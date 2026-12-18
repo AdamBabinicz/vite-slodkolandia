@@ -163,7 +163,7 @@ export default function Galeria() {
       /> */}
 
       <div className="pt-16">
-        <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-400">
+        <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               className="text-center"
@@ -192,7 +192,7 @@ export default function Galeria() {
           </div>
         </section>
 
-        <section className="py-8 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-16 z-30">
+        <section className="py-8 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 sticky top-16 z-30">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3">
               <div className="flex items-center mr-4 mb-2 md:mb-0">
@@ -322,7 +322,7 @@ export default function Galeria() {
           </div>
         </section>
 
-        <section className="py-16 bg-slate-50 dark:bg-slate-800/30">
+        <section className="py-16 bg-slate-50 dark:bg-slate-950">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -361,7 +361,7 @@ export default function Galeria() {
               ].map((stat, index) => (
                 <motion.div
                   key={index}
-                  className="text-center bg-card text-card-foreground dark:bg-slate-800/50 rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow"
+                  className="text-center bg-card text-card-foreground dark:bg-slate-900/50 rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow"
                   initial={{ opacity: 0, scale: 0.8 }}
                   whileInView={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}

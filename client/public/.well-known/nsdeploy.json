@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "slodkolandia",
+      "front_man": "slodkolandia_front",
+      "aliases": [
+        "slodkolandia",
+        "slodkolandia_front"
+      ],
+      "url": "slodkolandia"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

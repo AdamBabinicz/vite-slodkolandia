@@ -114,7 +114,7 @@ export default function ONas() {
       /> */}
 
       <div className="pt-16">
-        <section className="py-20 bg-gradient-to-br from-sky-50 to-emerald-50">
+        <section className="py-20 bg-gradient-to-br from-sky-50 to-emerald-50 dark:from-slate-900 dark:to-slate-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               className="text-center"
@@ -127,10 +127,10 @@ export default function ONas() {
                   <Users className="h-8 w-8 text-white" />
                 </div>
               </div>
-              <h1 className="text-2xl md:text-4xl font-bold text-slate-800 mb-6">
+              <h1 className="text-2xl md:text-4xl font-bold text-slate-800 dark:text-slate-100 mb-6">
                 {t("aboutUsPage.heroTitle")}
               </h1>
-              <p className="text-xl text-slate-600 max-w-3xl mx-auto mb-8">
+              <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">
                 {t("aboutUsPage.heroDescription")}
               </p>
               <Badge variant="secondary" className="text-lg px-4 py-2">
@@ -140,7 +140,7 @@ export default function ONas() {
           </div>
         </section>
 
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-white dark:bg-slate-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <motion.div
@@ -149,10 +149,10 @@ export default function ONas() {
                 transition={{ duration: 0.6 }}
                 viewport={{ once: true }}
               >
-                <h2 className="text-3xl font-bold text-slate-800 mb-6">
+                <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100 mb-6">
                   {t("aboutUsPage.storyTitle")}
                 </h2>
-                <div className="space-y-4 text-slate-600 leading-relaxed">
+                <div className="space-y-4 text-slate-600 dark:text-slate-300 leading-relaxed">
                   <p>{t("aboutUsPage.storyPara1")}</p>
                   <p>{t("aboutUsPage.storyPara2")}</p>
                   <p>{t("aboutUsPage.storyPara3")}</p>
@@ -168,10 +168,10 @@ export default function ONas() {
               >
                 <Card className="border-l-4 border-l-sky-500">
                   <CardContent className="p-6">
-                    <h3 className="text-xl font-bold text-slate-800 mb-3 flex items-center">
+                    <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-3 flex items-center">
                       {t("aboutUsPage.missionTitle")}
                     </h3>
-                    <p className="text-slate-600">
+                    <p className="text-slate-600 dark:text-slate-300">
                       {t("aboutUsPage.missionDescription")}
                     </p>
                   </CardContent>
@@ -179,10 +179,10 @@ export default function ONas() {
 
                 <Card className="border-l-4 border-l-emerald-500">
                   <CardContent className="p-6">
-                    <h3 className="text-xl font-bold text-slate-800 mb-3 flex items-center">
+                    <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-3 flex items-center">
                       {t("aboutUsPage.visionTitle")}
                     </h3>
-                    <p className="text-slate-600">
+                    <p className="text-slate-600 dark:text-slate-300">
                       {t("aboutUsPage.visionDescription")}
                     </p>
                   </CardContent>
@@ -192,7 +192,7 @@ export default function ONas() {
           </div>
         </section>
 
-        <section className="py-16 bg-slate-50">
+        <section className="py-16 bg-slate-50 dark:bg-slate-950">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -201,10 +201,10 @@ export default function ONas() {
               viewport={{ once: true }}
               className="text-center mb-12"
             >
-              <h2 className="text-3xl font-bold text-slate-800 mb-4">
+              <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100 mb-4">
                 {t("aboutUsPage.valuesTitle")}
               </h2>
-              <p className="text-xl text-slate-600 max-w-3xl mx-auto">
+              <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
                 {t("aboutUsPage.valuesDescription")}
               </p>
             </motion.div>
@@ -225,10 +225,10 @@ export default function ONas() {
                       >
                         {value.icon}
                       </div>
-                      <h3 className="text-xl font-bold text-slate-800 mb-3">
+                      <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-3">
                         {t(value.titleKey)}
                       </h3>
-                      <p className="text-slate-600 text-sm leading-relaxed">
+                      <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
                         {t(value.descriptionKey)}
                       </p>
                     </CardContent>
@@ -239,7 +239,7 @@ export default function ONas() {
           </div>
         </section>
 
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-white dark:bg-slate-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -248,10 +248,10 @@ export default function ONas() {
               viewport={{ once: true }}
               className="text-center mb-12"
             >
-              <h2 className="text-3xl font-bold text-slate-800 mb-4">
+              <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100 mb-4">
                 {t("aboutUsPage.achievementsTitle")}
               </h2>
-              <p className="text-xl text-slate-600">
+              <p className="text-xl text-slate-600 dark:text-slate-300">
                 {t("aboutUsPage.achievementsDescription")}
               </p>
             </motion.div>
@@ -266,12 +266,12 @@ export default function ONas() {
                   viewport={{ once: true }}
                   className="text-center"
                 >
-                  <div className="bg-gradient-to-br from-sky-50 to-emerald-50 rounded-xl p-6 hover:shadow-lg transition-shadow">
+                  <div className="bg-gradient-to-br from-sky-50 to-emerald-50 dark:from-slate-900 dark:to-slate-800 rounded-xl p-6 hover:shadow-lg transition-shadow">
                     <div className="text-3xl mb-3">{achievement.icon}</div>
                     <div className="text-2xl md:text-3xl font-bold text-sky-600 mb-2">
                       {achievement.number}
                     </div>
-                    <div className="text-slate-600 text-sm leading-tight">
+                    <div className="text-slate-600 dark:text-slate-300 text-sm leading-tight">
                       {t(achievement.labelKey)}
                     </div>
                   </div>
@@ -281,7 +281,7 @@ export default function ONas() {
           </div>
         </section>
 
-        <section className="py-16 bg-slate-50">
+        <section className="py-16 bg-slate-50 dark:bg-slate-950">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -290,10 +290,10 @@ export default function ONas() {
               viewport={{ once: true }}
               className="text-center mb-12"
             >
-              <h2 className="text-3xl font-bold text-slate-800 mb-4">
+              <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100 mb-4">
                 {t("aboutUsPage.teamTitle")}
               </h2>
-              <p className="text-xl text-slate-600 max-w-3xl mx-auto">
+              <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
                 {t("aboutUsPage.teamDescription")}
               </p>
             </motion.div>
@@ -310,13 +310,13 @@ export default function ONas() {
                   <Card className="h-full text-center hover:shadow-lg transition-shadow">
                     <CardContent className="p-6">
                       <div className="text-6xl mb-4">{member.icon}</div>
-                      <h3 className="text-xl font-bold text-slate-800 mb-2">
+                      <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-2">
                         {t(member.nameKey)}
                       </h3>
                       <Badge variant="secondary" className="mb-4">
                         {t(member.roleKey)}
                       </Badge>
-                      <p className="text-slate-600 text-sm leading-relaxed">
+                      <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
                         {t(member.descriptionKey)}
                       </p>
                     </CardContent>
@@ -327,7 +327,7 @@ export default function ONas() {
           </div>
         </section>
 
-        <section className="py-16 bg-white">
+        <section className="py-16 bg-white dark:bg-slate-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
               <motion.div
@@ -336,11 +336,11 @@ export default function ONas() {
                 transition={{ duration: 0.6 }}
                 viewport={{ once: true }}
               >
-                <h2 className="text-3xl font-bold text-slate-800 mb-6 flex items-center">
+                <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100 mb-6 flex items-center">
                   <Award className="h-8 w-8 text-amber-500 mr-3" />
                   {t("aboutUsPage.certsTitle")}
                 </h2>
-                <p className="text-slate-600 mb-6 leading-relaxed">
+                <p className="text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
                   {t("aboutUsPage.certsDescription")}
                 </p>
                 <div className="space-y-4">
@@ -348,10 +348,10 @@ export default function ONas() {
                     <div key={index} className="flex items-start space-x-3">
                       <CheckCircle className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
                       <div>
-                        <h4 className="font-semibold text-slate-800">
+                        <h4 className="font-semibold text-slate-800 dark:text-slate-100">
                           {t(cert.nameKey)}
                         </h4>
-                        <p className="text-sm text-slate-600">
+                        <p className="text-sm text-slate-600 dark:text-slate-300">
                           {t(cert.descriptionKey)}
                         </p>
                       </div>

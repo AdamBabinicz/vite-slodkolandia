@@ -33,7 +33,7 @@ export default function AttractionGallery({
             className="group cursor-pointer"
             onClick={() => openLightbox(index)}
           >
-            <div className="relative overflow-hidden rounded-lg bg-slate-100">
+            <div className="relative overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800">
               <img
                 src={image}
                 alt={`${title} - zdjęcie ${index + 1}`}
