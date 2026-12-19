@@ -82,6 +82,7 @@ export default function Konfigurator() {
   const [terrainDepthRaw, setTerrainDepthRaw] = useState("10");
   const [photo, setPhoto] = useState<TerrainPhoto | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [fitError, setFitError] = useState<string | null>(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
 
   const [placedItems, setPlacedItems] = useState<PlacedItem[]>([]);
@@ -339,8 +340,57 @@ export default function Konfigurator() {
       });
   }, [items, quantities, terrainWidthM, terrainDepthM, dimensionsValid]);
 
+  const validatePhysicalFit = useCallback((): string | null => {
+    if (!dimensionsValid) return null;
+    const tw = terrainWidthM;
+    const td = terrainDepthM;
+    const areaM2 = tw * td;
+    const sel = items.filter((it) => (quantities[it.offerId] || 0) > 0);
+    const hasOutdoor = sel.some((it) => it.venue === "outdoor");
+    const hasSelectedTent = sel.some((it) => it.category === "tent");
+    const canvasSel = sel.filter((it) => {
+      if (!it.placedOnCanvas) return false;
+      if (hasOutdoor && it.venue === "indoor") return false;
+      return true;
+    });
+
+    for (const it of canvasSel) {
+      if (it.footprintM.widthM > tw || it.footprintM.depthM > td) {
+        const name = itemLabels[it.labelKey] || it.offerId;
+        return isEn
+          ? `${name} (${it.footprintM.widthM}×${it.footprintM.depthM} m) is physically larger than your terrain (${tw}×${td} m). Increase terrain dimensions or change equipment.`
+          : `Wybrany sprzęt jest większy od podanego terenu: ${name} (${it.footprintM.widthM}×${it.footprintM.depthM} m) nie zmieści się na działce ${tw}×${td} m. Powiększ wymiary terenu lub zmień wybór sprzętu.`;
+      }
+    }
+
+    let groundAreaM2 = 0;
+    for (const it of canvasSel) {
+      if (hasSelectedTent && it.insideTentPreferred) continue;
+      const qty = quantities[it.offerId] || 0;
+      groundAreaM2 += it.footprintM.widthM * it.footprintM.depthM * qty;
+    }
+
+    if (groundAreaM2 > areaM2) {
+      return isEn
+        ? `Selected equipment (${groundAreaM2.toFixed(1)} m²) exceeds your terrain area (${areaM2.toFixed(1)} m²). Increase terrain dimensions or remove some items.`
+        : `Wybrany sprzęt (${groundAreaM2.toFixed(1)} m²) przekracza powierzchnię działki (${areaM2.toFixed(1)} m²). Powiększ wymiary terenu lub zmniejsz liczbę atrakcji.`;
+    }
+    return null;
+  }, [dimensionsValid, terrainWidthM, terrainDepthM, items, quantities, itemLabels, isEn]);
+
+  useEffect(() => {
+    setFitError(null);
+  }, [terrainWidthRaw, terrainDepthRaw, quantities]);
+
   const goToResult = () => {
     if (!dimensionsValid) return;
+    const err = validatePhysicalFit();
+    if (err) {
+      setFitError(err);
+      if (step !== 2) setStep(2);
+      return;
+    }
+    setFitError(null);
     computeLayout();
     setStep(3);
   };
@@ -917,6 +967,15 @@ export default function Konfigurator() {
                     ? `Enter valid dimensions (${TERRAIN_RULES.minTerrainWidthM}–${TERRAIN_RULES.maxTerrainWidthM} m).`
                     : `Podaj poprawne wymiary terenu (${TERRAIN_RULES.minTerrainWidthM}–${TERRAIN_RULES.maxTerrainWidthM} m).`}
                 </p>
+              )}
+              {fitError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/70 p-3.5 text-sm font-medium text-red-900 dark:text-red-200"
+                >
+                  <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
+                  <span>{fitError}</span>
+                </div>
               )}
 
               <div className="flex flex-col-reverse sm:flex-row justify-between gap-3 pt-2">
