@@ -157,6 +157,12 @@ export default function Konfigurator() {
     return map;
   }, [items, t]);
 
+  const setExactQty = (offerId: string, maxQty: number, raw: string) => {
+    const parsed = raw.trim() === "" ? 0 : Number.parseInt(raw, 10);
+    const next = Number.isFinite(parsed) ? Math.max(0, Math.min(maxQty, parsed)) : 0;
+    setQuantities((prev) => ({ ...prev, [offerId]: next }));
+  };
+
   const updateQty = (offerId: string, maxQty: number, delta: number) => {
     setQuantities((prev) => {
       const next = Math.max(0, Math.min(maxQty, (prev[offerId] || 0) + delta));
@@ -572,9 +578,17 @@ export default function Konfigurator() {
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </Button>
-                          <span className="w-8 text-center font-bold text-slate-900 dark:text-slate-100 tabular-nums">
-                            {qty}
-                          </span>
+                          <Input
+                            type="number"
+                            inputMode="numeric"
+                            min={0}
+                            max={item.maxQty}
+                            step={1}
+                            value={qty}
+                            aria-label={`${isEn ? "Quantity" : "Ilość"}: ${itemLabels[item.labelKey]}`}
+                            onChange={(e) => setExactQty(item.offerId, item.maxQty, e.target.value)}
+                            className="h-8 w-16 px-2 text-center font-bold text-slate-900 dark:text-slate-100 tabular-nums"
+                          />
                           <Button
                             type="button"
                             size="icon"

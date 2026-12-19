@@ -144,6 +144,11 @@ if (!/^\s*ErrorDocument\s+404\s+\/index\.html\s*$/m.test(htContent)) {
     else ok(`Prawdziwe 404 skonfigurowane (.htaccess pokrywa ${locs.length} tras z sitemap.xml)`);
   }
 }
+// 6. CSP dla podglądu blob: i silnika WebAssembly (ONNX)
+if (!/img-src[^;]*\bblob:/.test(htContent)) fail("CSP img-src w .htaccess nie zawiera blob: (zablokuje zdjęcia w konfiguratorze)");
+else ok("CSP img-src pozwala na blob:");
+if (!/script-src[^;]*'wasm-unsafe-eval'/.test(htContent)) fail("CSP script-src w .htaccess nie zawiera 'wasm-unsafe-eval' (ONNX WASM)");
+else ok("CSP script-src pozwala na 'wasm-unsafe-eval'");
 if (errors > 0) {
   console.error(`\nAudyt zakończony z ${errors} błędami.`);
   process.exit(1);
