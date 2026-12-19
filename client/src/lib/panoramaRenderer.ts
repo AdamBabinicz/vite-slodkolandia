@@ -165,23 +165,28 @@ export function renderPanoramaScene(opts: {
     const x = cx - targetW / 2;
     const y = baseY - targetH;
 
-    // Cień kontaktowy na ziemi
+    // Podwójny cień kontaktowy na ziemi (ambient + rdzeń)
     ctx.save();
-    const shadowGrad = ctx.createRadialGradient(
-      cx,
-      baseY - 2,
-      targetW * 0.08,
-      cx,
-      baseY - 2,
-      targetW * 0.54
-    );
-    shadowGrad.addColorStop(0, "rgba(10, 18, 28, 0.46)");
-    shadowGrad.addColorStop(0.65, "rgba(10, 18, 28, 0.16)");
-    shadowGrad.addColorStop(1, "rgba(10, 18, 28, 0)");
-    ctx.fillStyle = shadowGrad;
+    const ambH = Math.max(9, targetH * 0.095);
+    const ambGrad = ctx.createRadialGradient(cx, baseY - 1, targetW * 0.06, cx, baseY - 1, targetW * 0.56);
+    ambGrad.addColorStop(0, "rgba(10, 20, 15, 0.30)");
+    ambGrad.addColorStop(0.7, "rgba(10, 20, 15, 0.12)");
+    ambGrad.addColorStop(1, "rgba(10, 20, 15, 0)");
+    ctx.fillStyle = ambGrad;
     ctx.beginPath();
-    ctx.ellipse(cx, baseY - 2, targetW * 0.54, Math.max(8, targetH * 0.085), 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, baseY - 1, targetW * 0.56, ambH, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = "rgba(8, 16, 12, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY - 2, targetW * 0.40, Math.max(4, targetH * 0.045), 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (selectedId === item.instanceId && loaded?.isCutout) {
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY - 1, targetW * 0.52, ambH * 0.9, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     ctx.restore();
 
     // Rysowanie wycinka .webp lub eleganckiej karty fallback .avif
@@ -229,7 +234,11 @@ export function renderPanoramaScene(opts: {
 
     // Etykieta nad lub pod elementem
     if (showLabels) {
-      const text = `${labels[item.labelKey] || item.offerId} (${item.widthM}×${item.depthM} m)`;
+      const rawLabel = labels[item.labelKey] || item.offerId;
+      const dimRe = new RegExp(`${item.widthM}\\s*[×x]\\s*${item.depthM}`);
+      const text = dimRe.test(rawLabel)
+        ? rawLabel
+        : `${rawLabel} (${item.widthM}×${item.depthM} m)`;
       ctx.save();
       ctx.font = `600 ${Math.max(12, Math.round(cw * 0.012))}px Inter, system-ui, sans-serif`;
       const tw = ctx.measureText(text).width;

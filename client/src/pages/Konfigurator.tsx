@@ -379,6 +379,7 @@ export default function Konfigurator() {
     const { topNorm, bottomNorm } = getGroundBounds();
     const groundSpan = bottomNorm - topNorm;
     const ptrYNorm = (pt.y / pt.ch - topNorm) / groundSpan;
+    ++layoutRunIdRef.current; // drag
     dragStateRef.current = {
       instanceId: hit,
       offsetXNorm: item.xNorm - pt.x / pt.cw,
