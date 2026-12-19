@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -6,9 +6,30 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const preloadConfiguratorChunk = (): Plugin => ({
+  name: "preload-configurator-chunk",
+  transformIndexHtml: {
+    order: "post",
+    handler(html, ctx) {
+      if (!ctx.bundle) return html;
+      const chunk = Object.values(ctx.bundle).find(
+        (item) => item.type === "chunk" && item.name === "Konfigurator"
+      );
+      if (!chunk || chunk.type !== "chunk") return html;
+      const targets = [
+        chunk.fileName,
+        ...chunk.imports.filter(
+          (f) => !f.includes("vendor-motion") && !html.includes(f)
+        ),
+      ].map((f) => `/${f}`);
+      const snippet = `<script>(function(){var p=location.pathname;if(p==="/konfigurator"||p==="/konfigurator/"||p==="/en/configurator"||p==="/en/configurator/"){${JSON.stringify(targets)}.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.href=h;document.head.appendChild(l);});}})();</script>`;
+      return html.replace("</head>", `    ${snippet}\n  </head>`);
+    },
+  },
+});
 export default defineConfig({
   root: "client",
-  plugins: [react()],
+  plugins: [react(), preloadConfiguratorChunk()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "client/src"),

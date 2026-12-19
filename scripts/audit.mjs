@@ -27,9 +27,13 @@ if (html.includes("vendor-motion")) {
   fail("vendor-motion nadal obecny w modulepreload index.html");
 } else ok("Brak vendor-motion w modulepreload na starcie /");
 
-if (!html.includes('rel="preload" as="image"')) {
+if (!html.includes('rel="preload" as="image"') && !(html.includes('l.rel="preload"') && html.includes('/img/n/32.avif'))) {
   fail("Brak preload głównego zdjęcia Hero");
-} else ok("Preload zdjęcia Hero obecny");
+} else ok("Preload zdjęcia Hero obecny (warunkowy dla / i /en)");
+
+if (!html.includes('p==="/konfigurator"') || !html.includes('l.rel="modulepreload"')) {
+  fail("Brak warunkowego modulepreload dla /konfigurator");
+} else ok("Warunkowy modulepreload dla /konfigurator obecny");
 
 // 2. ARD / SEO / Manifest
 const ardPath = path.join(DIST, ".well-known/ard.json");
