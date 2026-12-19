@@ -27,9 +27,19 @@ const preloadConfiguratorChunk = (): Plugin => ({
     },
   },
 });
+const stripUnusedOrtWasm = (): Plugin => ({
+  name: "strip-unused-ort-wasm",
+  generateBundle(_options, bundle) {
+    for (const fileName of Object.keys(bundle)) {
+      if (fileName.includes("ort-wasm") && fileName.endsWith(".wasm")) {
+        delete bundle[fileName];
+      }
+    }
+  },
+});
 export default defineConfig({
   root: "client",
-  plugins: [react(), preloadConfiguratorChunk()],
+  plugins: [react(), preloadConfiguratorChunk(), stripUnusedOrtWasm()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "client/src"),

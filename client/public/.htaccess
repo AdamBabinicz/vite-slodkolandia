@@ -18,7 +18,7 @@ RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
     Header set X-Content-Type-Options "nosniff"
     Header set X-Frame-Options "SAMEORIGIN"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
-    Header set Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; script-src 'self' https: 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; connect-src 'self' https:; frame-src 'self' https:;"
+    Header set Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; script-src 'self' https: 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; connect-src 'self' https:; frame-src 'self' https:;"
 
     <FilesMatch "\.(ico|jpe?g|png|gif|svg|avif|webp|mp4|webm|woff2?|ttf|otf)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
@@ -31,6 +31,9 @@ RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
         Header set Pragma "no-cache"
         Header set Expires "0"
     </FilesMatch>
+    <If "%{REQUEST_URI} =~ m#^/models/#">
+        Header set Cache-Control "no-cache, must-revalidate, max-age=0"
+    </If>
     <If "%{REQUEST_URI} =~ m#^/runtime/#">
         Header set Cache-Control "no-cache, must-revalidate, max-age=0"
     </If>
@@ -63,7 +66,7 @@ RewriteRule ^ - [R=204,L]
 
 RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteCond %{REQUEST_URI} !^/(agent-manifest\.json|agent-mcp\.json|links\.json|slodkolandia\.network\.json|slodkolandia\.hocon|site-actions\.js|slodkolandia-catalog\.js|llms\.txt)$
-RewriteCond %{REQUEST_URI} !^/(bridge|runtime)/
+RewriteCond %{REQUEST_URI} !^/(bridge|runtime|models)/
 ErrorDocument 404 /index.html
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
@@ -83,6 +86,8 @@ AddType application/json .json
 AddType application/javascript .js
 AddType application/manifest+json .webmanifest
 AddType text/plain .hocon
+AddType application/wasm .wasm
+AddType application/octet-stream .onnx
 
 <FilesMatch "\.(htaccess|htpasswd|ini|log|sh|conf|config|cnf|sql|bak|backup|swp|~)$">
   Require all denied

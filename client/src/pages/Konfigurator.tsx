@@ -88,6 +88,7 @@ export default function Konfigurator() {
   const [layoutWarnings, setLayoutWarnings] = useState<LayoutWarning[]>([]);
   const [usedAreaM2, setUsedAreaM2] = useState(0);
   const [terrainAreaM2, setTerrainAreaM2] = useState(0);
+  const [advisorMode, setAdvisorMode] = useState<"rules" | "onnx">("rules");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showLabels, setShowLabels] = useState(true);
   const [assetImages, setAssetImages] = useState<Record<string, LoadedAssetImage>>({});
@@ -97,6 +98,7 @@ export default function Konfigurator() {
   });
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const layoutRunIdRef = useRef(0);
   const renderedBoxesRef = useRef<RenderedBox[]>([]);
   const dragStateRef = useRef<{
     instanceId: string;
@@ -287,15 +289,30 @@ export default function Konfigurator() {
 
   const computeLayout = useCallback(() => {
     if (!dimensionsValid) return;
-    const result = ruleBasedLayoutAdvisor.plan(items, quantities, {
-      widthM: terrainWidthM,
-      depthM: terrainDepthM,
-    });
-    setPlacedItems(result.placed);
-    setLayoutWarnings(result.warnings);
-    setUsedAreaM2(result.usedAreaM2);
-    setTerrainAreaM2(result.terrainAreaM2);
+    const runId = ++layoutRunIdRef.current;
+    const terrain = { widthM: terrainWidthM, depthM: terrainDepthM };
+    const base = ruleBasedLayoutAdvisor.plan(items, quantities, terrain);
+    setPlacedItems(base.placed);
+    setLayoutWarnings(base.warnings);
+    setUsedAreaM2(base.usedAreaM2);
+    setTerrainAreaM2(base.terrainAreaM2);
+    setAdvisorMode(base.advisorMode);
     setSelectedId(null);
+    void import("@/lib/onnxLayoutAdvisor")
+      .then(({ planWithOnnxLayoutAdvisor }) =>
+        planWithOnnxLayoutAdvisor(items, quantities, terrain)
+      )
+      .then((res) => {
+        if (layoutRunIdRef.current !== runId) return;
+        setPlacedItems(res.placed);
+        setLayoutWarnings(res.warnings);
+        setUsedAreaM2(res.usedAreaM2);
+        setTerrainAreaM2(res.terrainAreaM2);
+        setAdvisorMode(res.advisorMode);
+      })
+      .catch(() => {
+        // zostajemy przy natychmiastowym układzie z reguł
+      });
   }, [items, quantities, terrainWidthM, terrainDepthM, dimensionsValid]);
 
   const goToResult = () => {
@@ -850,7 +867,25 @@ export default function Konfigurator() {
               <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <CardTitle className="text-2xl text-slate-900 dark:text-slate-100">
-                    {isEn ? "Panoramic Event Preview" : "Panoramiczny podgląd imprezy"}
+                    <span className="inline-flex flex-wrap items-center gap-2">
+                      <span>{isEn ? "Panoramic Event Preview" : "Panoramiczny podgląd imprezy"}</span>
+                      <Badge
+                        variant="outline"
+                        className={
+                          advisorMode === "onnx"
+                            ? "border-emerald-500 text-emerald-800 dark:text-emerald-300 text-xs font-semibold"
+                            : "border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 text-xs font-semibold"
+                        }
+                      >
+                        {advisorMode === "onnx"
+                          ? isEn
+                            ? "AI ONNX"
+                            : "AI ONNX"
+                          : isEn
+                            ? "Rules"
+                            : "Reguły"}
+                      </Badge>
+                    </span>
                   </CardTitle>
                   <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 flex items-center gap-1.5">
                     <Move className="h-4 w-4" />
