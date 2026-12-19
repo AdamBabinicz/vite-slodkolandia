@@ -68,6 +68,7 @@ export default function Konfigurator() {
   const items = useMemo(() => getResolvedConfiguratorItems(), []);
 
   const [step, setStep] = useState<WizardStep>(1);
+  const [qtyDrafts, setQtyDrafts] = useState<Record<string, string>>({});
   const [quantities, setQuantities] = useState<Record<string, number>>(() => {
     const init: Record<string, number> = {};
     for (const item of items) init[item.offerId] = item.defaultQty;
@@ -155,12 +156,28 @@ export default function Konfigurator() {
   }, [items, t]);
 
   const setExactQty = (offerId: string, maxQty: number, raw: string) => {
-    const parsed = raw.trim() === "" ? 0 : Number.parseInt(raw, 10);
+    const digitsOnly = raw.replace(/\D+/g, "");
+    if (digitsOnly === "") {
+      setQtyDrafts((prev) => ({ ...prev, [offerId]: "" }));
+      setQuantities((prev) => ({ ...prev, [offerId]: 0 }));
+      return;
+    }
+    const normalized = digitsOnly.replace(/^0+(?=\d)/, "");
+    const parsed = Number.parseInt(normalized, 10);
     const next = Number.isFinite(parsed) ? Math.max(0, Math.min(maxQty, parsed)) : 0;
+    setQtyDrafts((prev) => ({ ...prev, [offerId]: String(next) }));
     setQuantities((prev) => ({ ...prev, [offerId]: next }));
   };
-
+  const clearQtyDraft = (offerId: string) => {
+    setQtyDrafts((prev) => {
+      if (!(offerId in prev)) return prev;
+      const copy = { ...prev };
+      delete copy[offerId];
+      return copy;
+    });
+  };
   const updateQty = (offerId: string, maxQty: number, delta: number) => {
+    clearQtyDraft(offerId);
     setQuantities((prev) => {
       const next = Math.max(0, Math.min(maxQty, (prev[offerId] || 0) + delta));
       return { ...prev, [offerId]: next };
@@ -602,14 +619,18 @@ export default function Konfigurator() {
                             <Minus className="h-3.5 w-3.5" />
                           </Button>
                           <Input
-                            type="number"
+                            type="text"
                             inputMode="numeric"
-                            min={0}
-                            max={item.maxQty}
-                            step={1}
-                            value={qty}
+                            pattern="[0-9]*"
+                            role="spinbutton"
+                            aria-valuemin={0}
+                            aria-valuemax={item.maxQty}
+                            aria-valuenow={qty}
                             aria-label={`${isEn ? "Quantity" : "Ilość"}: ${itemLabels[item.labelKey]}`}
+                            value={qtyDrafts[item.offerId] ?? String(qty)}
+                            onFocus={(e) => e.currentTarget.select()}
                             onChange={(e) => setExactQty(item.offerId, item.maxQty, e.target.value)}
+                            onBlur={() => clearQtyDraft(item.offerId)}
                             className="h-8 w-16 px-2 text-center font-bold text-slate-900 dark:text-slate-100 tabular-nums"
                           />
                           <Button
