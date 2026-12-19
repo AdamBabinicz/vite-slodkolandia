@@ -106,11 +106,11 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
   });
 
   test("Strona 404 wyświetla komunikat i meta noindex zamiast pustego błędu", async ({ page }) => {
-    await page.goto("/nieistniejaca-podstrona-test", { waitUntil: "networkidle" });
+    const resPl = await page.goto("/nieistniejaca-podstrona-test", { waitUntil: "networkidle" }); expect(resPl?.status()).toBe(404);
     await expect(page.locator("h1").first()).toContainText("404");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/i);
     await page.getByRole("link", { name: /Wróć na stronę główną/i }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/$/); const resEn = await page.goto("/en/non-existent-page-test", { waitUntil: "networkidle" }); expect(resEn?.status()).toBe(404); await expect(page.locator("h1").first()).toContainText("Page Not Found"); await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/i);
   });
   test("Open Agentic Web i Schema.org JSON-LD działają poprawnie", async ({ page, request }) => {
     for (const ep of ["/agent-manifest.json", "/slodkolandia.network.json", "/links.json", "/agent-mcp.json", "/.well-known/nsdeploy.json", "/.well-known/nsdeploy-agent.json", "/bridge/agent-manifest.json"]) {

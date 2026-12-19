@@ -63,7 +63,8 @@ RewriteCond %{REQUEST_URI} !^/(agent-manifest\.json|agent-mcp\.json|links\.json|
 RewriteCond %{REQUEST_URI} !^/(bridge|runtime)/
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^ /index.html [L]
+ErrorDocument 404 /index.html
+RewriteRule ^(o-nas|oferta|galeria|cennik|kontakt|polityka-prywatnosci|regulamin|opinie-klientow|en(/(about-us|offer|gallery|pricing|contact|privacy-policy|terms-of-service|client-reviews))?)/?$ /index.html [L]
 
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json image/svg+xml

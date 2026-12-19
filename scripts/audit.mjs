@@ -124,6 +124,22 @@ const missingPrices = offers.filter((o) => !attrPrices.has(o.unitPrice));
 if (offers.length === 0) fail("slodkolandia-catalog.js nie eksportuje CATALOG_OFFERS");
 else if (missingPrices.length > 0) fail("Rozbieżność cen w slodkolandia-catalog.js: " + missingPrices.map((o) => `${o.id}=${o.unitPrice}`).join(", "));
 else ok(`Katalog cen spójny (attractions.ts ↔ slodkolandia-catalog.js: ${offers.length} pozycji)`);
+// 5. Prawdziwe HTTP 404 i pokrycie tras sitemap.xml w .htaccess
+if (!/^\s*ErrorDocument\s+404\s+\/index\.html\s*$/m.test(htContent)) {
+  fail("Brak 'ErrorDocument 404 /index.html' w .htaccess");
+} else {
+  const ruleLine = htContent.split(/\r?\n/).find((l) => l.includes("RewriteRule") && l.includes("/index.html"));
+  const m = ruleLine && ruleLine.match(/RewriteRule\s+\^(\S+)\s+\/index\.html/);
+  if (!m) {
+    fail("Nie znaleziono reguły RewriteRule ... /index.html w .htaccess");
+  } else {
+    const routeRe = new RegExp("^" + m[1]);
+    const locs = [...sitemapXml.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)].map((x) => (x[1] || "/").replace(/^\/+/, ""));
+    const uncovered = locs.filter((loc) => loc !== "" && !routeRe.test(loc));
+    if (uncovered.length > 0) fail("Trasy z sitemap.xml niepokryte w .htaccess: " + uncovered.join(", "));
+    else ok(`Prawdziwe 404 skonfigurowane (.htaccess pokrywa ${locs.length} tras z sitemap.xml)`);
+  }
+}
 if (errors > 0) {
   console.error(`\nAudyt zakończony z ${errors} błędami.`);
   process.exit(1);

@@ -39,7 +39,18 @@ const server = http.createServer((req, res) => {
     if (urlPath.startsWith("/.well-known/") || urlPath.startsWith("/bridge/") || urlPath.startsWith("/runtime/") || path.extname(urlPath)) {
       res.writeHead(404); res.end("Not Found"); return;
     }
-    filePath = path.join(DIST, "index.html");
+    const sitemapPath = path.join(DIST, "sitemap.xml");
+    const validRoutes = new Set(["/", "/en"]);
+    if (fs.existsSync(sitemapPath)) {
+      const xml = fs.readFileSync(sitemapPath, "utf8");
+      for (const m of xml.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)) {
+        validRoutes.add((m[1] || "/").replace(/\/+$/, "") || "/");
+      }
+    }
+    const norm = urlPath.replace(/\/+$/, "") || "/";
+    res.writeHead(validRoutes.has(norm) ? 200 : 404, { "Content-Type": MIME[".html"] });
+    fs.createReadStream(path.join(DIST, "index.html")).pipe(res);
+    return;
   }
   const ext = path.extname(filePath).toLowerCase();
   res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
