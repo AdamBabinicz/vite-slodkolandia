@@ -35,17 +35,16 @@ import {
   ruleBasedLayoutAdvisor,
   type PlacedItem,
   type LayoutWarning,
+  type SceneType,
 } from "@/lib/layoutAdvisor";
 import {
-  getGroundBounds,
-  hitTestBox,
-  loadImageWithFallback,
-  renderPanoramaScene,
-  sampleGroundTone,
-  type LoadedAssetImage,
-  type RenderedBox,
-  type SceneTone,
-} from "@/lib/panoramaRenderer";
+  exportCompositePlanPng,
+  getPlanMetrics,
+  hitTestFloorPlanBox,
+  renderFloorPlanScene,
+  type FloorPlanBox,
+  type InteriorStats,
+} from "@/lib/floorPlanRenderer";
 import { getInternalRoutePath, PAGE_KEYS } from "@/config/paths";
 
 export const CONFIG_DRAFT_STORAGE_KEY = "slodkolandia_config_draft";
@@ -89,17 +88,15 @@ export default function Konfigurator() {
   const [usedAreaM2, setUsedAreaM2] = useState(0);
   const [terrainAreaM2, setTerrainAreaM2] = useState(0);
   const [advisorMode, setAdvisorMode] = useState<"rules" | "onnx">("rules");
+  const [sceneType, setSceneType] = useState<SceneType>("outdoor");
+  const [isDark, setIsDark] = useState<boolean>(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showLabels, setShowLabels] = useState(true);
-  const [assetImages, setAssetImages] = useState<Record<string, LoadedAssetImage>>({});
-  const [sceneTone, setSceneTone] = useState<SceneTone>({
-    brightness: 1,
-    warmOverlay: "rgba(0,0,0,0)",
-  });
+
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const layoutRunIdRef = useRef(0);
-  const renderedBoxesRef = useRef<RenderedBox[]>([]);
+  const renderedBoxesRef = useRef<FloorPlanBox[]>([]);
   const dragStateRef = useRef<{
     instanceId: string;
     offsetXNorm: number;
@@ -217,7 +214,6 @@ export default function Konfigurator() {
             name: file.name || "terrain.jpg",
           };
         });
-        setSceneTone(sampleGroundTone(img));
         setPhotoError(null);
       };
       img.onerror = () => {
@@ -262,36 +258,39 @@ export default function Konfigurator() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Leniwe ładowanie wycinków / fallbacków .avif przy wejściu do Kroku 3
+  // Śledzenie motywu jasny/ciemny dla planu 2D
   useEffect(() => {
-    if (step !== 3) return;
-    let active = true;
-    const needed = items.filter(
-      (it) => it.placedOnCanvas && (quantities[it.offerId] || 0) > 0 && !assetImages[it.offerId]
-    );
-    if (needed.length === 0) return;
-
-    Promise.all(
-      needed.map((it) =>
-        loadImageWithFallback(it.cutoutSrc || it.fallbackSrc, it.fallbackSrc)
-          .then((loaded) => [it.offerId, loaded] as const)
-          .catch(() => null)
-      )
-    ).then((entries) => {
-      if (!active) return;
-      setAssetImages((prev) => {
-        const next = { ...prev };
-        for (const e of entries) {
-          if (e) next[e[0]] = e[1];
-        }
-        return next;
-      });
+    const obs = new MutationObserver(() => {
+      setIsDark(document.documentElement.classList.contains("dark"));
     });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => obs.disconnect();
+  }, []);
 
-    return () => {
-      active = false;
+  const interiorStats = useMemo<InteriorStats>(() => {
+    let tableCount = 0;
+    let chairCount = 0;
+    let maxTablesInTents = 0;
+    let maxChairsInTents = 0;
+    for (const it of items) {
+      const q = quantities[it.offerId] || 0;
+      if (it.renderKind === "table") tableCount += q;
+      if (it.renderKind === "chair") chairCount += q;
+      if (it.category === "tent") {
+        maxTablesInTents += (it.maxTablesInside || 0) * q;
+        maxChairsInTents += (it.maxChairsInside || 0) * q;
+      }
+    }
+    const hasT = maxTablesInTents > 0;
+    return {
+      tableCount,
+      chairCount,
+      maxTablesInTents,
+      maxChairsInTents,
+      overflowTables: hasT ? Math.max(0, tableCount - maxTablesInTents) : 0,
+      overflowChairs: hasT ? Math.max(0, chairCount - maxChairsInTents) : 0,
     };
-  }, [step, items, quantities, assetImages]);
+  }, [items, quantities]);
 
   const computeLayout = useCallback(() => {
     if (!dimensionsValid) return;
@@ -303,6 +302,7 @@ export default function Konfigurator() {
     setUsedAreaM2(base.usedAreaM2);
     setTerrainAreaM2(base.terrainAreaM2);
     setAdvisorMode(base.advisorMode);
+    setSceneType(base.sceneType);
     setSelectedId(null);
     void import("@/lib/onnxLayoutAdvisor")
       .then(({ planWithOnnxLayoutAdvisor }) =>
@@ -315,6 +315,7 @@ export default function Konfigurator() {
         setUsedAreaM2(res.usedAreaM2);
         setTerrainAreaM2(res.terrainAreaM2);
         setAdvisorMode(res.advisorMode);
+        setSceneType(res.sceneType);
       })
       .catch(() => {
         // zostajemy przy natychmiastowym układzie z reguł
@@ -322,36 +323,40 @@ export default function Konfigurator() {
   }, [items, quantities, terrainWidthM, terrainDepthM, dimensionsValid]);
 
   const goToResult = () => {
-    if (!photo || !dimensionsValid) return;
+    if (!dimensionsValid) return;
     computeLayout();
     setStep(3);
   };
 
-  // Rysowanie sceny panoramicznej na <canvas>
+  // Rysowanie planu sytuacyjnego 2D w skali 1:1
   useEffect(() => {
-    if (step !== 3 || !photo || !canvasRef.current) return;
-    renderedBoxesRef.current = renderPanoramaScene({
+    if (step !== 3 || !canvasRef.current) return;
+    renderedBoxesRef.current = renderFloorPlanScene({
       canvas: canvasRef.current,
-      background: photo.img,
       items: placedItems,
-      images: assetImages,
       labels: itemLabels,
       terrain: { widthM: terrainWidthM, depthM: terrainDepthM },
+      interior: interiorStats,
+      sceneType,
       selectedId,
       showLabels,
-      tone: sceneTone,
+      isDark,
+      isEn,
+      advisorMode,
     });
   }, [
     step,
-    photo,
     placedItems,
-    assetImages,
     itemLabels,
     terrainWidthM,
     terrainDepthM,
+    interiorStats,
+    sceneType,
     selectedId,
     showLabels,
-    sceneTone,
+    isDark,
+    isEn,
+    advisorMode,
   ]);
 
   const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -371,18 +376,18 @@ export default function Konfigurator() {
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const pt = getCanvasPoint(e);
     if (!pt) return;
-    const hit = hitTestBox(renderedBoxesRef.current, pt.x, pt.y);
+    const hit = hitTestFloorPlanBox(renderedBoxesRef.current, pt.x, pt.y);
     setSelectedId(hit);
     if (!hit) return;
     const item = placedItems.find((i) => i.instanceId === hit);
     if (!item) return;
-    const { topNorm, bottomNorm } = getGroundBounds();
-    const groundSpan = bottomNorm - topNorm;
-    const ptrYNorm = (pt.y / pt.ch - topNorm) / groundSpan;
+    const m = getPlanMetrics(pt.cw, pt.ch, { widthM: terrainWidthM, depthM: terrainDepthM });
+    const ptrXNorm = (pt.x - m.ox) / Math.max(1, m.pw);
+    const ptrYNorm = (pt.y - m.oy) / Math.max(1, m.ph);
     ++layoutRunIdRef.current; // drag
     dragStateRef.current = {
       instanceId: hit,
-      offsetXNorm: item.xNorm - pt.x / pt.cw,
+      offsetXNorm: item.xNorm - ptrXNorm,
       offsetYNorm: item.yNorm - ptrYNorm,
     };
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -393,13 +398,12 @@ export default function Konfigurator() {
     if (!drag) return;
     const pt = getCanvasPoint(e);
     if (!pt) return;
-    const { topNorm, bottomNorm } = getGroundBounds();
-    const groundSpan = bottomNorm - topNorm;
-    const xNorm = Math.max(0.08, Math.min(0.92, pt.x / pt.cw + drag.offsetXNorm));
-    const yNorm = Math.max(
-      0.14,
-      Math.min(1, (pt.y / pt.ch - topNorm) / groundSpan + drag.offsetYNorm)
-    );
+    const m = getPlanMetrics(pt.cw, pt.ch, { widthM: terrainWidthM, depthM: terrainDepthM });
+    const item = placedItems.find((i) => i.instanceId === drag.instanceId);
+    const halfW = item ? item.widthM / (2 * Math.max(4, terrainWidthM)) : 0.05;
+    const depthN = item ? item.depthM / Math.max(4, terrainDepthM) : 0.08;
+    const xNorm = Math.max(halfW, Math.min(1 - halfW, (pt.x - m.ox) / Math.max(1, m.pw) + drag.offsetXNorm));
+    const yNorm = Math.max(depthN, Math.min(1, (pt.y - m.oy) / Math.max(1, m.ph) + drag.offsetYNorm));
     setPlacedItems((prev) =>
       prev.map((it) =>
         it.instanceId === drag.instanceId ? { ...it, xNorm, yNorm } : it
@@ -417,8 +421,26 @@ export default function Konfigurator() {
   const handleDownloadPng = () => {
     if (!canvasRef.current) return;
     const link = document.createElement("a");
-    link.download = "slodkolandia-konfiguracja.png";
-    link.href = canvasRef.current.toDataURL("image/png");
+    link.download = "slodkolandia-plan-2d.png";
+    link.href = exportCompositePlanPng({
+      planCanvas: canvasRef.current,
+      terrain: { widthM: terrainWidthM, depthM: terrainDepthM },
+      photoImg: photo ? photo.img : null,
+      quote: {
+        lines: quote.lines.map((l) => {
+          const cfg = items.find((i) => i.offerId === l.offerId);
+          return {
+            label: cfg ? itemLabels[cfg.labelKey] : l.offerId,
+            quantity: l.quantity,
+            subtotalText: `${l.isFromPrice ? (isEn ? "from " : "od ") : ""}${l.subtotal} PLN`,
+          };
+        }),
+        totalText: `${quote.hasFromPrices ? (isEn ? "from " : "od ") : ""}${quote.totalPln} PLN`,
+        warnings: layoutWarnings.map((w) => warningText(w)),
+        advisorMode,
+      },
+      isEn,
+    });
     link.click();
   };
 
@@ -505,7 +527,7 @@ export default function Konfigurator() {
           ].map((s) => {
             const active = step === s.num;
             const done = step > s.num;
-            const disabled = (s.num === 2 && selections.length === 0) || (s.num === 3 && (!photo || !dimensionsValid || selections.length === 0));
+            const disabled = (s.num === 2 && selections.length === 0) || (s.num === 3 && (!dimensionsValid || selections.length === 0));
             return (
               <li key={s.num}>
                 <button
@@ -730,7 +752,7 @@ export default function Konfigurator() {
                 <Camera className="h-6 w-6 text-primary" />
                 {isEn
                   ? "Upload Horizontal Terrain Photo & Dimensions"
-                  : "Dodaj poziome zdjęcie terenu i podaj wymiary"}
+                  : "Podaj wymiary terenu (zdjęcie orientacyjne — opcjonalne)"}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -863,7 +885,7 @@ export default function Konfigurator() {
                 <Button
                   type="button"
                   size="lg"
-                  disabled={!photo || !dimensionsValid}
+                  disabled={!dimensionsValid}
                   onClick={goToResult}
                   className="btn-gradient text-white font-semibold"
                 >
@@ -876,14 +898,14 @@ export default function Konfigurator() {
         )}
 
         {/* KROK 3: WYNIK — PANORAMA + GOTOWE ZAMÓWIENIE */}
-        {step === 3 && photo && (
+        {step === 3 && (
           <div className="space-y-6">
             <Card className="border-slate-200 dark:border-slate-800 dark:bg-slate-900">
               <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <CardTitle className="text-2xl text-slate-900 dark:text-slate-100">
                     <span className="inline-flex flex-wrap items-center gap-2">
-                      <span>{isEn ? "Panoramic Event Preview" : "Panoramiczny podgląd imprezy"}</span>
+                      <span>{isEn ? "Panoramic Event Preview" : "Plan sytuacyjny imprezy 2D (skala 1:1)"}</span>
                       <Badge
                         variant="outline"
                         className={
@@ -906,7 +928,7 @@ export default function Konfigurator() {
                     <Move className="h-4 w-4" />
                     {isEn
                       ? "Drag any item directly on your lawn to adjust its spot."
-                      : "Przeciągnij dowolne urządzenie po zdjęciu, aby ustawić je w wybranym miejscu."}
+                      : "Przeciągnij dowolny element po siatce 1×1 m, aby dopasować układ."}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -928,7 +950,7 @@ export default function Konfigurator() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-900">
+                <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
                   <canvas
                     ref={canvasRef}
                     onPointerDown={onPointerDown}
@@ -951,6 +973,15 @@ export default function Konfigurator() {
                   </span>
                 </div>
 
+                {photo && (
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-3">
+                    <img src={photo.url} alt={isEn ? "Reference terrain photo" : "Zdjęcie orientacyjne terenu"} className="h-24 w-auto rounded-md border border-slate-200 dark:border-slate-700 object-cover" />
+                    <div className="text-sm text-slate-700 dark:text-slate-300">
+                      <p className="font-semibold text-slate-900 dark:text-slate-100">{isEn ? "Reference photo for the event team" : "Zdjęcie orientacyjne dla właściciela"}</p>
+                      <p className="text-xs mt-1">{isEn ? "Included automatically when you click Download PNG so you can send the 2D plan and photo together." : "Dołącza się automatycznie w pliku po kliknięciu Pobierz PNG — możesz wysłać plan i zdjęcie jednym plikiem."}</p>
+                    </div>
+                  </div>
+                )}
                 {layoutWarnings.length > 0 && (
                   <div className="space-y-2">
                     {layoutWarnings.map((w, idx) => (
