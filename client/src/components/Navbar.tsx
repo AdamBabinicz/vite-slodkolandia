@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Link as WouterLink } from "wouter";
+import { Link as WouterLink, useLocation } from "wouter";
 import { Menu, X, Phone, Globe, MessageCircle, Star } from "lucide-react";
 import { BsMessenger } from "react-icons/bs";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,7 @@ export default function Navbar() {
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
 
   const { language, setLanguage: setContextLanguage, t } = useLanguage();
-  const navRef = useRef<HTMLElement>(null);
+  useLocation(); const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);

@@ -99,7 +99,7 @@ export default function Home() {
                 <Button
                   variant="outline"
                   size="lg"
-                  className="border-2 bg-sky-800 border-white text-white hover:bg-white hover:text-sky-600 dark:text-sky-400 px-8 py-4 rounded-full text-lg font-semibold transition-all transform hover:scale-105"
+                  className="border-2 bg-sky-800 border-white text-white hover:bg-white hover:text-sky-800 dark:hover:bg-slate-100 dark:hover:text-sky-900 px-8 py-4 rounded-full text-lg font-semibold transition-all transform hover:scale-105"
                 >
                   <Calendar className="h-5 w-5 mr-2" />
                   {t("hero.askDate")}
@@ -191,7 +191,7 @@ export default function Home() {
                 <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-3">
                   {t(feature.titleKey)}
                 </h3>
-                <p className="text-slate-600">{t(feature.descriptionKey)}</p>
+                <p className="text-slate-600 dark:text-slate-300">{t(feature.descriptionKey)}</p>
               </div>
             ))}
           </div>

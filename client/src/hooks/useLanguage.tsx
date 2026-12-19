@@ -78,7 +78,7 @@ const translations: Record<Language, Record<string, string>> = {
     "whyUs.individual": "Indywidualne Podejście",
     "whyUs.individualDesc":
       "Każdy event jest wyjątkowy - dostosowujemy się do Twoich potrzeb",
-    "cta.mainTitle": "Zorganizujmy razem Twoją wymarzą imprezę!",
+    "cta.mainTitle": "Zorganizujmy razem Twoją wymarzoną imprezę!",
     "cta.mainDescription":
       "Skontaktuj się z nami już dziś i sprawdź dostępność na Twój termin. Gwarantujemy profesjonalną obsługę i niezapomnianych wrażeń!",
     "cta.contactForm": "Formularz kontaktowy",

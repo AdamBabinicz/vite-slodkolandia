@@ -219,7 +219,7 @@ export default function Galeria() {
                       }
                       className={`ml-2 ${
                         activeCategory === category.id
-                          ? "border-primary-foreground/50 text-primary-foreground/80"
+                          ? "border-primary-foreground/50 text-primary-foreground"
                           : "bg-muted text-muted-foreground dark:bg-slate-700 dark:text-slate-300"
                       }`}
                     >

@@ -8,7 +8,7 @@ interface ThemeToggleProps {
 }
 
 export default function ThemeToggle({ onToggle }: ThemeToggleProps) {
-  const [isDark, setIsDark] = useState(false);
+  const [isDark, setIsDark] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
   const { t } = useLanguage(); // Inicjalizuj, jeśli 't' jest potrzebne do aria-label
 
   useEffect(() => {

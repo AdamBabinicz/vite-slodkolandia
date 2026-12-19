@@ -28,6 +28,9 @@ RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
         Header set Pragma "no-cache"
         Header set Expires "0"
     </FilesMatch>
+    <If "%{REQUEST_URI} =~ m#^/runtime/#">
+        Header set Cache-Control "no-cache, must-revalidate, max-age=0"
+    </If>
     <FilesMatch "\.(json|hocon|js)$|^action-bridge\.html$">
         Header always set Access-Control-Allow-Origin "*"
         Header always set Access-Control-Allow-Methods "GET, OPTIONS"

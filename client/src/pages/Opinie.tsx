@@ -40,7 +40,7 @@ const ReviewCard = ({
     <blockquote className="text-muted-foreground dark:text-slate-300 italic flex-grow">
       "{text}"
     </blockquote>
-    <p className="text-xs text-slate-400 mt-4 text-right">{source}</p>
+    <p className="text-xs text-slate-600 dark:text-slate-400 mt-4 text-right">{source}</p>
   </motion.div>
 );
 
