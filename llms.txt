@@ -17,6 +17,7 @@
 - [Galeria](https://www.slodkolandia.cba.pl/galeria): zdjęcia z realizacji
 - [Opinie klientów](https://www.slodkolandia.cba.pl/opinie-klientow): recenzje klientów
 - [O nas](https://www.slodkolandia.cba.pl/o-nas): informacje o firmie
+- [Konfigurator](https://www.slodkolandia.cba.pl/konfigurator): wybór sprzętu, zdjęcie terenu i wycena online
 - [Kontakt](https://www.slodkolandia.cba.pl/kontakt): telefon, e-mail i formularz wyceny
 
 ## Cennik orientacyjny (PLN)

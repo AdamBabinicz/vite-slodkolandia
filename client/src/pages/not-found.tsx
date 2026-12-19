@@ -27,7 +27,7 @@ export default function NotFound() {
           <div className="pt-2">
             <Link
               href="/"
-              className="inline-flex items-center justify-center rounded-md bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 transition-colors"
+              className="inline-flex items-center justify-center rounded-md bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 transition-colors"
             >
               {isEn ? "Back to Home" : "Wróć na stronę główną"}
             </Link>
