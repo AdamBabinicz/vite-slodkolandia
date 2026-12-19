@@ -110,6 +110,20 @@ const sitemapCount = (sitemapXml.match(/<loc>/g) || []).length;
 if (sitemapCount < 18) fail(`Zbyt mało URL-i w sitemap.xml: ${sitemapCount}`);
 else ok(`sitemap.xml zawiera ${sitemapCount} adresów URL`);
 
+// 4. llms.txt Markdown links + spójność katalogu cen
+const llmsTxt = fs.readFileSync(path.join(DIST, "llms.txt"), "utf8");
+if (!/\[[^\]]+\]\(https?:\/\/[^)]+\)/.test(llmsTxt)) fail("llms.txt nie zawiera linków Markdown [Nazwa](URL)");
+else ok("llms.txt zawiera poprawne linki Markdown");
+
+const { pathToFileURL } = await import("node:url");
+const attractionsSrc = fs.readFileSync(path.resolve(process.cwd(), "client/src/data/attractions.ts"), "utf8");
+const attrPrices = new Set([...attractionsSrc.matchAll(/\b(?:base|price):\s*(\d+)/g)].map((m) => Number(m[1])));
+const catalogMod = await import(pathToFileURL(path.join(DIST, "slodkolandia-catalog.js")).href);
+const offers = catalogMod.CATALOG_OFFERS || [];
+const missingPrices = offers.filter((o) => !attrPrices.has(o.unitPrice));
+if (offers.length === 0) fail("slodkolandia-catalog.js nie eksportuje CATALOG_OFFERS");
+else if (missingPrices.length > 0) fail("Rozbieżność cen w slodkolandia-catalog.js: " + missingPrices.map((o) => `${o.id}=${o.unitPrice}`).join(", "));
+else ok(`Katalog cen spójny (attractions.ts ↔ slodkolandia-catalog.js: ${offers.length} pozycji)`);
 if (errors > 0) {
   console.error(`\nAudyt zakończony z ${errors} błędami.`);
   process.exit(1);
