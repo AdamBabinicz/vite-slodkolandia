@@ -1,0 +1,997 @@
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useLocation } from "wouter";
+import {
+  Camera,
+  CheckCircle2,
+  Download,
+  ImagePlus,
+  MapPin,
+  Minus,
+  Move,
+  Plus,
+  RefreshCw,
+  Send,
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Sparkles,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useLanguage } from "@/hooks/useLanguage";
+import {
+  checkServiceArea,
+  estimateServiceQuote,
+} from "@/data/catalog";
+import {
+  getResolvedConfiguratorItems,
+  TERRAIN_RULES,
+} from "@/data/configuratorAssets";
+import {
+  ruleBasedLayoutAdvisor,
+  type PlacedItem,
+  type LayoutWarning,
+} from "@/lib/layoutAdvisor";
+import {
+  getGroundBounds,
+  hitTestBox,
+  loadImageWithFallback,
+  renderPanoramaScene,
+  sampleGroundTone,
+  type LoadedAssetImage,
+  type RenderedBox,
+  type SceneTone,
+} from "@/lib/panoramaRenderer";
+import { getInternalRoutePath, PAGE_KEYS } from "@/config/paths";
+
+export const CONFIG_DRAFT_STORAGE_KEY = "slodkolandia_config_draft";
+
+type WizardStep = 1 | 2 | 3;
+
+interface TerrainPhoto {
+  url: string;
+  img: HTMLImageElement;
+  widthPx: number;
+  heightPx: number;
+  name: string;
+}
+
+export default function Konfigurator() {
+  const { language, t } = useLanguage();
+  const isEn = language === "en";
+  const [, navigate] = useLocation();
+
+  const items = useMemo(() => getResolvedConfiguratorItems(), []);
+
+  const [step, setStep] = useState<WizardStep>(1);
+  const [quantities, setQuantities] = useState<Record<string, number>>(() => {
+    const init: Record<string, number> = {};
+    for (const item of items) init[item.offerId] = item.defaultQty;
+    return init;
+  });
+  const [freeGrass, setFreeGrass] = useState(true);
+  const [freeLighting, setFreeLighting] = useState(true);
+  const [cityInput, setCityInput] = useState("");
+
+  const [terrainWidthRaw, setTerrainWidthRaw] = useState("14");
+  const [terrainDepthRaw, setTerrainDepthRaw] = useState("10");
+  const [photo, setPhoto] = useState<TerrainPhoto | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+
+  const [placedItems, setPlacedItems] = useState<PlacedItem[]>([]);
+  const [layoutWarnings, setLayoutWarnings] = useState<LayoutWarning[]>([]);
+  const [usedAreaM2, setUsedAreaM2] = useState(0);
+  const [terrainAreaM2, setTerrainAreaM2] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showLabels, setShowLabels] = useState(true);
+  const [assetImages, setAssetImages] = useState<Record<string, LoadedAssetImage>>({});
+  const [sceneTone, setSceneTone] = useState<SceneTone>({
+    brightness: 1,
+    warmOverlay: "rgba(0,0,0,0)",
+  });
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const renderedBoxesRef = useRef<RenderedBox[]>([]);
+  const dragStateRef = useRef<{
+    instanceId: string;
+    offsetXNorm: number;
+    offsetYNorm: number;
+  } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const terrainWidthM = Number(terrainWidthRaw.replace(",", "."));
+  const terrainDepthM = Number(terrainDepthRaw.replace(",", "."));
+  const dimensionsValid =
+    Number.isFinite(terrainWidthM) &&
+    Number.isFinite(terrainDepthM) &&
+    terrainWidthM >= TERRAIN_RULES.minTerrainWidthM &&
+    terrainWidthM <= TERRAIN_RULES.maxTerrainWidthM &&
+    terrainDepthM >= TERRAIN_RULES.minTerrainDepthM &&
+    terrainDepthM <= TERRAIN_RULES.maxTerrainDepthM;
+
+  const selections = useMemo(
+    () =>
+      items
+        .filter((it) => (quantities[it.offerId] || 0) > 0)
+        .map((it) => ({
+          offerId: it.offerId,
+          quantity: quantities[it.offerId] || 0,
+        })),
+    [items, quantities]
+  );
+
+  const isIndoorOnly = useMemo(() => { const sel = items.filter((it) => (quantities[it.offerId] || 0) > 0); return sel.some((it) => it.venue === "indoor") && !sel.some((it) => it.venue === "outdoor"); }, [items, quantities]); const hasTent = useMemo(
+    () =>
+      items.some(
+        (it) => it.category === "tent" && (quantities[it.offerId] || 0) > 0
+      ),
+    [items, quantities]
+  );
+
+  const quote = useMemo(
+    () =>
+      estimateServiceQuote(selections, {
+        location: cityInput.trim() || undefined,
+      }),
+    [selections, cityInput]
+  );
+
+  const areaPreview = useMemo(
+    () => checkServiceArea({ location: cityInput.trim() || undefined }),
+    [cityInput]
+  );
+
+  const itemLabels = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const it of items) {
+      map[it.labelKey] = t(it.labelKey, undefined, it.offer.titleKey);
+    }
+    return map;
+  }, [items, t]);
+
+  const updateQty = (offerId: string, maxQty: number, delta: number) => {
+    setQuantities((prev) => {
+      const next = Math.max(0, Math.min(maxQty, (prev[offerId] || 0) + delta));
+      return { ...prev, [offerId]: next };
+    });
+  };
+
+  const handleTerrainFile = useCallback(
+    (file: File | null | undefined) => {
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        setPhotoError(
+          t(
+            "configurator.errors.notImage",
+            undefined,
+            isEn
+              ? "Please choose an image file (JPG, PNG, WebP, AVIF)."
+              : "Wybierz plik graficzny (JPG, PNG, WebP, AVIF)."
+          )
+        );
+        return;
+      }
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const ratio = img.naturalWidth / Math.max(1, img.naturalHeight);
+        if (img.naturalWidth < TERRAIN_RULES.minWidthPx) {
+          URL.revokeObjectURL(objectUrl);
+          setPhotoError(
+            isEn
+              ? `Image is too narrow (${img.naturalWidth}px). Minimum width is ${TERRAIN_RULES.minWidthPx}px.`
+              : `Zdjęcie ma za małą szerokość (${img.naturalWidth} px). Wymagane minimum to ${TERRAIN_RULES.minWidthPx} px.`
+          );
+          return;
+        }
+        if (ratio < TERRAIN_RULES.minAspectRatio) {
+          URL.revokeObjectURL(objectUrl);
+          setPhotoError(
+            isEn
+              ? `Photo must be horizontal/panoramic (width/height ≥ ${TERRAIN_RULES.minAspectRatio}). Yours is ${ratio.toFixed(2)}.`
+              : `Zdjęcie musi być poziome / panoramiczne (proporcja szer./wys. ≥ ${TERRAIN_RULES.minAspectRatio}). Twoje ma ${ratio.toFixed(2)}.`
+          );
+          return;
+        }
+        setPhoto((prev) => {
+          if (prev?.url) URL.revokeObjectURL(prev.url);
+          return {
+            url: objectUrl,
+            img,
+            widthPx: img.naturalWidth,
+            heightPx: img.naturalHeight,
+            name: file.name || "terrain.jpg",
+          };
+        });
+        setSceneTone(sampleGroundTone(img));
+        setPhotoError(null);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        setPhotoError(
+          isEn
+            ? "Could not read this image file."
+            : "Nie udało się odczytać pliku graficznego."
+        );
+      };
+      img.src = objectUrl;
+    },
+    [isEn, t]
+  );
+
+  // Obsługa wklejenia zdjęcia przez Ctrl+V w Kroku 2
+  useEffect(() => {
+    if (step !== 2) return;
+    const onPaste = (e: ClipboardEvent) => {
+      const clipItems = e.clipboardData?.items;
+      if (!clipItems) return;
+      for (const ci of Array.from(clipItems)) {
+        if (ci.type.startsWith("image/")) {
+          const blob = ci.getAsFile();
+          if (blob) {
+            e.preventDefault();
+            handleTerrainFile(blob);
+          }
+          break;
+        }
+      }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [step, handleTerrainFile]);
+
+  // Czyszczenie objectURL przy odmontowaniu
+  useEffect(() => {
+    return () => {
+      if (photo?.url) URL.revokeObjectURL(photo.url);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Leniwe ładowanie wycinków / fallbacków .avif przy wejściu do Kroku 3
+  useEffect(() => {
+    if (step !== 3) return;
+    let active = true;
+    const needed = items.filter(
+      (it) => it.placedOnCanvas && (quantities[it.offerId] || 0) > 0 && !assetImages[it.offerId]
+    );
+    if (needed.length === 0) return;
+
+    Promise.all(
+      needed.map((it) =>
+        loadImageWithFallback(it.cutoutSrc || it.fallbackSrc, it.fallbackSrc)
+          .then((loaded) => [it.offerId, loaded] as const)
+          .catch(() => null)
+      )
+    ).then((entries) => {
+      if (!active) return;
+      setAssetImages((prev) => {
+        const next = { ...prev };
+        for (const e of entries) {
+          if (e) next[e[0]] = e[1];
+        }
+        return next;
+      });
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [step, items, quantities, assetImages]);
+
+  const computeLayout = useCallback(() => {
+    if (!dimensionsValid) return;
+    const result = ruleBasedLayoutAdvisor.plan(items, quantities, {
+      widthM: terrainWidthM,
+      depthM: terrainDepthM,
+    });
+    setPlacedItems(result.placed);
+    setLayoutWarnings(result.warnings);
+    setUsedAreaM2(result.usedAreaM2);
+    setTerrainAreaM2(result.terrainAreaM2);
+    setSelectedId(null);
+  }, [items, quantities, terrainWidthM, terrainDepthM, dimensionsValid]);
+
+  const goToResult = () => {
+    if (!photo || !dimensionsValid) return;
+    computeLayout();
+    setStep(3);
+  };
+
+  // Rysowanie sceny panoramicznej na <canvas>
+  useEffect(() => {
+    if (step !== 3 || !photo || !canvasRef.current) return;
+    renderedBoxesRef.current = renderPanoramaScene({
+      canvas: canvasRef.current,
+      background: photo.img,
+      items: placedItems,
+      images: assetImages,
+      labels: itemLabels,
+      terrain: { widthM: terrainWidthM, depthM: terrainDepthM },
+      selectedId,
+      showLabels,
+      tone: sceneTone,
+    });
+  }, [
+    step,
+    photo,
+    placedItems,
+    assetImages,
+    itemLabels,
+    terrainWidthM,
+    terrainDepthM,
+    selectedId,
+    showLabels,
+    sceneTone,
+  ]);
+
+  const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / Math.max(1, rect.width);
+    const scaleY = canvas.height / Math.max(1, rect.height);
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY,
+      cw: canvas.width,
+      ch: canvas.height,
+    };
+  };
+
+  const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const pt = getCanvasPoint(e);
+    if (!pt) return;
+    const hit = hitTestBox(renderedBoxesRef.current, pt.x, pt.y);
+    setSelectedId(hit);
+    if (!hit) return;
+    const item = placedItems.find((i) => i.instanceId === hit);
+    if (!item) return;
+    const { topNorm, bottomNorm } = getGroundBounds();
+    const groundSpan = bottomNorm - topNorm;
+    const ptrYNorm = (pt.y / pt.ch - topNorm) / groundSpan;
+    dragStateRef.current = {
+      instanceId: hit,
+      offsetXNorm: item.xNorm - pt.x / pt.cw,
+      offsetYNorm: item.yNorm - ptrYNorm,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag) return;
+    const pt = getCanvasPoint(e);
+    if (!pt) return;
+    const { topNorm, bottomNorm } = getGroundBounds();
+    const groundSpan = bottomNorm - topNorm;
+    const xNorm = Math.max(0.08, Math.min(0.92, pt.x / pt.cw + drag.offsetXNorm));
+    const yNorm = Math.max(
+      0.14,
+      Math.min(1, (pt.y / pt.ch - topNorm) / groundSpan + drag.offsetYNorm)
+    );
+    setPlacedItems((prev) =>
+      prev.map((it) =>
+        it.instanceId === drag.instanceId ? { ...it, xNorm, yNorm } : it
+      )
+    );
+  };
+
+  const onPointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (dragStateRef.current) {
+      dragStateRef.current = null;
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  const handleDownloadPng = () => {
+    if (!canvasRef.current) return;
+    const link = document.createElement("a");
+    link.download = "slodkolandia-konfiguracja.png";
+    link.href = canvasRef.current.toDataURL("image/png");
+    link.click();
+  };
+
+  const handleSendToContact = () => {
+    const lines = quote.lines.map((l) => {
+      const cfg = items.find((i) => i.offerId === l.offerId);
+      const label = cfg ? itemLabels[cfg.labelKey] : l.offerId;
+      return `- ${label} x ${l.quantity} (${l.isFromPrice ? "od " : ""}${l.subtotal} PLN)`;
+    });
+    const addons: string[] = [];
+    if (hasTent && freeGrass) addons.push(isEn ? "Decorative grass (free)" : "Trawa dekoracyjna (gratis)");
+    if (hasTent && freeLighting) addons.push(isEn ? "Night lighting (free)" : "Oświetlenie nocne (gratis)");
+    const draft = [
+      isEn ? "Event configurator summary:" : "Podsumowanie z konfiguratora eventowego:",
+      ...lines,
+      ...(addons.length > 0 ? [`${isEn ? "Free add-ons" : "Gratisy"}: ${addons.join(", ")}`] : []),
+      `${isEn ? "Terrain size" : "Wymiary terenu"}: ${terrainWidthM} × ${terrainDepthM} m (${terrainAreaM2} m²)`,
+      ...(cityInput.trim() ? [`${isEn ? "Location" : "Miejscowość"}: ${cityInput.trim()}`] : []),
+      `${isEn ? "Estimated total" : "Szacunkowa wycena"}: ${quote.hasFromPrices ? (isEn ? "from " : "od ") : ""}${quote.totalPln} PLN`,
+    ].join("\n");
+
+    try {
+      sessionStorage.setItem(CONFIG_DRAFT_STORAGE_KEY, draft);
+    } catch {
+      // ignore storage errors
+    }
+    navigate(getInternalRoutePath(PAGE_KEYS.CONTACT, language));
+  };
+
+  const warningText = (w: LayoutWarning) => {
+    switch (w.code) {
+      case "TERRAIN_TOO_SMALL":
+        return isEn
+          ? "Selected equipment exceeds the declared terrain area — consider a larger space or fewer items."
+          : "Wybrany sprzęt przekracza deklarowaną powierzchnię terenu — rozważ większy teren lub mniejszą liczbę atrakcji.";
+      case "TABLES_EXCEED_TENT":
+        return isEn
+          ? `Selected tents comfortably fit up to ${w.detail} tables.`
+          : `Wybrane namioty mieszczą wygodnie do ${w.detail} stołów.`;
+      case "CHAIRS_EXCEED_TENT":
+        return isEn
+          ? `Selected tents comfortably fit up to ${w.detail} chairs.`
+          : `Wybrane namioty mieszczą wygodnie do ${w.detail} krzeseł.`;
+      case "TABLES_WITHOUT_TENT":
+        return isEn
+          ? "You added tables without selecting a tent — they will be arranged outdoors."
+          : "Wybrałeś stoły bez namiotu — zaplanuj je na otwartej przestrzeni.";
+      case "INDOOR_ITEM_WITH_OUTDOOR": return isEn ? "Chocolate fountain (table included) can only be placed indoors (room/hall), not inside a tent or outdoors — it was excluded from the outdoor scene preview." : "Fontanna czekoladowa (ze stołem w zestawie) może stać wyłącznie w pomieszczeniu pod dachem (np. salon, sala) — nie w namiocie ani na zewnątrz, dlatego nie została umieszczona na podglądzie plenerowym."; case "OVERFLOW_ITEMS":
+        return isEn
+          ? "Some items were scaled closer together to fit the width of your frame."
+          : "Część elementów została zbliżona, aby zmieściła się w szerokości kadru.";
+    }
+  };
+
+  return (
+    <section className="py-12 md:py-16 bg-slate-50 dark:bg-slate-950 min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-10">
+          <Badge
+            variant="secondary"
+            className="mb-3 bg-sky-100 text-sky-900 dark:bg-emerald-950 dark:text-emerald-200"
+          >
+            <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+            {isEn ? "Event Visualizer (Beta)" : "Konfigurator Eventowy"}
+          </Badge>
+          <h1 className="text-3xl md:text-5xl font-bold text-slate-900 dark:text-slate-100 mb-3">
+            {isEn
+              ? "Plan Your Event & Preview Your Space"
+              : "Zaplanuj Imprezę na Swoim Terenie"}
+          </h1>
+          <p className="text-base md:text-lg text-slate-600 dark:text-slate-300">
+            {isEn
+              ? "Pick equipment, upload a horizontal photo of your terrain with dimensions in meters, and get a price estimate plus panoramic preview."
+              : "Wybierz sprzęt z miniaturkami, dodaj poziome zdjęcie terenu z wymiarami w metrach i odbierz gotową wycenę oraz podgląd panoramiczny."}
+          </p>
+        </div>
+
+        {/* Pasek kroków */}
+        <ol className="grid grid-cols-3 gap-3 max-w-3xl mx-auto mb-10" aria-label={isEn ? "Configurator steps" : "Kroki konfiguratora"}>
+          {[
+            { num: 1 as WizardStep, label: isEn ? "1. Equipment" : "1. Sprzęt" },
+            { num: 2 as WizardStep, label: isEn ? "2. Photo & Size" : "2. Teren i wymiary" },
+            { num: 3 as WizardStep, label: isEn ? "3. Result" : "3. Wynik i wycena" },
+          ].map((s) => {
+            const active = step === s.num;
+            const done = step > s.num;
+            const disabled = (s.num === 2 && selections.length === 0) || (s.num === 3 && (!photo || !dimensionsValid || selections.length === 0));
+            return (
+              <li key={s.num}>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => (s.num === 3 ? goToResult() : setStep(s.num))}
+                  className={`w-full rounded-xl border px-3 py-3 text-sm font-semibold transition-colors ${
+                    active
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : done
+                        ? "bg-emerald-50 text-emerald-900 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800"
+                        : "bg-white text-slate-700 border-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-700 disabled:opacity-50"
+                  }`}
+                >
+                  {s.label}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+
+        {/* KROK 1: WYBÓR SPRZĘTU */}
+        {step === 1 && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+            <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {items.map((item) => {
+                const qty = quantities[item.offerId] || 0;
+                const priceLabel = `${item.offer.isFromPrice ? (isEn ? "from " : "od ") : ""}${item.offer.unitPrice} PLN`;
+                return (
+                  <Card
+                    key={item.offerId}
+                    className={`border transition-colors dark:bg-slate-900 ${
+                      qty > 0
+                        ? "border-primary dark:border-emerald-500"
+                        : "border-slate-200 dark:border-slate-800"
+                    }`}
+                  >
+                    <CardContent className="p-4 flex gap-4 items-center">
+                      <img
+                        src={item.thumbnailSrc}
+                        alt={itemLabels[item.labelKey]}
+                        width={96}
+                        height={96}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-20 h-20 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-slate-700"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <h2 className="font-bold text-slate-900 dark:text-slate-100 text-sm leading-snug">
+                          {itemLabels[item.labelKey]}
+                        </h2>
+                        <div className="flex flex-wrap items-center gap-2 mt-1">
+                          <span className="text-xs font-semibold text-sky-800 dark:text-emerald-400">
+                            {priceLabel}
+                          </span>
+                          {item.venue === "indoor" && (<Badge variant="outline" className="text-[11px] px-1.5 py-0 border-amber-500 text-amber-800 dark:text-amber-300">{isEn ? "Indoor only" : "Tylko wnętrze"}</Badge>)}{item.includesTable && (<Badge variant="outline" className="text-[11px] px-1.5 py-0 border-emerald-500 text-emerald-800 dark:text-emerald-300">{isEn ? "Table included" : "Stół w zestawie"}</Badge>)}{item.footprintM.widthM > 0 && (
+                            <Badge variant="outline" className="text-[11px] px-1.5 py-0 dark:border-slate-600 dark:text-slate-300">
+                              {item.footprintM.widthM}×{item.footprintM.depthM} m
+                            </Badge>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 mt-3">
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="outline"
+                            className="h-8 w-8"
+                            disabled={qty <= 0}
+                            aria-label={`${isEn ? "Remove" : "Odejmij"}: ${itemLabels[item.labelKey]}`}
+                            onClick={() => updateQty(item.offerId, item.maxQty, -1)}
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </Button>
+                          <span className="w-8 text-center font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                            {qty}
+                          </span>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="outline"
+                            className="h-8 w-8"
+                            disabled={qty >= item.maxQty}
+                            aria-label={`${isEn ? "Add" : "Dodaj"}: ${itemLabels[item.labelKey]}`}
+                            onClick={() => updateQty(item.offerId, item.maxQty, 1)}
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+
+            <Card className="lg:sticky lg:top-24 border-slate-200 dark:border-slate-800 dark:bg-slate-900">
+              <CardHeader>
+                <CardTitle className="text-xl text-slate-900 dark:text-slate-100">
+                  {isEn ? "Order Summary" : "Podsumowanie wyboru"}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {quote.lines.length === 0 ? (
+                  <p className="text-sm text-slate-600 dark:text-slate-300">
+                    {isEn
+                      ? "Select at least one item to continue."
+                      : "Wybierz co najmniej jedną pozycję, aby przejść dalej."}
+                  </p>
+                ) : (
+                  <ul className="space-y-2 text-sm">
+                    {quote.lines.map((l) => {
+                      const cfg = items.find((i) => i.offerId === l.offerId);
+                      return (
+                        <li
+                          key={l.offerId}
+                          className="flex justify-between gap-2 text-slate-700 dark:text-slate-200"
+                        >
+                          <span className="truncate">
+                            {cfg ? itemLabels[cfg.labelKey] : l.offerId} × {l.quantity}
+                          </span>
+                          <span className="font-semibold shrink-0 tabular-nums">
+                            {l.subtotal} PLN
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+
+                {hasTent && (
+                  <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+                      {isEn ? "Free with tent" : "Gratis do namiotu"}
+                    </p>
+                    <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                      <Checkbox
+                        checked={freeGrass}
+                        onCheckedChange={(v) => setFreeGrass(Boolean(v))}
+                      />
+                      {isEn ? "Decorative grass (0 PLN)" : "Trawa dekoracyjna (0 PLN)"}
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                      <Checkbox
+                        checked={freeLighting}
+                        onCheckedChange={(v) => setFreeLighting(Boolean(v))}
+                      />
+                      {isEn ? "Night lighting garlands (0 PLN)" : "Oświetlenie nocne / girlandy (0 PLN)"}
+                    </label>
+                  </div>
+                )}
+
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
+                  <Label htmlFor="cfg-city" className="flex items-center gap-1.5 text-slate-700 dark:text-slate-200">
+                    <MapPin className="h-3.5 w-3.5" />
+                    {isEn ? "Town / city (optional)" : "Miejscowość (opcjonalnie)"}
+                  </Label>
+                  <Input
+                    id="cfg-city"
+                    value={cityInput}
+                    onChange={(e) => setCityInput(e.target.value)}
+                    placeholder={isEn ? "e.g. Radom, Pionki, Warszawa" : "np. Radom, Pionki, Kozienice"}
+                  />
+                  {cityInput.trim() && (
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      {areaPreview.freeTransport
+                        ? isEn
+                          ? "Free transport zone (≤15 km from Radom)."
+                          : "Darmowy transport (strefa do 15 km od Radomia)."
+                        : areaPreview.withinStandardRadius
+                          ? isEn
+                            ? `Within standard 100 km radius (~${areaPreview.estimatedDistanceKm} km).`
+                            : `Standardowy zasięg do 100 km (ok. ${areaPreview.estimatedDistanceKm} km).`
+                          : areaPreview.status === "extended_quote"
+                            ? isEn
+                              ? `Outside 100 km radius (~${areaPreview.estimatedDistanceKm} km) — individual quote.`
+                              : `Poza promieniem 100 km (ok. ${areaPreview.estimatedDistanceKm} km) — wycena indywidualna.`
+                            : isEn
+                              ? "We'll confirm delivery cost based on your town."
+                              : "Koszt dojazdu potwierdzimy indywidualnie."}
+                    </p>
+                  )}
+                </div>
+
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex items-baseline justify-between">
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">
+                    {isEn ? "Estimated total" : "Razem szacunkowo"}
+                  </span>
+                  <span className="text-2xl font-bold text-sky-800 dark:text-emerald-400 tabular-nums">
+                    {quote.hasFromPrices ? (isEn ? "from " : "od ") : ""}
+                    {quote.totalPln} PLN
+                  </span>
+                </div>
+
+                <Button
+                  type="button"
+                  size="lg"
+                  disabled={selections.length === 0}
+                  onClick={() => setStep(2)}
+                  className="w-full btn-gradient text-white font-semibold"
+                >
+                  {isEn ? "Next: Terrain Photo" : "Dalej: Zdjęcie terenu"}
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* KROK 2: BRAMKA — POZIOME ZDJĘCIE + WYMIARY W METRACH */}
+        {step === 2 && (
+          <Card className="max-w-3xl mx-auto border-slate-200 dark:border-slate-800 dark:bg-slate-900">
+            <CardHeader>
+              <CardTitle className="text-2xl flex items-center gap-2 text-slate-900 dark:text-slate-100">
+                <Camera className="h-6 w-6 text-primary" />
+                {isEn
+                  ? "Upload Horizontal Terrain Photo & Dimensions"
+                  : "Dodaj poziome zdjęcie terenu i podaj wymiary"}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDraggingFile(true);
+                }}
+                onDragLeave={() => setIsDraggingFile(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDraggingFile(false);
+                  handleTerrainFile(e.dataTransfer.files?.[0]);
+                }}
+                className={`rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
+                  isDraggingFile
+                    ? "border-primary bg-sky-50 dark:bg-emerald-950/40"
+                    : "border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40"
+                }`}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => handleTerrainFile(e.target.files?.[0])}
+                />
+
+                {photo ? (
+                  <div className="space-y-3">
+                    <img
+                      src={photo.url}
+                      alt={isEn ? "Uploaded terrain preview" : "Podgląd wgranego terenu"}
+                      className="max-h-72 w-auto mx-auto rounded-lg shadow border border-slate-200 dark:border-slate-700"
+                    />
+                    <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-emerald-800 dark:text-emerald-300 font-medium">
+                      <CheckCircle2 className="h-4 w-4" />
+                      <span>
+                        {photo.widthPx}×{photo.heightPx} px (
+                        {(photo.widthPx / photo.heightPx).toFixed(2)}:1)
+                      </span>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      {isEn ? "Replace photo" : "Zmień zdjęcie"}
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-3 py-4">
+                    <ImagePlus className="h-10 w-10 mx-auto text-slate-500 dark:text-slate-400" />
+                    <p className="font-semibold text-slate-800 dark:text-slate-100">
+                      {isEn
+                        ? "Drop a horizontal / panoramic photo here, click to pick, or press Ctrl+V"
+                        : isIndoorOnly ? "Przeciągnij poziome zdjęcie salonu, pokoju lub sali (z miejscem na stół) albo wklej Ctrl+V" : "Przeciągnij poziome / panoramiczne zdjęcie terenu, wybierz plik albo wklej przez Ctrl+V"}
+                    </p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      {isEn
+                        ? `Required: horizontal layout (ratio ≥ ${TERRAIN_RULES.minAspectRatio}), min. ${TERRAIN_RULES.minWidthPx}px wide. Processed locally in your browser.`
+                        : `Wymagane: układ poziomy (proporcja ≥ ${TERRAIN_RULES.minAspectRatio}), min. ${TERRAIN_RULES.minWidthPx} px szerokości. Zdjęcie zostaje wyłącznie w Twojej przeglądarce.`}
+                    </p>
+                    <Button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      {isEn ? "Choose photo" : "Wybierz zdjęcie"}
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              {photoError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/60 p-3 text-sm text-red-900 dark:text-red-200"
+                >
+                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>{photoError}</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="terrain-width" className="text-slate-800 dark:text-slate-100">
+                    {isEn ? "Available width (meters) *" : "Dostępna szerokość terenu [m] *"}
+                  </Label>
+                  <Input
+                    id="terrain-width"
+                    type="number"
+                    min={TERRAIN_RULES.minTerrainWidthM}
+                    max={TERRAIN_RULES.maxTerrainWidthM}
+                    step="0.5"
+                    required
+                    value={terrainWidthRaw}
+                    onChange={(e) => setTerrainWidthRaw(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="terrain-depth" className="text-slate-800 dark:text-slate-100">
+                    {isEn ? "Available depth (meters) *" : "Dostępna głębokość terenu [m] *"}
+                  </Label>
+                  <Input
+                    id="terrain-depth"
+                    type="number"
+                    min={TERRAIN_RULES.minTerrainDepthM}
+                    max={TERRAIN_RULES.maxTerrainDepthM}
+                    step="0.5"
+                    required
+                    value={terrainDepthRaw}
+                    onChange={(e) => setTerrainDepthRaw(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {!dimensionsValid && (
+                <p className="text-sm text-red-700 dark:text-red-300">
+                  {isEn
+                    ? `Enter valid dimensions (${TERRAIN_RULES.minTerrainWidthM}–${TERRAIN_RULES.maxTerrainWidthM} m).`
+                    : `Podaj poprawne wymiary terenu (${TERRAIN_RULES.minTerrainWidthM}–${TERRAIN_RULES.maxTerrainWidthM} m).`}
+                </p>
+              )}
+
+              <div className="flex flex-col-reverse sm:flex-row justify-between gap-3 pt-2">
+                <Button type="button" variant="outline" onClick={() => setStep(1)}>
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  {isEn ? "Back" : "Wróć"}
+                </Button>
+                <Button
+                  type="button"
+                  size="lg"
+                  disabled={!photo || !dimensionsValid}
+                  onClick={goToResult}
+                  className="btn-gradient text-white font-semibold"
+                >
+                  {isEn ? "Generate Preview & Quote" : "Generuj wizualizację i wycenę"}
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* KROK 3: WYNIK — PANORAMA + GOTOWE ZAMÓWIENIE */}
+        {step === 3 && photo && (
+          <div className="space-y-6">
+            <Card className="border-slate-200 dark:border-slate-800 dark:bg-slate-900">
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <CardTitle className="text-2xl text-slate-900 dark:text-slate-100">
+                    {isEn ? "Panoramic Event Preview" : "Panoramiczny podgląd imprezy"}
+                  </CardTitle>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 flex items-center gap-1.5">
+                    <Move className="h-4 w-4" />
+                    {isEn
+                      ? "Drag any item directly on your lawn to adjust its spot."
+                      : "Przeciągnij dowolne urządzenie po zdjęciu, aby ustawić je w wybranym miejscu."}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                    <Checkbox
+                      checked={showLabels}
+                      onCheckedChange={(v) => setShowLabels(Boolean(v))}
+                    />
+                    {isEn ? "Labels" : "Etykiety"}
+                  </label>
+                  <Button type="button" variant="outline" size="sm" onClick={computeLayout}>
+                    <RefreshCw className="h-4 w-4 mr-1.5" />
+                    {isEn ? "Auto-arrange" : "Ułóż ponownie"}
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" onClick={handleDownloadPng}>
+                    <Download className="h-4 w-4 mr-1.5" />
+                    {isEn ? "Download PNG" : "Pobierz PNG"}
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-900">
+                  <canvas
+                    ref={canvasRef}
+                    onPointerDown={onPointerDown}
+                    onPointerMove={onPointerMove}
+                    onPointerUp={onPointerUp}
+                    onPointerCancel={onPointerUp}
+                    className="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"
+                    aria-label={isEn ? "Interactive panoramic event layout" : "Interaktywny panoramiczny podgląd rozstawienia sprzętu"}
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4 text-sm text-slate-700 dark:text-slate-300">
+                  <span>
+                    {isEn ? "Terrain area:" : "Powierzchnia terenu:"}{" "}
+                    <strong className="text-slate-900 dark:text-slate-100">{terrainAreaM2} m²</strong>
+                  </span>
+                  <span>
+                    {isEn ? "Occupied (with safety margin):" : "Zajęte (z buforem bezpieczeństwa):"}{" "}
+                    <strong className="text-slate-900 dark:text-slate-100">{usedAreaM2} m²</strong>
+                  </span>
+                </div>
+
+                {layoutWarnings.length > 0 && (
+                  <div className="space-y-2">
+                    {layoutWarnings.map((w, idx) => (
+                      <div
+                        key={`${w.code}-${idx}`}
+                        className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/60 p-3 text-sm text-amber-950 dark:text-amber-200"
+                      >
+                        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                        <span>{warningText(w)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card className="border-slate-200 dark:border-slate-800 dark:bg-slate-900">
+              <CardHeader>
+                <CardTitle className="text-xl text-slate-900 dark:text-slate-100">
+                  {isEn ? "Priced Order Summary" : "Wycenione zamówienie"}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm text-left">
+                    <thead>
+                      <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                        <th className="py-2 pr-4">{isEn ? "Item" : "Pozycja"}</th>
+                        <th className="py-2 pr-4">{isEn ? "Qty" : "Ilość"}</th>
+                        <th className="py-2 pr-4">{isEn ? "Unit price" : "Cena jedn."}</th>
+                        <th className="py-2 text-right">{isEn ? "Subtotal" : "Razem"}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {quote.lines.map((l) => {
+                        const cfg = items.find((i) => i.offerId === l.offerId);
+                        return (
+                          <tr
+                            key={l.offerId}
+                            className="border-b border-slate-100 dark:border-slate-800 text-slate-800 dark:text-slate-200"
+                          >
+                            <td className="py-2.5 pr-4 font-medium">
+                              {cfg ? itemLabels[cfg.labelKey] : l.offerId}
+                            </td>
+                            <td className="py-2.5 pr-4 tabular-nums">{l.quantity}</td>
+                            <td className="py-2.5 pr-4 tabular-nums">
+                              {l.isFromPrice ? (isEn ? "from " : "od ") : ""}
+                              {l.unitPrice} PLN
+                            </td>
+                            <td className="py-2.5 text-right font-semibold tabular-nums">
+                              {l.subtotal} PLN
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
+                  <div>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      {isEn
+                        ? "Estimate based on base/unit catalog rates. Transport up to 15 km from Radom is free."
+                        : "Wycena szacunkowa wg stawek minimalnych/jednostkowych katalogu. Transport do 15 km od Radomia gratis."}
+                    </p>
+                    <p className="text-2xl font-bold text-sky-800 dark:text-emerald-400 mt-1 tabular-nums">
+                      {quote.hasFromPrices ? (isEn ? "from " : "od ") : ""}
+                      {quote.totalPln} PLN
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    <Button type="button" variant="outline" onClick={() => setStep(2)}>
+                      <ArrowLeft className="h-4 w-4 mr-2" />
+                      {isEn ? "Edit photo / size" : "Zmień zdjęcie / wymiary"}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="lg"
+                      onClick={handleSendToContact}
+                      className="btn-gradient text-white font-semibold"
+                    >
+                      <Send className="h-4 w-4 mr-2" />
+                      {isEn ? "Send Order for Quote" : "Wyślij zamówienie do wyceny"}
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

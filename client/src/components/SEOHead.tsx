@@ -52,6 +52,18 @@ const pageSpecificSEOMeta: Record<
       ogImage: "/img/n/31.avif",
     },
   },
+  [PAGE_KEYS.CONFIGURATOR]: {
+    pl: {
+      title: "Konfigurator Eventowy - SŁODKOLANDIA wita:",
+      description: "Wybierz sprzęt, dodaj poziome zdjęcie terenu z wymiarami w metrach i odbierz wycenę oraz podgląd panoramiczny imprezy.",
+      ogImage: "/img/n/32.jpg",
+    },
+    en: {
+      title: "Event Configurator - SŁODKOLANDIA wita:",
+      description: "Select equipment, upload a horizontal photo of your terrain with dimensions in meters, and get an instant quote and panoramic preview.",
+      ogImage: "/img/n/32.jpg",
+    },
+  },
   [PAGE_KEYS.REVIEWS]: {
     pl: {
       title: "Opinie Klientów - SŁODKOLANDIA wita:",
@@ -183,6 +195,7 @@ const localizedPageNamesForBreadcrumbs: Record<
   [PAGE_KEYS.HOME]: { pl: "Strona Główna", en: "Home Page" },
   [PAGE_KEYS.OFFER]: { pl: "Oferta", en: "Offer" },
   [PAGE_KEYS.REVIEWS]: { pl: "Opinie Klientów", en: "Client Reviews" },
+  [PAGE_KEYS.CONFIGURATOR]: { pl: "Konfigurator", en: "Configurator" },
   [PAGE_KEYS.GALLERY]: { pl: "Galeria", en: "Gallery" },
   [PAGE_KEYS.CONTACT]: { pl: "Kontakt", en: "Contact" },
   [PAGE_KEYS.PRICING]: { pl: "Cennik", en: "Pricing" },

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -50,12 +50,14 @@ export default function InquiryForm() {
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<InquiryFormData>({
     resolver: zodResolver(inquirySchema),
     defaultValues: {},
   });
 
+  useEffect(() => { try { const draft = sessionStorage.getItem("slodkolandia_config_draft"); if (draft) { setValue("message", draft); sessionStorage.removeItem("slodkolandia_config_draft"); } } catch {} }, [setValue]);
   const handleAttractionChange = (attractionId: string, checked: boolean) => {
     setSelectedAttractions((prev) =>
       checked

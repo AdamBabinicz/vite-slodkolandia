@@ -1,7 +1,7 @@
 Navbar - "Foto" z podmenu: Zmieniamy "Galeria" na "Foto" i dodajemy odpowiednie podmenu.
 Popupy do powiększania zdjęć w sliderach: Dodajemy to jako wymóg dla wszystkich galerii/sliderów.
 ✂️ Projekt: SŁODKOLANDIA wita: Atrakcje Eventowe i Wynajem Sprzętu Imprezowego – Radom i okolice
-(Wynajem namiotów imprezowych, zjeżdżalni i zamków dmuchanych dla dzieci. Profesjonalna obsługa urządzeń do waty cukrowej, popcornu i fontann czekoladowych. Kompleksowa organizacja atrakcji na Twoją imprezę! ☎ +48 505-977-940)
+(Wynajem namiotów imprezowych, zjeżdżalni i zamków dmuchanych dla dzieci. Profesjonalna obsługa urządzeń do waty cukrowej, popcornu i fontann czekoladowych. Kompleksowa organizacja atrakcji na Twoją imprezę! ☎ +48 531-890-827)
 ✅ Stack technologiczny
 Frontend Framework: React (z Vite)
 Stylowanie: TailwindCSS (dostosowane do estetyki zabawy, radości, profesjonalizmu eventowego)
@@ -100,7 +100,7 @@ Popcorn (link do /galeria#foto-popcorn)
 Fontanny Czekoladowe (link do /galeria#foto-fontanny)
 Cennik / Wycena (/cennik)
 Kontakt (/kontakt)
-Numer telefonu: Wyświetlany i klikalny: <a href="tel:+48505977940" className="font-semibold"><strong>Zadzwoń i zarezerwuj!</strong> +48 505 977 940</a>.
+Numer telefonu: Wyświetlany i klikalny: <a href="tel:+48531890827" className="font-semibold"><strong>Zadzwoń i zarezerwuj!</strong> +48 531 890 827</a>.
 (Opcjonalnie) Przełącznik języka (PL / EN).
 (Opcjonalnie) Dark/Light toggle.
 Ikony Social Media: Jeśli posiadasz (np. Facebook, Instagram) - linkujące do profili.

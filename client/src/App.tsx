@@ -18,6 +18,7 @@ const Kontakt = lazy(() => import("./pages/Kontakt"));
 const ONas = lazy(() => import("./pages/ONas"));
 const Regulamin = lazy(() => import("@/components/Regulamin"));
 const PolitykaPrywatnosci = lazy(() => import("@/components/PolitykaPrywatnosci"));
+const Konfigurator = lazy(() => import("./pages/Konfigurator"));
 const NotFound = lazy(() => import("./pages/not-found"));
 import { LanguageProvider, useLanguage } from "@/hooks/useLanguage";
 import {
@@ -228,6 +229,7 @@ function AppRoutes() {
         path={getInternalRoutePath(PAGE_KEYS.REVIEWS, language)}
         component={Opinie}
       />
+      <Route path={getInternalRoutePath(PAGE_KEYS.CONFIGURATOR, language)} component={Konfigurator} />
       <Route component={NotFound} />
       </Switch>
     </Suspense>

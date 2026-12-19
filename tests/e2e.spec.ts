@@ -11,6 +11,7 @@ const PL_ROUTES = [
   "/kontakt",
   "/regulamin",
   "/polityka-prywatnosci",
+  "/konfigurator",
 ];
 
 test.describe("Dostępność WCAG 2.1 AA i brak błędów runtime", () => {
@@ -133,6 +134,30 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     const ldJson = JSON.parse(ldJsonText || "{}");
     expect(ldJson["@type"]).toBe("LocalBusiness");
     expect(Array.isArray(ldJson.hasOfferCatalog?.itemListElement)).toBe(true);
+  });
+
+  test("Konfigurator odrzuca pionowe zdjęcie, przyjmuje poziome i generuje podgląd oraz wycenę", async ({ page }) => {
+    await page.goto("/konfigurator", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Dalej: Zdjęcie terenu/i }).click();
+    const makePng = async (w: number, h: number) => {
+      const b64 = await page.evaluate(({ w, h }) => {
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d")!;
+        ctx.fillStyle = "#4d7c0f";
+        ctx.fillRect(0, 0, w, h);
+        return c.toDataURL("image/png").split(",")[1];
+      }, { w, h });
+      return Buffer.from(b64, "base64");
+    };
+    const fileInput = page.locator('input[type="file"]');
+    await fileInput.setInputFiles({ name: "pionowe.png", mimeType: "image/png", buffer: await makePng(500, 900) });
+    await expect(page.getByRole("alert")).toBeVisible();
+    await fileInput.setInputFiles({ name: "poziome.png", mimeType: "image/png", buffer: await makePng(1200, 675) });
+    await expect(page.getByText(/1200×675 px/)).toBeVisible();
+    await page.getByRole("button", { name: /Generuj wizualizację i wycenę/i }).click();
+    await expect(page.locator("canvas")).toBeVisible();
+    await expect(page.getByText(/Wycenione zamówienie/i)).toBeVisible();
   });
 
   test("Przełącznik motywu jasny/ciemny wyraźnie zmienia tło i utrwala wybór", async ({ page }) => {

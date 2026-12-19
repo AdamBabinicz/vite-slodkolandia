@@ -208,6 +208,15 @@ export default function Navbar() {
                   {t("nav.pricing")}
                 </Button>
               </WouterLink>
+              <WouterLink href={navLinkHref(PAGE_KEYS.CONFIGURATOR)}>
+                <Button
+                  variant={isActive(PAGE_KEYS.CONFIGURATOR) ? "default" : "ghost"}
+                  className={cn("text-base font-medium px-3", !isActive(PAGE_KEYS.CONFIGURATOR) && "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white")}
+                  onClick={() => handleLinkClick(true)}
+                >
+                  {t("nav.configurator")}
+                </Button>
+              </WouterLink>
               <WouterLink href={navLinkHref(PAGE_KEYS.CONTACT)}>
                 <Button
                   variant={isActive(PAGE_KEYS.CONTACT) ? "default" : "ghost"}
@@ -404,6 +413,15 @@ export default function Navbar() {
                     onClick={() => handleLinkClick(true)}
                   >
                     {t("nav.pricing")}
+                  </Button>
+                </WouterLink>
+                <WouterLink href={navLinkHref(PAGE_KEYS.CONFIGURATOR)}>
+                  <Button
+                    variant={isActive(PAGE_KEYS.CONFIGURATOR) ? "default" : "ghost"}
+                    className={cn("w-full justify-start text-base font-medium py-3", !isActive(PAGE_KEYS.CONFIGURATOR) && "text-slate-700 dark:text-slate-200")}
+                    onClick={() => handleLinkClick(true)}
+                  >
+                    {t("nav.configurator")}
                   </Button>
                 </WouterLink>
                 <WouterLink href={navLinkHref(PAGE_KEYS.CONTACT)}>
