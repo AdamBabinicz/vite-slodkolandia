@@ -1,4 +1,7 @@
 Options -Indexes
+<IfModule mod_speling.c>
+    CheckSpelling Off
+</IfModule>
 AddDefaultCharset utf-8
 RewriteEngine On
 
@@ -61,10 +64,14 @@ RewriteRule ^ - [R=204,L]
 RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteCond %{REQUEST_URI} !^/(agent-manifest\.json|agent-mcp\.json|links\.json|slodkolandia\.network\.json|slodkolandia\.hocon|site-actions\.js|slodkolandia-catalog\.js|llms\.txt)$
 RewriteCond %{REQUEST_URI} !^/(bridge|runtime)/
+ErrorDocument 404 /index.html
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-ErrorDocument 404 /index.html
 RewriteRule ^(o-nas|oferta|galeria|cennik|kontakt|polityka-prywatnosci|regulamin|opinie-klientow|en(/(about-us|offer|gallery|pricing|contact|privacy-policy|terms-of-service|client-reviews))?)/?$ /index.html [L]
+RewriteCond %{REQUEST_URI} !^/index\.html$
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ - [R=404,L]
 
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json image/svg+xml
