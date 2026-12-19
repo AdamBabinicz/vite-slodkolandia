@@ -513,8 +513,8 @@ export default function Konfigurator() {
           </h1>
           <p className="text-base md:text-lg text-slate-600 dark:text-slate-300">
             {isEn
-              ? "Pick equipment, upload a horizontal photo of your terrain with dimensions in meters, and get a price estimate plus panoramic preview."
-              : "Wybierz sprzęt z miniaturkami, dodaj poziome zdjęcie terenu z wymiarami w metrach i odbierz gotową wycenę oraz podgląd panoramiczny."}
+              ? "Pick equipment, enter terrain dimensions (reference photo optional), and get a 1:1 scale 2D layout plan plus price estimate."
+              : "Wybierz sprzęt, podaj wymiary terenu (zdjęcie orientacyjne — opcjonalne) i odbierz plan sytuacyjny 2D w skali 1:1 oraz gotową wycenę."}
           </p>
         </div>
 

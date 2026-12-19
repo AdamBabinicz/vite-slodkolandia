@@ -630,7 +630,9 @@ export function renderFloorPlanScene(opts: {
     // Etykieta obiektu
     if (showLabels) {
       const raw = labels[item.labelKey] || item.offerId;
-      const lbl = `${shortItemLabel(raw, item)} (${item.widthM}×${item.depthM} m)`;
+      const baseLbl = shortItemLabel(raw, item);
+      const dimRe = new RegExp(`${item.widthM}\\s*[×x]\\s*${item.depthM}`);
+      const lbl = dimRe.test(baseLbl) ? baseLbl : `${baseLbl} (${item.widthM}×${item.depthM} m)`;
       ctx.save();
       ctx.font = "600 11px Inter, system-ui, sans-serif";
       const tw = ctx.measureText(lbl).width;
@@ -706,7 +708,7 @@ export function renderFloorPlanScene(opts: {
       ? [{ color: "#f97316", label: isEn ? "Overflow" : "Nadmiar" }]
       : []),
   ];
-  let lx = m.ox;
+  let lx = 32;
   ctx.font = "600 12px Inter, system-ui, sans-serif";
   ctx.textBaseline = "middle";
   for (const e of entries) {
@@ -726,7 +728,7 @@ export function renderFloorPlanScene(opts: {
   const engineTag = advisorMode === "onnx" ? "AI ONNX" : isEn ? "Rules" : "Układ";
   ctx.fillText(
     `slodkolandia.cba.pl • ${terrain.widthM}×${terrain.depthM} m (${(terrain.widthM * terrain.depthM).toFixed(0)} m²) • ${engineTag}`,
-    m.ox + m.pw,
+    cw - 32,
     legendY + 0.5
   );
 
