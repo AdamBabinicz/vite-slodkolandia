@@ -138,6 +138,7 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
 
   test("Konfigurator odrzuca pionowe zdjęcie, przyjmuje poziome i generuje podgląd oraz wycenę", async ({ page }) => {
     await page.goto("/konfigurator", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Dodaj: Namiot imprezowy 6×6 m/i }).click();
     await page.getByRole("button", { name: /Dalej: Zdjęcie terenu/i }).click();
     const makePng = async (w: number, h: number) => {
       const b64 = await page.evaluate(({ w, h }) => {

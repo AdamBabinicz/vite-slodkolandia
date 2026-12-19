@@ -63,6 +63,7 @@ interface TerrainPhoto {
 export default function Konfigurator() {
   const { language, t } = useLanguage();
   const isEn = language === "en";
+  const unitText = (code: string) => code === "HUR" ? (isEn ? "hr" : "godz.") : code === "C62" ? (isEn ? "pcs" : "szt.") : (isEn ? "event" : "imp."); 
   const [, navigate] = useLocation();
 
   const items = useMemo(() => getResolvedConfiguratorItems(), []);
@@ -449,7 +450,7 @@ export default function Konfigurator() {
   };
 
   return (
-    <section className="py-12 md:py-16 bg-slate-50 dark:bg-slate-950 min-h-screen">
+    <section className="pt-24 pb-16 md:pt-28 md:pb-20 bg-slate-50 dark:bg-slate-950 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-10">
           <Badge
@@ -508,7 +509,7 @@ export default function Konfigurator() {
             <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
               {items.map((item) => {
                 const qty = quantities[item.offerId] || 0;
-                const priceLabel = `${item.offer.isFromPrice ? (isEn ? "from " : "od ") : ""}${item.offer.unitPrice} PLN`;
+                const priceLabel = `${item.offer.isFromPrice ? (isEn ? "from " : "od ") : ""}${item.offer.unitPrice} PLN / ${unitText(item.offer.unitCode)}`;
                 return (
                   <Card
                     key={item.offerId}
@@ -599,7 +600,7 @@ export default function Konfigurator() {
                           className="flex justify-between gap-2 text-slate-700 dark:text-slate-200"
                         >
                           <span className="truncate">
-                            {cfg ? itemLabels[cfg.labelKey] : l.offerId} × {l.quantity}
+                            {cfg ? itemLabels[cfg.labelKey] : l.offerId} × {l.quantity} {cfg ? unitText(cfg.offer.unitCode) : ""}
                           </span>
                           <span className="font-semibold shrink-0 tabular-nums">
                             {l.subtotal} PLN
