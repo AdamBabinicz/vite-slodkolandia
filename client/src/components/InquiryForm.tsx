@@ -57,7 +57,26 @@ export default function InquiryForm() {
     defaultValues: {},
   });
 
-  useEffect(() => { try { const draft = sessionStorage.getItem("slodkolandia_config_draft"); if (draft) { setValue("message", draft); sessionStorage.removeItem("slodkolandia_config_draft"); } } catch {} }, [setValue]);
+  useEffect(() => {
+    try {
+      const draft = sessionStorage.getItem("slodkolandia_config_draft");
+      if (draft) {
+        setValue("message", draft);
+        sessionStorage.removeItem("slodkolandia_config_draft");
+      }
+      const rawAttrs = sessionStorage.getItem("slodkolandia_config_attractions");
+      if (rawAttrs) {
+        const parsed: unknown = JSON.parse(rawAttrs);
+        if (Array.isArray(parsed)) {
+          const valid = parsed.filter((x): x is string => typeof x === "string");
+          if (valid.length > 0) setSelectedAttractions(valid);
+        }
+        sessionStorage.removeItem("slodkolandia_config_attractions");
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [setValue]);
   const handleAttractionChange = (attractionId: string, checked: boolean) => {
     setSelectedAttractions((prev) =>
       checked

@@ -470,17 +470,38 @@ export default function Konfigurator() {
     const addons: string[] = [];
     if (hasTent && freeGrass) addons.push(isEn ? "Decorative grass (free)" : "Trawa dekoracyjna (gratis)");
     if (hasTent && freeLighting) addons.push(isEn ? "Night lighting (free)" : "Oświetlenie nocne (gratis)");
+    const notes = layoutWarnings.map((w) => warningText(w));
     const draft = [
       isEn ? "Event configurator summary:" : "Podsumowanie z konfiguratora eventowego:",
       ...lines,
       ...(addons.length > 0 ? [`${isEn ? "Free add-ons" : "Gratisy"}: ${addons.join(", ")}`] : []),
       `${isEn ? "Terrain size" : "Wymiary terenu"}: ${terrainWidthM} × ${terrainDepthM} m (${terrainAreaM2} m²)`,
       ...(cityInput.trim() ? [`${isEn ? "Location" : "Miejscowość"}: ${cityInput.trim()}`] : []),
+      ...(notes.length > 0 ? [`${isEn ? "Layout notes" : "Uwagi z planu"}: ${notes.join("; ")}`] : []),
       `${isEn ? "Estimated total" : "Szacunkowa wycena"}: ${quote.hasFromPrices ? (isEn ? "from " : "od ") : ""}${quote.totalPln} PLN`,
     ].join("\n");
-
+    const attrMap: Record<string, string> = {
+      "namioty-imprezowe": "namioty",
+      "namioty-imprezowe-opt-2": "namioty",
+      "stoly-krzesla-obrusy-item-0": "stoly",
+      "stoly-krzesla-obrusy-item-1": "krzesla",
+      "stoly-krzesla-obrusy-item-2": "obrusy",
+      "dmuchane-atrakcje": "dmuchance",
+      "wata-cukrowa": "wata",
+      "popcorn": "popcorn",
+      "fontanna-czekoladowa": "fontanna",
+      "kompleksowa-obsluga": "kompleksowa",
+    };
+    const checkedIds = Array.from(
+      new Set(
+        quote.lines
+          .map((l) => attrMap[l.offerId])
+          .filter((v): v is string => Boolean(v))
+      )
+    );
     try {
       sessionStorage.setItem(CONFIG_DRAFT_STORAGE_KEY, draft);
+      sessionStorage.setItem("slodkolandia_config_attractions", JSON.stringify(checkedIds));
     } catch {
       // ignore storage errors
     }
@@ -1066,8 +1087,7 @@ export default function Konfigurator() {
                   <div>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
                       {isEn
-                        ? "Estimate based on base/unit catalog rates. Transport up to 15 km from Radom is free."
-                        : "Wycena szacunkowa wg stawek minimalnych/jednostkowych katalogu. Transport do 15 km od Radomia gratis."}
+                        ? "Estimate based on base/unit rates (transport up to 15 km from Radom is free). Clicking the button opens /contact with this summary pre-filled — to share the image plan, click Download PNG and attach it via email or Messenger." : "Kwota szacunkowa wg stawek katalogu (transport do 15 km od Radomia gratis). Przycisk otwiera formularz /kontakt z gotową listą — aby wysłać obraz planu, pobierz PNG i dołącz go w mailu lub na Messengerze."}
                     </p>
                     <p className="text-2xl font-bold text-sky-800 dark:text-emerald-400 mt-1 tabular-nums">
                       {quote.hasFromPrices ? (isEn ? "from " : "od ") : ""}
@@ -1086,7 +1106,7 @@ export default function Konfigurator() {
                       className="btn-gradient text-white font-semibold"
                     >
                       <Send className="h-4 w-4 mr-2" />
-                      {isEn ? "Send Order for Quote" : "Wyślij zamówienie do wyceny"}
+                      {isEn ? "Continue to inquiry form" : "Przejdź do zapytania o termin"}
                     </Button>
                   </div>
                 </div>
