@@ -1,18 +1,27 @@
 # SŁODKOLANDIA wita: - Wypożyczalnia Atrakcji Imprezowych
 
-> SŁODKOLANDIA wita: to firma z Radomia obsługująca eventy w promieniu do 100 km (Radom, Warszawa, Lublin i okolice).
+> Profesjonalny wynajem atrakcji eventowych z Radomia w promieniu do 100 km (Radom, Warszawa, Lublin i okolice).
 
 ## Podstawowe informacje
 - Nazwa: SŁODKOLANDIA wita:
-- URL: https://www.slodkolandia.cba.pl
+- Strona: [www.slodkolandia.cba.pl](https://www.slodkolandia.cba.pl/)
 - Adres: ul. Żeromskiego 95/97, 26-610 Radom, Polska
 - Telefon: +48 531 890 827
 - E-mail: mariuszek1989poczta@wp.pl
-- Obszar działania: Radom + 100 km (transport do 15 km od Radomia bezpłatnie)
+- Obszar działania: Radom + 100 km (transport do 15 km bezpłatnie)
+
+## Podstrony
+- [Strona główna](https://www.slodkolandia.cba.pl/): przegląd atrakcji i szybki kontakt
+- [Oferta](https://www.slodkolandia.cba.pl/oferta): szczegółowe opisy wszystkich atrakcji
+- [Cennik](https://www.slodkolandia.cba.pl/cennik): orientacyjne stawki wynajmu w PLN
+- [Galeria](https://www.slodkolandia.cba.pl/galeria): zdjęcia z realizacji
+- [Opinie klientów](https://www.slodkolandia.cba.pl/opinie-klientow): recenzje klientów
+- [O nas](https://www.slodkolandia.cba.pl/o-nas): informacje o firmie
+- [Kontakt](https://www.slodkolandia.cba.pl/kontakt): telefon, e-mail i formularz wyceny
 
 ## Cennik orientacyjny (PLN)
-- Namioty Imprezowe (standard): od 600 zł / impreza (duży wariant: od 800 zł / impreza)
-- Stoły eventowe: 25 zł / szt./dzień | Krzesła: 10 zł / szt./dzień | Obrusy: 20 zł / szt./dzień (trawa dekoracyjna i oświetlenie nocne gratis do namiotu)
+- Namioty Imprezowe (standard): od 600 zł / impreza (większy wariant: od 800 zł / impreza)
+- Stoły: 25 zł / szt./dzień | Krzesła: 10 zł / szt./dzień | Obrusy: 20 zł / szt./dzień (trawa dekoracyjna i oświetlenie nocne gratis)
 - Zamki i Zjeżdżalnie Dmuchane: od 800 zł / impreza
 - Wata Cukrowa z obsługą: od 120 zł / godzina
 - Popcorn z obsługą: od 140 zł / godzina
@@ -20,8 +29,8 @@
 - Kompleksowa Obsługa Eventów: od 500 zł / event
 
 ## Open Agentic Web (MVP Profile 0.3)
-- Manifest: https://www.slodkolandia.cba.pl/agent-manifest.json
-- Sieć agentów: https://www.slodkolandia.cba.pl/slodkolandia.network.json
-- MCP: https://www.slodkolandia.cba.pl/agent-mcp.json
-- Links: https://www.slodkolandia.cba.pl/links.json
-- ARD: https://www.slodkolandia.cba.pl/.well-known/ard.json
+- [Manifest agenta](https://www.slodkolandia.cba.pl/agent-manifest.json): deklaracja możliwości i narzędzi
+- [Sieć agentów](https://www.slodkolandia.cba.pl/slodkolandia.network.json): konfiguracja sieci
+- [MCP](https://www.slodkolandia.cba.pl/agent-mcp.json): metadane protokołu MCP
+- [Links](https://www.slodkolandia.cba.pl/links.json): mapa powiązań
+- [ARD](https://www.slodkolandia.cba.pl/.well-known/ard.json): opis zasobów dla agentów
