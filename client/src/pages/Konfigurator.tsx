@@ -37,14 +37,11 @@ import {
   type LayoutWarning,
   type SceneType,
 } from "@/lib/layoutAdvisor";
-import {
-  exportCompositePlanPng,
-  getPlanMetrics,
-  hitTestFloorPlanBox,
-  renderFloorPlanScene,
-  type FloorPlanBox,
-  type InteriorStats,
+import type {
+  FloorPlanBox,
+  InteriorStats,
 } from "@/lib/floorPlanRenderer";
+type FloorPlanMod = typeof import("@/lib/floorPlanRenderer");
 import { getInternalRoutePath, PAGE_KEYS } from "@/config/paths";
 
 export const CONFIG_DRAFT_STORAGE_KEY = "slodkolandia_config_draft";
@@ -92,6 +89,7 @@ export default function Konfigurator() {
   const [advisorMode, setAdvisorMode] = useState<"rules" | "onnx">("rules");
   const [sceneType, setSceneType] = useState<SceneType>("outdoor");
   const [isDark, setIsDark] = useState<boolean>(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
+  const [floorPlanMod, setFloorPlanMod] = useState<FloorPlanMod | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showLabels, setShowLabels] = useState(true);
 
@@ -276,6 +274,18 @@ export default function Konfigurator() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Leniwe ładowanie silnika planu 2D (prefetch w Kroku 2, gotowy natychmiast w Kroku 3)
+  useEffect(() => {
+    if ((step !== 2 && step !== 3) || floorPlanMod) return;
+    let active = true;
+    void import("@/lib/floorPlanRenderer").then((mod) => {
+      if (active) setFloorPlanMod(mod);
+    });
+    return () => {
+      active = false;
+    };
+  }, [step, floorPlanMod]);
+
   // Śledzenie motywu jasny/ciemny dla planu 2D
   useEffect(() => {
     const obs = new MutationObserver(() => {
@@ -397,8 +407,8 @@ export default function Konfigurator() {
 
   // Rysowanie planu sytuacyjnego 2D w skali 1:1
   useEffect(() => {
-    if (step !== 3 || !canvasRef.current) return;
-    renderedBoxesRef.current = renderFloorPlanScene({
+    if (step !== 3 || !canvasRef.current || !floorPlanMod) return;
+    renderedBoxesRef.current = floorPlanMod.renderFloorPlanScene({
       canvas: canvasRef.current,
       items: placedItems,
       labels: itemLabels,
@@ -424,6 +434,7 @@ export default function Konfigurator() {
     isDark,
     isEn,
     advisorMode,
+    floorPlanMod,
   ]);
 
   const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -442,13 +453,13 @@ export default function Konfigurator() {
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const pt = getCanvasPoint(e);
-    if (!pt) return;
-    const hit = hitTestFloorPlanBox(renderedBoxesRef.current, pt.x, pt.y);
+    if (!pt || !floorPlanMod) return;
+    const hit = floorPlanMod.hitTestFloorPlanBox(renderedBoxesRef.current, pt.x, pt.y);
     setSelectedId(hit);
     if (!hit) return;
     const item = placedItems.find((i) => i.instanceId === hit);
     if (!item) return;
-    const m = getPlanMetrics(pt.cw, pt.ch, { widthM: terrainWidthM, depthM: terrainDepthM });
+    const m = floorPlanMod.getPlanMetrics(pt.cw, pt.ch, { widthM: terrainWidthM, depthM: terrainDepthM });
     const ptrXNorm = (pt.x - m.ox) / Math.max(1, m.pw);
     const ptrYNorm = (pt.y - m.oy) / Math.max(1, m.ph);
     ++layoutRunIdRef.current; // drag
@@ -464,8 +475,8 @@ export default function Konfigurator() {
     const drag = dragStateRef.current;
     if (!drag) return;
     const pt = getCanvasPoint(e);
-    if (!pt) return;
-    const m = getPlanMetrics(pt.cw, pt.ch, { widthM: terrainWidthM, depthM: terrainDepthM });
+    if (!pt || !floorPlanMod) return;
+    const m = floorPlanMod.getPlanMetrics(pt.cw, pt.ch, { widthM: terrainWidthM, depthM: terrainDepthM });
     const item = placedItems.find((i) => i.instanceId === drag.instanceId);
     const halfW = item ? item.widthM / (2 * Math.max(4, terrainWidthM)) : 0.05;
     const depthN = item ? item.depthM / Math.max(4, terrainDepthM) : 0.08;
@@ -486,10 +497,10 @@ export default function Konfigurator() {
   };
 
   const handleDownloadPng = () => {
-    if (!canvasRef.current) return;
+    if (!canvasRef.current || !floorPlanMod) return;
     const link = document.createElement("a");
     link.download = "slodkolandia-plan-2d.png";
-    link.href = exportCompositePlanPng({
+    link.href = floorPlanMod.exportCompositePlanPng({
       planCanvas: canvasRef.current,
       terrain: { widthM: terrainWidthM, depthM: terrainDepthM },
       photoImg: photo ? photo.img : null,
