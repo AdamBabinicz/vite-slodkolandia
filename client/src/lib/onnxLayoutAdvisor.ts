@@ -109,38 +109,108 @@ function encodePlacedItems(
   return { sorted, features };
 }
 
+function clampInsideTerrain(
+  p: PlacedItem,
+  tw: number,
+  td: number,
+  edgePadM = 0.35
+): void {
+  const padX = Math.min(edgePadM, Math.max(0, (tw - p.widthM) / 2));
+  const padY = Math.min(edgePadM, Math.max(0, (td - p.depthM) / 2));
+  if (p.widthM >= tw) {
+    p.xNorm = 0.5;
+  } else {
+    const minX = (p.widthM / 2 + padX) / tw;
+    const maxX = 1 - minX;
+    p.xNorm = clamp(p.xNorm, minX, maxX);
+  }
+  if (p.depthM >= td) {
+    p.yNorm = 1.0;
+  } else {
+    const minY = (p.depthM + padY) / td;
+    const maxY = (td - padY) / td;
+    p.yNorm = clamp(p.yNorm, minY, maxY);
+  }
+}
+
 function resolveResidualOverlaps(
   placed: PlacedItem[],
   terrain: TerrainInput,
   itemsByOffer: Map<string, ResolvedConfiguratorItem>
 ): PlacedItem[] {
   const tw = Math.max(4, terrain.widthM);
+  const td = Math.max(4, terrain.depthM);
   const out = placed.map((p) => ({ ...p }));
 
-  for (const band of ["back", "front"] as const) {
-    const row = out
-      .filter((p) =>
-        band === "back"
-          ? p.category === "tent" || p.category === "inflatable"
-          : p.category !== "tent" && p.category !== "inflatable"
-      )
-      .sort((a, b) => a.xNorm - b.xNorm);
+  // 1. Najpierw ścisłe sprowadzenie pełnych obrysów do wnętrza działki
+  for (const p of out) {
+    clampInsideTerrain(p, tw, td, 0.35);
+  }
 
-    for (let i = 0; i < row.length - 1; i++) {
-      const a = row[i];
-      const b = row[i + 1];
-      if (Math.abs(a.yNorm - b.yNorm) > 0.14) continue;
-      const ma = itemsByOffer.get(a.offerId)?.safetyMarginM ?? 0.5;
-      const mb = itemsByOffer.get(b.offerId)?.safetyMarginM ?? 0.5;
-      const minDx = Math.min(0.32, (0.5 * (a.widthM + ma + b.widthM + mb)) / tw + 0.02);
-      const dx = b.xNorm - a.xNorm;
-      if (dx < minDx) {
-        const push = 0.5 * (minDx - dx);
-        a.xNorm = clamp(a.xNorm - push, 0.1, 0.9);
-        b.xNorm = clamp(b.xNorm + push, 0.1, 0.9);
+  // 2. Rozsuwanie wszystkich par w realnych metrach (bez sztucznego limitu 0.32)
+  const getGap = (a: PlacedItem, b: PlacedItem) => {
+    const ma = itemsByOffer.get(a.offerId)?.safetyMarginM ?? 0.4;
+    const mb = itemsByOffer.get(b.offerId)?.safetyMarginM ?? 0.4;
+    return Math.min(0.6, 0.5 * (ma + mb));
+  };
+
+  for (let pass = 0; pass < 8; pass++) {
+    let moved = false;
+    // Próba 1: z buforem, w ostatnich przebiegach minimalny odstęp 0.15 m
+    const strict = pass < 5;
+    for (let i = 0; i < out.length; i++) {
+      for (let j = i + 1; j < out.length; j++) {
+        const a = out[i];
+        const b = out[j];
+        const gap = strict ? getGap(a, b) : 0.15;
+
+        const ax0 = a.xNorm * tw - a.widthM / 2;
+        const ax1 = ax0 + a.widthM;
+        const ay1 = a.yNorm * td;
+        const ay0 = ay1 - a.depthM;
+
+        const bx0 = b.xNorm * tw - b.widthM / 2;
+        const bx1 = bx0 + b.widthM;
+        const by1 = b.yNorm * td;
+        const by0 = by1 - b.depthM;
+
+        const reqX = 0.5 * (a.widthM + b.widthM) + gap;
+        const reqY = 0.5 * (a.depthM + b.depthM) + gap;
+        const acx = 0.5 * (ax0 + ax1);
+        const bcx = 0.5 * (bx0 + bx1);
+        const acy = 0.5 * (ay0 + ay1);
+        const bcy = 0.5 * (by0 + by1);
+
+        const dx = bcx - acx;
+        const dy = bcy - acy;
+        const ox = reqX - Math.abs(dx);
+        const oy = reqY - Math.abs(dy);
+
+        if (ox > 0.01 && oy > 0.01) {
+          moved = true;
+          // Jeśli oba są z tyłu (namiot + dmuchaniec) preferuj rozsunąć poziomo
+          const bothLarge =
+            (a.category === "tent" || a.category === "inflatable") &&
+            (b.category === "tent" || b.category === "inflatable");
+          if (bothLarge || ox <= oy) {
+            const sign = dx === 0 ? (i < j ? 1 : -1) : Math.sign(dx);
+            const pushM = ox * 0.52;
+            a.xNorm -= (sign * pushM) / tw;
+            b.xNorm += (sign * pushM) / tw;
+          } else {
+            const sign = dy === 0 ? (i < j ? 1 : -1) : Math.sign(dy);
+            const pushM = oy * 0.52;
+            a.yNorm -= (sign * pushM) / td;
+            b.yNorm += (sign * pushM) / td;
+          }
+          clampInsideTerrain(a, tw, td, 0.25);
+          clampInsideTerrain(b, tw, td, 0.25);
+        }
       }
     }
+    if (!moved) break;
   }
+
   return out;
 }
 
@@ -179,8 +249,8 @@ export async function planWithOnnxLayoutAdvisor(
       if (!Number.isFinite(x) || !Number.isFinite(y)) return it;
       return {
         ...it,
-        xNorm: clamp(x, 0.08, 0.92),
-        yNorm: clamp(y, 0.2, 0.9),
+        xNorm: clamp(x, 0.0, 1.0),
+        yNorm: clamp(y, 0.0, 1.0),
       };
     });
 
