@@ -259,10 +259,12 @@ export default function Cennik() {
                             {isItemized &&
                             attraction.id === "stoly-krzesla-obrusy"
                               ? t("pricingPage.itemizedPricingLabel")
-                              : language === "en" && mainPricingOption.base
-                              ? `${pricingFromText}${currencyUnitText} ${mainPricingOption.base}`
                               : mainPricingOption.base
-                              ? `${pricingFromText}${mainPricingOption.base} ${currencyUnitText}`
+                              ? t("pricing.formatFrom", {
+                                  prefix: pricingFromText.trim(),
+                                  amount: mainPricingOption.base,
+                                  currency: currencyUnitText.trim(),
+                                })
                               : t("pricingPage.askForDate")}
                           </div>
                           {!(

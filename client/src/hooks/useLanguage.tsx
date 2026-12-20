@@ -5,7 +5,7 @@ import React, {
   ReactNode,
   useEffect,
 } from "react";
-import { Language, PageKey, defaultLang as appDefaultLang, findPageKeyByLocalizedPath } from "@/config/paths";
+import { Language, PageKey, defaultLang as appDefaultLang, supportedLngs, findPageKeyByLocalizedPath } from "@/config/paths";
 
 interface LanguageContextType {
   language: Language;
@@ -767,6 +767,22 @@ const plTranslations: Record<string, string> = {
     "home.reviews.quote": "„{text}”",
     "home.reviews.ratingLabel": "Ocena 5 na 5",
     "home.reviews.cta": "Zobacz wszystkie opinie klientów",
+    "pricing.formatFrom": "{prefix} {amount} {currency}",
+    "meta.locale": "pl-PL",
+    "floorPlan.tentInterior": "{tables} st. • {chairs} krz.",
+    "floorPlan.blower": "DMUCHAWA",
+    "floorPlan.overflowBanner": "Nadmiar poza namiotem: +{count} szt. stołów",
+    "floorPlan.entrance": "WEJŚCIE",
+    "floorPlan.power": "⚡ PRĄD",
+    "floorPlan.legendTent": "Namiot",
+    "floorPlan.legendFurniture": "Stoły i krzesła",
+    "floorPlan.legendInflatable": "Dmuchaniec (+1 m strefy)",
+    "floorPlan.legendFood": "Strefa gastro",
+    "floorPlan.legendOverflow": "Nadmiar",
+    "floorPlan.engineRules": "Układ",
+    "floorPlan.pngTitle": "SŁODKOLANDIA wita: — Plan sytuacyjny imprezy 2D",
+    "floorPlan.pngRefPhoto": "Zdjęcie orientacyjne terenu",
+    "floorPlan.pngEstimateTitle": "Sprzęt i wycena",
 };
 
 export interface PendingLangScroll {
@@ -792,31 +808,44 @@ const LanguageContext = createContext<LanguageContextType | undefined>(
   undefined
 );
 
+const LANGUAGE_LOADERS: Partial<
+  Record<Language, () => Promise<Record<string, string>>>
+> = {
+  en: () => import("./translationsEn").then((m) => m.enTranslations),
+};
+
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const [language, setLanguageState] = useState<Language>(() => {
     if (typeof window !== "undefined") {
-      const firstSegment = window.location.pathname.split("/").filter(Boolean)[0];
-      if (firstSegment === "en") return "en";
+      const firstSegment = window.location.pathname
+        .split("/")
+        .filter(Boolean)[0] as Language | undefined;
+      if (firstSegment && supportedLngs.includes(firstSegment)) {
+        return firstSegment;
+      }
     }
     return appDefaultLang;
   });
-  const [enDict, setEnDict] = useState<Record<string, string> | null>(null);
+  const [dicts, setDicts] = useState<
+    Partial<Record<Language, Record<string, string>>>
+  >({ [appDefaultLang]: plTranslations });
   const [isLanguageInitialized, setIsLanguageInitialized] = useState<boolean>(
-    () => language === "pl"
+    () => language === appDefaultLang || !LANGUAGE_LOADERS[language]
   );
 
   useEffect(() => {
-    if (language !== "en" || enDict) {
+    const loader = LANGUAGE_LOADERS[language];
+    if (!loader || dicts[language]) {
       if (!isLanguageInitialized) setIsLanguageInitialized(true);
       return;
     }
     let active = true;
-    import("./translationsEn")
-      .then((m) => {
+    loader()
+      .then((loadedDict) => {
         if (!active) return;
-        setEnDict(m.enTranslations);
+        setDicts((prev) => ({ ...prev, [language]: loadedDict }));
         setIsLanguageInitialized(true);
       })
       .catch(() => {
@@ -825,7 +854,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({
     return () => {
       active = false;
     };
-  }, [language, enDict, isLanguageInitialized]);
+  }, [language, dicts, isLanguageInitialized]);
 
   const setLanguage = (
     newLang: Language,
@@ -847,8 +876,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({
     replacements?: Record<string, string | number | undefined | null>,
     fallback?: string
   ): string => {
-    const activeDict =
-      language === "en" ? enDict ?? plTranslations : plTranslations;
+    const activeDict = dicts[language] ?? plTranslations;
     let translation = activeDict[key] ?? plTranslations[key];
     if (translation === undefined) {
       if (fallback !== undefined) {

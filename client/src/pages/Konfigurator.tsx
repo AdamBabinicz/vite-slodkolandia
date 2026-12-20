@@ -477,6 +477,29 @@ export default function Konfigurator() {
   };
 
   // Rysowanie planu sytuacyjnego 2D w skali 1:1
+  const floorPlanTexts = useMemo(
+    () => ({
+      locale: t("meta.locale"),
+      tentInterior: (tables: number, chairs: number) =>
+        t("floorPlan.tentInterior", { tables, chairs }),
+      blower: t("floorPlan.blower"),
+      overflowBanner: (count: number) =>
+        t("floorPlan.overflowBanner", { count }),
+      entrance: t("floorPlan.entrance"),
+      power: t("floorPlan.power"),
+      legendTent: t("floorPlan.legendTent"),
+      legendFurniture: t("floorPlan.legendFurniture"),
+      legendInflatable: t("floorPlan.legendInflatable"),
+      legendFood: t("floorPlan.legendFood"),
+      legendOverflow: t("floorPlan.legendOverflow"),
+      engineRules: t("floorPlan.engineRules"),
+      pngTitle: t("floorPlan.pngTitle"),
+      pngRefPhoto: t("floorPlan.pngRefPhoto"),
+      pngEstimateTitle: t("floorPlan.pngEstimateTitle"),
+    }),
+    [language, t]
+  );
+
   useEffect(() => {
     if (step !== 3 || !canvasRef.current || !floorPlanMod) return;
     renderedBoxesRef.current = floorPlanMod.renderFloorPlanScene({
@@ -489,7 +512,7 @@ export default function Konfigurator() {
       selectedId,
       showLabels,
       isDark,
-      isEn,
+      texts: floorPlanTexts,
       advisorMode,
       layoutContext,
     });
@@ -504,7 +527,7 @@ export default function Konfigurator() {
     selectedId,
     showLabels,
     isDark,
-    isEn,
+    floorPlanTexts,
     advisorMode,
     layoutContext,
     floorPlanMod,
@@ -590,7 +613,7 @@ export default function Konfigurator() {
         warnings: layoutWarnings.map((w) => warningText(w)),
         advisorMode,
       },
-      isEn,
+      texts: floorPlanTexts,
     });
     link.click();
   };

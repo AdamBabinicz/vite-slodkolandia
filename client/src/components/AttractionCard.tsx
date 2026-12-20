@@ -17,7 +17,7 @@ export default function AttractionCard({
   index = 0,
 }: AttractionCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
 
   const getIconElement = (iconClass: string) => {
     const iconMap: { [key: string]: string } = {
@@ -83,11 +83,11 @@ export default function AttractionCard({
       const part1 = pricingFromTextRaw.trim();
       const part2 = currencyUnitTextRaw.trim();
 
-      if (language === "en") {
-        formattedPriceText = part1 + " " + part2 + " " + priceBaseStr;
-      } else {
-        formattedPriceText = part1 + " " + priceBaseStr + " " + part2;
-      }
+      formattedPriceText = t("pricing.formatFrom", {
+        prefix: part1,
+        amount: priceBaseStr,
+        currency: part2,
+      });
     }
   }
 

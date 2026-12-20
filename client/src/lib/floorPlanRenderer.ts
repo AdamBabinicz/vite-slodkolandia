@@ -1,5 +1,23 @@
 import type { LayoutContext, PlacedItem, SceneType, TerrainInput } from "@/lib/layoutAdvisor";
 
+export interface FloorPlanTexts {
+  locale: string;
+  tentInterior: (tables: number, chairs: number) => string;
+  blower: string;
+  overflowBanner: (count: number) => string;
+  entrance: string;
+  power: string;
+  legendTent: string;
+  legendFurniture: string;
+  legendInflatable: string;
+  legendFood: string;
+  legendOverflow: string;
+  engineRules: string;
+  pngTitle: string;
+  pngRefPhoto: string;
+  pngEstimateTitle: string;
+}
+
 export interface FloorPlanBox {
   instanceId: string;
   x: number;
@@ -248,7 +266,7 @@ function drawTentInterior(
   tablesHere: number,
   chairsHere: number,
   isDark: boolean,
-  isEn: boolean
+  texts: FloorPlanTexts
 ) {
   if (tablesHere <= 0 && chairsHere <= 0) return;
 
@@ -294,9 +312,7 @@ function drawTentInterior(
     }
   }
 
-  const infoText = isEn
-    ? `${tablesHere} tab. • ${chairsHere} ch.`
-    : `${tablesHere} st. • ${chairsHere} krz.`;
+  const infoText = texts.tentInterior(tablesHere, chairsHere);
   ctx.save();
   ctx.font = `600 ${Math.max(10, Math.min(12, Math.round(w * 0.065)))}px Inter, system-ui, sans-serif`;
   const itw = ctx.measureText(infoText).width;
@@ -321,7 +337,7 @@ export function renderFloorPlanScene(opts: {
   selectedId: string | null;
   showLabels: boolean;
   isDark: boolean;
-  isEn: boolean;
+  texts: FloorPlanTexts;
   advisorMode: "rules" | "onnx";
   layoutContext?: LayoutContext;
 }): FloorPlanBox[] {
@@ -335,7 +351,7 @@ export function renderFloorPlanScene(opts: {
     selectedId,
     showLabels,
     isDark,
-    isEn,
+    texts,
     advisorMode,
     layoutContext,
   } = opts;
@@ -527,7 +543,7 @@ export function renderFloorPlanScene(opts: {
 
       // Wnętrze: realne stoły i krzesła
       const alloc = tentAlloc.get(item.instanceId) || { t: 0, c: 0 };
-      drawTentInterior(ctx, x, y, w, h, m.pxPerM, alloc.t, alloc.c, isDark, isEn);
+      drawTentInterior(ctx, x, y, w, h, m.pxPerM, alloc.t, alloc.c, isDark, texts);
 
       // Obrys ścian namiotu
       roundRectPath(ctx, x, y, w, h, 8);
@@ -583,7 +599,7 @@ export function renderFloorPlanScene(opts: {
       ctx.font = "700 10px Inter, system-ui, sans-serif";
       ctx.fillStyle = isDark ? "#fecdd3" : "#9f1239";
       ctx.textAlign = "center";
-      ctx.fillText(isEn ? "BLOWER" : "DMUCHAWA", x + w / 2, y + 14);
+      ctx.fillText(texts.blower, x + w / 2, y + 14);
 
       roundRectPath(ctx, x, y, w, h, 14);
       ctx.lineWidth = isCol ? 3.5 : isSel ? 3.5 : 2.5;
@@ -683,9 +699,7 @@ export function renderFloorPlanScene(opts: {
     for (let i = 0; i < showMax; i++) {
       drawSingleTableWithChairs(ctx, oxStart + i * (ow + gap), oyRow, ow, oh, 0, true, isDark);
     }
-    const overText = isEn
-      ? `Overflow outside tent: +${interior.overflowTables} tables`
-      : `Nadmiar poza namiotem: +${interior.overflowTables} szt. stołów`;
+    const overText = texts.overflowBanner(interior.overflowTables);
     ctx.save();
     ctx.font = "700 11px Inter, system-ui, sans-serif";
     const tw = ctx.measureText(overText).width;
@@ -717,7 +731,7 @@ export function renderFloorPlanScene(opts: {
     const [px, py] = pwrPos[layoutContext.powerCorner];
 
     ctx.save();
-    const entText = isEn ? "ENTRANCE" : "WEJŚCIE";
+    const entText = texts.entrance;
     ctx.font = "700 10px Inter, system-ui, sans-serif";
     const etw = ctx.measureText(entText).width + 14;
     roundRectPath(ctx, ex - etw / 2, ey - 10, etw, 20, 6);
@@ -731,7 +745,7 @@ export function renderFloorPlanScene(opts: {
     ctx.textBaseline = "middle";
     ctx.fillText(entText, ex, ey + 0.5);
 
-    const pwrText = isEn ? "⚡ POWER" : "⚡ PRĄD";
+    const pwrText = texts.power;
     const ptw = ctx.measureText(pwrText).width + 12;
     roundRectPath(ctx, px - ptw / 2, py - 9, ptw, 18, 6);
     ctx.fillStyle = "#d97706";
@@ -747,12 +761,12 @@ export function renderFloorPlanScene(opts: {
   // 6. Legenda na dole arkusza
   const legendY = ch - 30;
   const entries = [
-    { color: "#0284c7", label: isEn ? "Tent" : "Namiot" },
-    { color: "#64748b", label: isEn ? "Tables & chairs" : "Stoły i krzesła" },
-    { color: "#ea580c", label: isEn ? "Inflatable (+1m zone)" : "Dmuchaniec (+1 m strefy)" },
-    { color: "#db2777", label: isEn ? "Food zone" : "Strefa gastro" },
+    { color: "#0284c7", label: texts.legendTent },
+    { color: "#64748b", label: texts.legendFurniture },
+    { color: "#ea580c", label: texts.legendInflatable },
+    { color: "#db2777", label: texts.legendFood },
     ...(interior.overflowTables > 0
-      ? [{ color: "#f97316", label: isEn ? "Overflow" : "Nadmiar" }]
+      ? [{ color: "#f97316", label: texts.legendOverflow }]
       : []),
   ];
   let lx = 32;
@@ -772,7 +786,7 @@ export function renderFloorPlanScene(opts: {
   ctx.textAlign = "right";
   ctx.fillStyle = isDark ? "#94a3b8" : "#64748b";
   ctx.font = "600 11px Inter, system-ui, sans-serif";
-  const engineTag = advisorMode === "onnx" ? "AI ONNX v2" : isEn ? "Rules" : "Układ";
+  const engineTag = advisorMode === "onnx" ? "AI ONNX v2" : texts.engineRules;
   ctx.fillText(
     `slodkolandia.cba.pl • ${terrain.widthM}×${terrain.depthM} m (${(terrain.widthM * terrain.depthM).toFixed(0)} m²) • ${engineTag}`,
     cw - 32,
@@ -801,9 +815,9 @@ export function exportCompositePlanPng(opts: {
   terrain: TerrainInput;
   photoImg: HTMLImageElement | null;
   quote: QuoteSummaryForPng;
-  isEn: boolean;
+  texts: FloorPlanTexts;
 }): string {
-  const { planCanvas, terrain, photoImg, quote, isEn } = opts;
+  const { planCanvas, terrain, photoImg, quote, texts } = opts;
   const W = 1600;
   const H = 960;
   const out = document.createElement("canvas");
@@ -823,7 +837,7 @@ export function exportCompositePlanPng(opts: {
   ctx.font = "700 24px Inter, system-ui, sans-serif";
   ctx.textBaseline = "middle";
   ctx.fillText(
-    isEn ? "Słodkolandia — 2D Event Layout Plan" : "Słodkolandia — Plan sytuacyjny imprezy 2D",
+    texts.pngTitle,
     32,
     38
   );
@@ -831,7 +845,7 @@ export function exportCompositePlanPng(opts: {
   ctx.font = "600 15px Inter, system-ui, sans-serif";
   ctx.textAlign = "right";
   const area = Math.round(terrain.widthM * terrain.depthM);
-  const dateStr = new Date().toLocaleDateString(isEn ? "en-GB" : "pl-PL");
+  const dateStr = new Date().toLocaleDateString(texts.locale);
   ctx.fillText(`${terrain.widthM} × ${terrain.depthM} m (${area} m²) • ${dateStr}`, W - 32, 38);
   ctx.textAlign = "left";
 
@@ -854,7 +868,7 @@ export function exportCompositePlanPng(opts: {
     ctx.fillStyle = "#0f172a";
     ctx.font = "700 15px Inter, system-ui, sans-serif";
     ctx.fillText(
-      isEn ? "Reference terrain photo" : "Zdjęcie orientacyjne terenu",
+      texts.pngRefPhoto,
       sideX,
       curY + 10
     );
@@ -888,7 +902,7 @@ export function exportCompositePlanPng(opts: {
   // Lista zamówienia
   ctx.fillStyle = "#0f172a";
   ctx.font = "700 16px Inter, system-ui, sans-serif";
-  ctx.fillText(isEn ? "Equipment & Estimate" : "Sprzęt i wycena", sideX, curY + 10);
+  ctx.fillText(texts.pngEstimateTitle, sideX, curY + 10);
   curY += 32;
 
   ctx.font = "500 13px Inter, system-ui, sans-serif";
