@@ -47,10 +47,10 @@ export const ENTRANCE_COORDS: Record<EntranceSide, [number, number]> = {
 };
 
 export const POWER_COORDS: Record<PowerCorner, [number, number]> = {
-  left: [0.08, 0.5],
-  right: [0.92, 0.5],
-  top: [0.5, 0.08],
-  bottom: [0.5, 0.92],
+  left: [0.0, 0.22],
+  right: [1.0, 0.22],
+  top: [0.22, 0.0],
+  bottom: [0.22, 1.0],
 };
 
 let ortRef: typeof OrtModule | null = null;

@@ -244,12 +244,12 @@ def sample_terrain(scene: str) -> tuple[float, float]:
     r = random.random()
     if scene == "indoor":
         return random.uniform(4.5, 22.0), random.uniform(4.5, 18.0)
-    if r < 0.22:
+    if r < 0.38:
         # Waskie lub niestandardowe dzialki (testuja obrot 0/90 st.)
         if random.random() < 0.5:
             return random.uniform(7.5, 12.5), random.uniform(14.0, 32.0)
         return random.uniform(16.0, 34.0), random.uniform(7.5, 12.5)
-    if r < 0.72:
+    if r < 0.80:
         return random.uniform(10.0, 42.0), random.uniform(9.0, 34.0)
     # Duze tereny plenerowe do 120x120 m
     return random.uniform(40.0, 120.0), random.uniform(30.0, 110.0)
@@ -269,13 +269,13 @@ def sample_scenario():
     # Punkt zasilania zazwyczaj przy krawedzi
     pwr_edge = random.choice(["left", "right", "top", "bottom", "corner"])
     if pwr_edge == "left":
-        pwr_x, pwr_y = random.uniform(0.03, 0.15), random.uniform(0.15, 0.85)
+        pwr_x, pwr_y = random.uniform(0.0, 0.08), random.choice([0.22, random.uniform(0.12, 0.88)])
     elif pwr_edge == "right":
-        pwr_x, pwr_y = random.uniform(0.85, 0.97), random.uniform(0.15, 0.85)
+        pwr_x, pwr_y = random.uniform(0.92, 1.0), random.choice([0.22, random.uniform(0.12, 0.88)])
     elif pwr_edge == "top":
-        pwr_x, pwr_y = random.uniform(0.15, 0.85), random.uniform(0.03, 0.15)
+        pwr_x, pwr_y = random.choice([0.22, random.uniform(0.12, 0.88)]), random.uniform(0.0, 0.08)
     elif pwr_edge == "bottom":
-        pwr_x, pwr_y = random.uniform(0.15, 0.85), random.uniform(0.85, 0.97)
+        pwr_x, pwr_y = random.choice([0.22, random.uniform(0.12, 0.88)]), random.uniform(0.92, 1.0)
     else:
         pwr_x, pwr_y = random.choice([0.08, 0.92]), random.choice([0.10, 0.90])
 
@@ -482,7 +482,7 @@ def compute_physics_terms(
     top_v = F.relu((eff_d + edge_pad) - fy_m)
     bot_v = F.relu((fy_m + edge_pad) - td)
     bound_viol_m = (left_v + right_v + top_v + bot_v) * mask
-    loss_bounds = (bound_viol_m / tw.clamp(min=4.0)).sum() / mask_sum
+    loss_bounds = (bound_viol_m * 0.55 + (bound_viol_m ** 2) * 0.35).sum() / mask_sum
 
     # 2. Kolizje AABB w realnych metrach + marginesy bezpieczenstwa
     dx = (cx_m.unsqueeze(2) - cx_m.unsqueeze(1)).abs()
@@ -781,7 +781,7 @@ def main():
             ph = compute_physics_terms(coords, rot_prob, f, m, c)
             loss_phys = (
                 14.0 * ph["overlap"]
-                + 10.0 * ph["bounds"]
+                + 28.0 * ph["bounds"]
                 + 4.0 * ph["queue"]
                 + 0.75 * ph["depth"]
                 + 0.50 * ph["fi"]
@@ -856,7 +856,7 @@ def main():
     elapsed_s = round(time.time() - t0, 1)
     meta = {
         "schemaVersion": 2,
-        "modelName": "slodkolandia-layout-v2",
+        "modelName": "slodkolandia-layout-v2.1",
         "architecture": "Transformer(d=64,h=4,L=3)+MultiHead",
         "opset": 17,
         "maxSlots": MAX_SLOTS,
