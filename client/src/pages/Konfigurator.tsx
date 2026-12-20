@@ -703,7 +703,7 @@ export default function Konfigurator() {
           return {
             label: cfg ? itemLabels[cfg.labelKey] : l.offerId,
             quantity: l.quantity,
-            subtotalText: `${l.isFromPrice ? t("configurator.priceFromPrefix") : ""}${l.subtotal} PLN`,
+            subtotalText: `${l.isFromPrice ? t("configurator.priceFromPrefix") : ""}${l.isFromPrice ? t("configurator.priceFromPrefix") : ""}{l.subtotal} PLN`,
           };
         }),
         totalText: `${quote.hasFromPrices ? t("configurator.priceFromPrefix") : ""}${quote.totalPln} PLN`,
@@ -719,7 +719,7 @@ export default function Konfigurator() {
     const lines = quote.lines.map((l) => {
       const cfg = items.find((i) => i.offerId === l.offerId);
       const label = cfg ? itemLabels[cfg.labelKey] : l.offerId;
-      return `- ${label} x ${l.quantity} (${l.isFromPrice ? t("configurator.priceFromPrefix") : ""}${l.subtotal} PLN)`;
+      return `- ${label} x ${l.quantity} (${l.isFromPrice ? t("configurator.priceFromPrefix") : ""}${l.isFromPrice ? t("configurator.priceFromPrefix") : ""}{l.subtotal} PLN)`;
     });
     const addons: string[] = [];
     if (hasTent && freeGrass) addons.push(t("configurator.draft.addonGrass"));
@@ -729,7 +729,7 @@ export default function Konfigurator() {
       t("configurator.draft.title"),
       ...lines,
       ...(addons.length > 0 ? [`${t("configurator.draft.addonsLabel")}: ${addons.join(", ")}`] : []),
-      `${t("configurator.draft.terrainLabel")}: ${terrainWidthM} × ${terrainDepthM} m (${terrainAreaM2} m²)`,
+      `${t("configurator.draft.terrainLabel")}: ${terrainWidthM} × ${terrainDepthM} m (${terrainAreaM2.toLocaleString(t("meta.locale"), { maximumFractionDigits: 1 })} m²)`,
       ...(cityInput.trim() ? [`${t("configurator.draft.locationLabel")}: ${cityInput.trim()}`] : []),
       ...(notes.length > 0 ? [`${t("configurator.draft.notesLabel")}: ${notes.join("; ")}`] : []),
       `${t("configurator.draft.totalLabel")}: ${quote.hasFromPrices ? t("configurator.priceFromPrefix") : ""}${quote.totalPln} PLN`,
@@ -938,7 +938,7 @@ export default function Konfigurator() {
                             {cfg ? itemLabels[cfg.labelKey] : l.offerId} × {l.quantity} {cfg ? unitText(cfg.offer.unitCode) : ""}
                           </span>
                           <span className="font-semibold shrink-0 tabular-nums">
-                            {l.subtotal} PLN
+                            {l.isFromPrice ? t("configurator.priceFromPrefix") : ""}{l.subtotal} PLN
                           </span>
                         </li>
                       );
@@ -1376,11 +1376,11 @@ export default function Konfigurator() {
                 <div className="flex flex-wrap items-center gap-4 text-sm text-slate-700 dark:text-slate-300">
                   <span>
                     {t("configurator.step3.terrainArea")}{" "}
-                    <strong className="text-slate-900 dark:text-slate-100">{terrainAreaM2} m²</strong>
+                    <strong className="text-slate-900 dark:text-slate-100">{terrainAreaM2.toLocaleString(t("meta.locale"), { maximumFractionDigits: 1 })} m²</strong>
                   </span>
                   <span>
                     {t("configurator.step3.usedArea")}{" "}
-                    <strong className="text-slate-900 dark:text-slate-100">{usedAreaM2} m²</strong>
+                    <strong className="text-slate-900 dark:text-slate-100">{usedAreaM2.toLocaleString(t("meta.locale"), { maximumFractionDigits: 1 })} m²</strong>
                   </span>
                 </div>
 
@@ -1443,7 +1443,7 @@ export default function Konfigurator() {
                               {l.unitPrice} PLN
                             </td>
                             <td className="py-2.5 text-right font-semibold tabular-nums">
-                              {l.subtotal} PLN
+                              {l.isFromPrice ? t("configurator.priceFromPrefix") : ""}{l.subtotal} PLN
                             </td>
                           </tr>
                         );
@@ -1452,8 +1452,8 @@ export default function Konfigurator() {
                   </table>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
-                  <div>
+                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pt-2">
+                  <div className="max-w-xl">
                     <p className="text-xs text-slate-600 dark:text-slate-300">
                       {t("configurator.step3.estimateDisclaimer")}
                     </p>
@@ -1462,7 +1462,7 @@ export default function Konfigurator() {
                       {quote.totalPln} PLN
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-wrap sm:flex-nowrap shrink-0 gap-3">
                     <Button type="button" variant="outline" onClick={() => setStep(2)}>
                       <ArrowLeft className="h-4 w-4 mr-2" />
                       {t("configurator.step3.editTerrain")}

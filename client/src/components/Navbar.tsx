@@ -59,6 +59,8 @@ export default function Navbar() {
     closeMobileMenu();
   };
 
+  const activeNavClass = "bg-sky-700 text-white hover:bg-sky-800 dark:bg-emerald-700 dark:text-white dark:hover:bg-emerald-600";
+
   const isActive = (pageKeyToCheck: PageKey) => {
     const {
       pageKey: currentPageKey,
@@ -143,8 +145,7 @@ export default function Navbar() {
                   variant={isActive(PAGE_KEYS.HOME) ? "default" : "ghost"}
                   className={cn(
                     "text-base font-medium px-3",
-                    !isActive(PAGE_KEYS.HOME) &&
-                      "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
+                    isActive(PAGE_KEYS.HOME) ? activeNavClass : "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
                   )}
                   onClick={() =>
                     handleLinkClick(
@@ -161,8 +162,7 @@ export default function Navbar() {
                   variant={isActive(PAGE_KEYS.ABOUT) ? "default" : "ghost"}
                   className={cn(
                     "text-base font-medium px-3",
-                    !isActive(PAGE_KEYS.ABOUT) &&
-                      "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
+                    isActive(PAGE_KEYS.ABOUT) ? activeNavClass : "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
                   )}
                   onClick={() => handleLinkClick(true)}
                 >
@@ -174,8 +174,7 @@ export default function Navbar() {
                   variant={isActive(PAGE_KEYS.OFFER) ? "default" : "ghost"}
                   className={cn(
                     "text-base font-medium px-3",
-                    !isActive(PAGE_KEYS.OFFER) &&
-                      "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
+                    isActive(PAGE_KEYS.OFFER) ? activeNavClass : "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
                   )}
                   onClick={() => handleLinkClick(true)}
                 >
@@ -187,8 +186,7 @@ export default function Navbar() {
                   variant={isActive(PAGE_KEYS.GALLERY) ? "default" : "ghost"}
                   className={cn(
                     "text-base font-medium px-3",
-                    !isActive(PAGE_KEYS.GALLERY) &&
-                      "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
+                    isActive(PAGE_KEYS.GALLERY) ? activeNavClass : "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
                   )}
                   onClick={() => handleLinkClick(true)}
                 >
@@ -200,8 +198,7 @@ export default function Navbar() {
                   variant={isActive(PAGE_KEYS.PRICING) ? "default" : "ghost"}
                   className={cn(
                     "text-base font-medium px-3",
-                    !isActive(PAGE_KEYS.PRICING) &&
-                      "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
+                    isActive(PAGE_KEYS.PRICING) ? activeNavClass : "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
                   )}
                   onClick={() => handleLinkClick(true)}
                 >
@@ -211,7 +208,7 @@ export default function Navbar() {
               <WouterLink href={navLinkHref(PAGE_KEYS.CONFIGURATOR)}>
                 <Button
                   variant={isActive(PAGE_KEYS.CONFIGURATOR) ? "default" : "ghost"}
-                  className={cn("text-base font-medium px-3", !isActive(PAGE_KEYS.CONFIGURATOR) && "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white")}
+                  className={cn("text-base font-medium px-3", isActive(PAGE_KEYS.CONFIGURATOR) ? activeNavClass : "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white")}
                   onClick={() => handleLinkClick(true)}
                 >
                   {t("nav.configurator")}
@@ -222,8 +219,7 @@ export default function Navbar() {
                   variant={isActive(PAGE_KEYS.CONTACT) ? "default" : "ghost"}
                   className={cn(
                     "text-base font-medium px-3",
-                    !isActive(PAGE_KEYS.CONTACT) &&
-                      "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
+                    isActive(PAGE_KEYS.CONTACT) ? activeNavClass : "text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
                   )}
                   onClick={() => handleLinkClick(true)}
                 >
@@ -347,8 +343,7 @@ export default function Navbar() {
                     variant={isActive(PAGE_KEYS.HOME) ? "default" : "ghost"}
                     className={cn(
                       "w-full justify-start text-base font-medium py-3",
-                      !isActive(PAGE_KEYS.HOME) &&
-                        "text-slate-700 dark:text-slate-200"
+                      isActive(PAGE_KEYS.HOME) ? activeNavClass : "text-slate-700 dark:text-slate-200"
                     )}
                     onClick={() =>
                       handleLinkClick(
@@ -365,8 +360,7 @@ export default function Navbar() {
                     variant={isActive(PAGE_KEYS.ABOUT) ? "default" : "ghost"}
                     className={cn(
                       "w-full justify-start text-base font-medium py-3",
-                      !isActive(PAGE_KEYS.ABOUT) &&
-                        "text-slate-700 dark:text-slate-200"
+                      isActive(PAGE_KEYS.ABOUT) ? activeNavClass : "text-slate-700 dark:text-slate-200"
                     )}
                     onClick={() => handleLinkClick(true)}
                   >
@@ -379,8 +373,7 @@ export default function Navbar() {
                     variant={isActive(PAGE_KEYS.OFFER) ? "default" : "ghost"}
                     className={cn(
                       "w-full justify-start text-base font-medium py-3",
-                      !isActive(PAGE_KEYS.OFFER) &&
-                        "text-slate-700 dark:text-slate-200"
+                      isActive(PAGE_KEYS.OFFER) ? activeNavClass : "text-slate-700 dark:text-slate-200"
                     )}
                     onClick={() => handleLinkClick(true)}
                   >
@@ -393,8 +386,7 @@ export default function Navbar() {
                     variant={isActive(PAGE_KEYS.GALLERY) ? "default" : "ghost"}
                     className={cn(
                       "w-full justify-start text-base font-medium py-3",
-                      !isActive(PAGE_KEYS.GALLERY) &&
-                        "text-slate-700 dark:text-slate-200"
+                      isActive(PAGE_KEYS.GALLERY) ? activeNavClass : "text-slate-700 dark:text-slate-200"
                     )}
                     onClick={() => handleLinkClick(true)}
                   >
@@ -407,8 +399,7 @@ export default function Navbar() {
                     variant={isActive(PAGE_KEYS.PRICING) ? "default" : "ghost"}
                     className={cn(
                       "w-full justify-start text-base font-medium py-3",
-                      !isActive(PAGE_KEYS.PRICING) &&
-                        "text-slate-700 dark:text-slate-200"
+                      isActive(PAGE_KEYS.PRICING) ? activeNavClass : "text-slate-700 dark:text-slate-200"
                     )}
                     onClick={() => handleLinkClick(true)}
                   >
@@ -418,7 +409,7 @@ export default function Navbar() {
                 <WouterLink href={navLinkHref(PAGE_KEYS.CONFIGURATOR)}>
                   <Button
                     variant={isActive(PAGE_KEYS.CONFIGURATOR) ? "default" : "ghost"}
-                    className={cn("w-full justify-start text-base font-medium py-3", !isActive(PAGE_KEYS.CONFIGURATOR) && "text-slate-700 dark:text-slate-200")}
+                    className={cn("w-full justify-start text-base font-medium py-3", isActive(PAGE_KEYS.CONFIGURATOR) ? activeNavClass : "text-slate-700 dark:text-slate-200")}
                     onClick={() => handleLinkClick(true)}
                   >
                     {t("nav.configurator")}
@@ -429,8 +420,7 @@ export default function Navbar() {
                     variant={isActive(PAGE_KEYS.CONTACT) ? "default" : "ghost"}
                     className={cn(
                       "w-full justify-start text-base font-medium py-3",
-                      !isActive(PAGE_KEYS.CONTACT) &&
-                        "text-slate-700 dark:text-slate-200"
+                      isActive(PAGE_KEYS.CONTACT) ? activeNavClass : "text-slate-700 dark:text-slate-200"
                     )}
                     onClick={() => handleLinkClick(true)}
                   >
