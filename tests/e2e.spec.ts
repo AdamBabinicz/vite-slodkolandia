@@ -186,4 +186,15 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     const yAfter = await page.evaluate(() => window.scrollY);
     expect(Math.abs(yAfter - 900)).toBeLessThan(40);
   });
+
+  test("Konfigurator zachowuje krok i wybór po przełączeniu języka", async ({ page }) => {
+    await page.goto("/konfigurator", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Dodaj: Namiot imprezowy 6×6 m/i }).click();
+    await page.getByRole("button", { name: /Dalej: Zdjęcie terenu/i }).click();
+    await expect(page.getByRole("button", { name: /Generuj wizualizację i wycenę/i })).toBeVisible();
+    await page.getByRole("button", { name: /Zmień język|Change language/i }).first().click();
+    await page.getByRole("menuitem", { name: /English/i }).click();
+    await expect(page).toHaveURL(/\/en\/configurator$/);
+    await expect(page.getByRole("button", { name: /Generate Preview & Quote/i })).toBeVisible();
+  });
 });

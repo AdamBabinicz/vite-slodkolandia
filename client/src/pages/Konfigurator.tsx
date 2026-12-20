@@ -61,6 +61,43 @@ interface TerrainPhoto {
   name: string;
 }
 
+const WIZARD_STATE_KEY = "slodkolandia_wizard_state_v1";
+
+interface SavedWizardState {
+  step: WizardStep;
+  quantities: Record<string, number>;
+  freeGrass: boolean;
+  freeLighting: boolean;
+  cityInput: string;
+  terrainWidthRaw: string;
+  terrainDepthRaw: string;
+  placedItems: PlacedItem[];
+  layoutWarnings: LayoutWarning[];
+  usedAreaM2: number;
+  terrainAreaM2: number;
+  advisorMode: "rules" | "onnx";
+  sceneType: SceneType;
+  layoutContext: LayoutContext;
+  layoutScore: number | null;
+  fitProb: number | null;
+  selectedId: string | null;
+  showLabels: boolean;
+}
+
+let cachedWizardPhoto: TerrainPhoto | null = null;
+let cachedWizardPhotoScene: { label: "indoor" | "outdoor" | "uncertain"; indoorPct: number; outdoorPct: number } | null = null;
+
+function loadWizardState(): Partial<SavedWizardState> | null {
+  try {
+    const raw = sessionStorage.getItem(WIZARD_STATE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? (parsed as Partial<SavedWizardState>) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function Konfigurator() {
   const { language, t } = useLanguage();
   const unitText = (code: string) => code === "HUR" ? t("configurator.unit.hur") : code === "C62" ? t("configurator.unit.c62") : t("configurator.unit.e48"); 
@@ -68,40 +105,79 @@ export default function Konfigurator() {
 
   const items = useMemo(() => getResolvedConfiguratorItems(), []);
 
-  const [step, setStep] = useState<WizardStep>(1);
+  const [saved] = useState<Partial<SavedWizardState> | null>(() => loadWizardState());
+  const [step, setStep] = useState<WizardStep>(() =>
+    saved?.step === 1 || saved?.step === 2 || saved?.step === 3 ? saved.step : 1
+  );
   const [qtyDrafts, setQtyDrafts] = useState<Record<string, string>>({});
   const [quantities, setQuantities] = useState<Record<string, number>>(() => {
     const init: Record<string, number> = {};
     for (const item of items) init[item.offerId] = item.defaultQty;
-    return init;
+    return saved?.quantities && typeof saved.quantities === "object"
+      ? { ...init, ...saved.quantities }
+      : init;
   });
-  const [freeGrass, setFreeGrass] = useState(true);
-  const [freeLighting, setFreeLighting] = useState(true);
-  const [cityInput, setCityInput] = useState("");
+  const [freeGrass, setFreeGrass] = useState(() =>
+    typeof saved?.freeGrass === "boolean" ? saved.freeGrass : true
+  );
+  const [freeLighting, setFreeLighting] = useState(() =>
+    typeof saved?.freeLighting === "boolean" ? saved.freeLighting : true
+  );
+  const [cityInput, setCityInput] = useState(() =>
+    typeof saved?.cityInput === "string" ? saved.cityInput : ""
+  );
 
-  const [terrainWidthRaw, setTerrainWidthRaw] = useState("14");
-  const [terrainDepthRaw, setTerrainDepthRaw] = useState("10");
-  const [photo, setPhoto] = useState<TerrainPhoto | null>(null);
+  const [terrainWidthRaw, setTerrainWidthRaw] = useState(() =>
+    typeof saved?.terrainWidthRaw === "string" ? saved.terrainWidthRaw : "14"
+  );
+  const [terrainDepthRaw, setTerrainDepthRaw] = useState(() =>
+    typeof saved?.terrainDepthRaw === "string" ? saved.terrainDepthRaw : "10"
+  );
+  const [photo, setPhoto] = useState<TerrainPhoto | null>(() => cachedWizardPhoto);
   const [photoError, setPhotoError] = useState<string | null>(null);
-  const [photoScene, setPhotoScene] = useState<{ label: "indoor" | "outdoor" | "uncertain"; indoorPct: number; outdoorPct: number } | null>(null);
+  const [photoScene, setPhotoScene] = useState<{ label: "indoor" | "outdoor" | "uncertain"; indoorPct: number; outdoorPct: number } | null>(() => cachedWizardPhotoScene);
   const [photoSceneLoading, setPhotoSceneLoading] = useState(false);
   const sceneRunIdRef = useRef(0);
   const [fitError, setFitError] = useState<string | null>(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
 
-  const [placedItems, setPlacedItems] = useState<PlacedItem[]>([]);
-  const [layoutWarnings, setLayoutWarnings] = useState<LayoutWarning[]>([]);
-  const [usedAreaM2, setUsedAreaM2] = useState(0);
-  const [terrainAreaM2, setTerrainAreaM2] = useState(0);
-  const [advisorMode, setAdvisorMode] = useState<"rules" | "onnx">("rules");
-  const [sceneType, setSceneType] = useState<SceneType>("outdoor");
-  const [layoutContext, setLayoutContext] = useState<LayoutContext>(DEFAULT_LAYOUT_CONTEXT);
-  const [layoutScore, setLayoutScore] = useState<number | null>(null);
-  const [fitProb, setFitProb] = useState<number | null>(null);
+  const [placedItems, setPlacedItems] = useState<PlacedItem[]>(() =>
+    Array.isArray(saved?.placedItems) ? saved.placedItems : []
+  );
+  const [layoutWarnings, setLayoutWarnings] = useState<LayoutWarning[]>(() =>
+    Array.isArray(saved?.layoutWarnings) ? saved.layoutWarnings : []
+  );
+  const [usedAreaM2, setUsedAreaM2] = useState(() =>
+    typeof saved?.usedAreaM2 === "number" ? saved.usedAreaM2 : 0
+  );
+  const [terrainAreaM2, setTerrainAreaM2] = useState(() =>
+    typeof saved?.terrainAreaM2 === "number" ? saved.terrainAreaM2 : 0
+  );
+  const [advisorMode, setAdvisorMode] = useState<"rules" | "onnx">(() =>
+    saved?.advisorMode === "onnx" ? "onnx" : "rules"
+  );
+  const [sceneType, setSceneType] = useState<SceneType>(() =>
+    saved?.sceneType === "indoor" || saved?.sceneType === "outdoor" ? saved.sceneType : "outdoor"
+  );
+  const [layoutContext, setLayoutContext] = useState<LayoutContext>(() =>
+    saved?.layoutContext && typeof saved.layoutContext === "object"
+      ? { ...DEFAULT_LAYOUT_CONTEXT, ...saved.layoutContext }
+      : DEFAULT_LAYOUT_CONTEXT
+  );
+  const [layoutScore, setLayoutScore] = useState<number | null>(() =>
+    typeof saved?.layoutScore === "number" ? saved.layoutScore : null
+  );
+  const [fitProb, setFitProb] = useState<number | null>(() =>
+    typeof saved?.fitProb === "number" ? saved.fitProb : null
+  );
   const [isDark, setIsDark] = useState<boolean>(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
   const [floorPlanMod, setFloorPlanMod] = useState<FloorPlanMod | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [showLabels, setShowLabels] = useState(true);
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    typeof saved?.selectedId === "string" ? saved.selectedId : null
+  );
+  const [showLabels, setShowLabels] = useState(() =>
+    typeof saved?.showLabels === "boolean" ? saved.showLabels : true
+  );
 
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -273,13 +349,59 @@ export default function Konfigurator() {
     return () => window.removeEventListener("paste", onPaste);
   }, [step, handleTerrainFile]);
 
-  // Czyszczenie objectURL przy odmontowaniu
+  // Zachowanie zdjęcia i wyniku klasyfikatora w pamięci podczas zmiany języka (blob zwalniany przy podmianie pliku)
   useEffect(() => {
-    return () => {
-      if (photo?.url) URL.revokeObjectURL(photo.url);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    cachedWizardPhoto = photo;
+    cachedWizardPhotoScene = photoScene;
+  }, [photo, photoScene]);
+
+  // Zapis stanu kreatora w sessionStorage (przetrwa zmianę języka i odświeżenie karty)
+  useEffect(() => {
+    try {
+      const payload: SavedWizardState = {
+        step,
+        quantities,
+        freeGrass,
+        freeLighting,
+        cityInput,
+        terrainWidthRaw,
+        terrainDepthRaw,
+        placedItems,
+        layoutWarnings,
+        usedAreaM2,
+        terrainAreaM2,
+        advisorMode,
+        sceneType,
+        layoutContext,
+        layoutScore,
+        fitProb,
+        selectedId,
+        showLabels,
+      };
+      sessionStorage.setItem(WIZARD_STATE_KEY, JSON.stringify(payload));
+    } catch {
+      // tryb prywatny / brak miejsca
+    }
+  }, [
+    step,
+    quantities,
+    freeGrass,
+    freeLighting,
+    cityInput,
+    terrainWidthRaw,
+    terrainDepthRaw,
+    placedItems,
+    layoutWarnings,
+    usedAreaM2,
+    terrainAreaM2,
+    advisorMode,
+    sceneType,
+    layoutContext,
+    layoutScore,
+    fitProb,
+    selectedId,
+    showLabels,
+  ]);
 
   // Leniwe ładowanie silnika planu 2D (prefetch w Kroku 2, gotowy natychmiast w Kroku 3)
   useEffect(() => {
@@ -829,14 +951,14 @@ export default function Konfigurator() {
                     <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
                       {t("configurator.step1.freeWithTent")}
                     </p>
-                    <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                    <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap shrink-0">
                       <Checkbox
                         checked={freeGrass}
                         onCheckedChange={(v) => setFreeGrass(Boolean(v))}
                       />
                       {t("configurator.step1.addonGrass")}
                     </label>
-                    <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                    <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap shrink-0">
                       <Checkbox
                         checked={freeLighting}
                         onCheckedChange={(v) => setFreeLighting(Boolean(v))}
@@ -1128,7 +1250,7 @@ export default function Konfigurator() {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
+                  <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap shrink-0">
                     <Checkbox
                       checked={showLabels}
                       onCheckedChange={(v) => setShowLabels(Boolean(v))}

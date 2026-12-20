@@ -98,7 +98,7 @@ export default function AttractionCard({
           <CardContent className="p-0 flex-grow flex flex-col">
             <div className="relative overflow-hidden rounded-t-lg">
               <img
-                src={attraction.images[0]}
+                src={attraction.cardImage ?? attraction.images[0]}
                 alt={translatedName}
                 width={600}
                 height={450}

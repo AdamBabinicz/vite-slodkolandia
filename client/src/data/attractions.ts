@@ -24,6 +24,7 @@ export interface Attraction {
   description: string;
   shortDescription: string;
   images: string[];
+  cardImage?: string;
   icon: string;
   features: string[];
   specifications: SpecificationDetail[];
@@ -161,6 +162,7 @@ export const attractions: Attraction[] = [
     category: "dmuchance",
     description: "attractionsData.dmuchane-atrakcje.description",
     shortDescription: "attractionsData.dmuchane-atrakcje.shortDescription",
+    cardImage: "/img/d/1-card.avif",
     images: [
       "/img/d/1.avif",
       "/img/d/2.avif",

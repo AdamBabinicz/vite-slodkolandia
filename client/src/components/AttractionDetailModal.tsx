@@ -25,7 +25,7 @@ export default function AttractionDetailModal({
   isOpen,
   onClose,
 }: AttractionDetailModalProps) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
 
   const renderPrice = (option: PricingOption, isItemList: boolean = false) => {
     if (isItemList) {
@@ -38,10 +38,7 @@ export default function AttractionDetailModal({
       `pricing.perPeriod.${option.period.toLowerCase().replace(/\s+/g, "-")}`
     );
 
-    if (language === "en") {
-      return `${currencyUnitText} ${option.base} / ${periodText}`;
-    }
-    return `${option.base} ${currencyUnitText} / ${periodText}`;
+    return `${t("pricing.formatAmount", { amount: option.base, currency: currencyUnitText })} / ${periodText}`;
   };
 
   return (
@@ -106,13 +103,10 @@ export default function AttractionDetailModal({
                             <span className="font-semibold text-primary">
                               {spec.period === "gratis"
                                 ? t("pricing.perPeriod.gratis")
-                                : language === "en"
-                                ? `${t(
-                                    `currencyUnit.${spec.currency?.toLowerCase()}`
-                                  )} ${spec.price}`
-                                : `${spec.price} ${t(
-                                    `currencyUnit.${spec.currency?.toLowerCase()}`
-                                  )}`}
+                                : t("pricing.formatAmount", {
+                                    amount: spec.price,
+                                    currency: t(`currencyUnit.${spec.currency?.toLowerCase()}`),
+                                  })}
                             </span>
                           </li>
                         )

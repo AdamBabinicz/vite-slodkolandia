@@ -174,10 +174,10 @@ export default function Modal({ isOpen, onClose, attraction }: ModalProps) {
                               defaultValue: item.period,
                             });
                           } else {
-                            const formattedBasePrice =
-                              language === "en"
-                                ? `${itemCurrencyUnitText} ${item.price}`
-                                : `${item.price} ${itemCurrencyUnitText}`;
+                            const formattedBasePrice = t("pricing.formatAmount", {
+                              amount: item.price,
+                              currency: itemCurrencyUnitText,
+                            });
 
                             if (
                               item.price !== 0 &&
@@ -241,9 +241,11 @@ export default function Modal({ isOpen, onClose, attraction }: ModalProps) {
                               </p>
                             )}
                             <div className="text-xl md:text-2xl font-bold text-primary">
-                              {language === "en"
-                                ? `${pricingFromTextGlobal}${currencyUnitText} ${option.base}`
-                                : `${pricingFromTextGlobal}${option.base} ${currencyUnitText}`}
+                              {t("pricing.formatFrom", {
+                                prefix: pricingFromTextGlobal.trim(),
+                                amount: option.base,
+                                currency: currencyUnitText,
+                              })}
                               {attraction.pricingNoteKey && (
                                 <sup className="top-[-0.5em] text-base">*</sup>
                               )}
