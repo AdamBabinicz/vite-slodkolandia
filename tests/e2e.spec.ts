@@ -207,4 +207,18 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     expect((desc || "").length).toBe(150);
     await expect(page.getByText(/Namiot imprezowy 6×6 m/i)).toBeVisible();
   });
+
+  test("Przycisk Namioty imprezowe na / jest czytelny na hover w motywie jasnym", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.documentElement.classList.remove("dark"));
+    const btn = page.getByRole("button", { name: /Namioty imprezowe \(do 30 km\)/i });
+    await btn.scrollIntoViewIfNeeded();
+    await btn.hover();
+    await page.waitForTimeout(200);
+    const axe = await new AxeBuilder({ page })
+      .include('a[href="/wynajem-namiotow-radom"] button')
+      .withRules(["color-contrast"])
+      .analyze();
+    expect(axe.violations).toEqual([]);
+  });
 });

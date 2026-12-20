@@ -144,7 +144,7 @@ export default function Home() {
               <Button
                 size="lg"
                 variant="outline"
-                className="px-8 py-4 text-lg font-semibold border-sky-700 text-sky-800 hover:bg-sky-50 dark:border-emerald-400 dark:text-emerald-300 dark:hover:bg-emerald-950/50"
+                className="px-8 py-4 text-lg font-semibold border-sky-700 text-sky-800 hover:bg-sky-50 hover:text-sky-900 dark:border-emerald-400 dark:text-emerald-300 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-200"
               >
                 {t("home.tentsCta")}
               </Button>
