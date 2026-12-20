@@ -174,4 +174,16 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     await page.reload({ waitUntil: "networkidle" });
     await expect(page.locator("html")).toHaveClass(/dark/);
   });
+
+  test("Przełączanie języka zachowuje pozycję scrolla na tej samej podstronie", async ({ page }) => {
+    await page.goto("/oferta", { waitUntil: "networkidle" });
+    await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" as ScrollBehavior }));
+    await page.waitForTimeout(100);
+    await page.getByRole("button", { name: /Zmień język|Change language/i }).first().click();
+    await page.getByRole("menuitem", { name: /English/i }).click();
+    await expect(page).toHaveURL(/\/en\/offer$/);
+    await page.waitForTimeout(250);
+    const yAfter = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(yAfter - 900)).toBeLessThan(40);
+  });
 });

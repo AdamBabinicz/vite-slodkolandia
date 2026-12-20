@@ -20,7 +20,7 @@ const Regulamin = lazy(() => import("@/components/Regulamin"));
 const PolitykaPrywatnosci = lazy(() => import("@/components/PolitykaPrywatnosci"));
 const Konfigurator = lazy(() => import("./pages/Konfigurator"));
 const NotFound = lazy(() => import("./pages/not-found"));
-import { LanguageProvider, useLanguage } from "@/hooks/useLanguage";
+import { LanguageProvider, useLanguage, getPendingLangScroll, clearPendingLangScroll } from "@/hooks/useLanguage";
 import {
   getLocalizedPath,
   findPageKeyByLocalizedPath,
@@ -36,6 +36,23 @@ function ScrollRestoration() {
   const [location] = useLocation();
 
   useEffect(() => {
+    const pending = getPendingLangScroll();
+    if (pending) {
+      const { pageKey } = findPageKeyByLocalizedPath(window.location.pathname);
+      if (pageKey === pending.pageKey) {
+        const restore = () => {
+          window.scrollTo({ top: pending.y, behavior: "instant" as ScrollBehavior });
+        };
+        const raf = requestAnimationFrame(restore);
+        const timer = setTimeout(restore, 80);
+        return () => {
+          cancelAnimationFrame(raf);
+          clearTimeout(timer);
+        };
+      }
+      clearPendingLangScroll();
+    }
+
     const timer = setTimeout(() => {
       window.scrollTo(0, 0);
     }, 0);

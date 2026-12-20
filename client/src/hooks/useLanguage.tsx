@@ -5,7 +5,7 @@ import React, {
   ReactNode,
   useEffect,
 } from "react";
-import { Language, defaultLang as appDefaultLang } from "@/config/paths";
+import { Language, PageKey, defaultLang as appDefaultLang, findPageKeyByLocalizedPath } from "@/config/paths";
 
 interface LanguageContextType {
   language: Language;
@@ -769,6 +769,25 @@ const plTranslations: Record<string, string> = {
     "home.reviews.cta": "Zobacz wszystkie opinie klientów",
 };
 
+export interface PendingLangScroll {
+  y: number;
+  pageKey: PageKey | null;
+  ts: number;
+}
+
+let pendingLangScroll: PendingLangScroll | null = null;
+
+export function getPendingLangScroll(): PendingLangScroll | null {
+  if (pendingLangScroll && Date.now() - pendingLangScroll.ts > 1000) {
+    pendingLangScroll = null;
+  }
+  return pendingLangScroll;
+}
+
+export function clearPendingLangScroll(): void {
+  pendingLangScroll = null;
+}
+
 const LanguageContext = createContext<LanguageContextType | undefined>(
   undefined
 );
@@ -812,6 +831,14 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({
     newLang: Language,
     options?: { preventNavigation?: boolean }
   ) => {
+    if (
+      typeof window !== "undefined" &&
+      newLang !== language &&
+      !options?.preventNavigation
+    ) {
+      const { pageKey } = findPageKeyByLocalizedPath(window.location.pathname);
+      pendingLangScroll = { y: window.scrollY, pageKey, ts: Date.now() };
+    }
     setLanguageState(newLang);
   };
 
