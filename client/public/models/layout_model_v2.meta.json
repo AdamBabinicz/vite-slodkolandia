@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "modelName": "slodkolandia-layout-v2",
+  "architecture": "Transformer(d=64,h=4,L=3)+MultiHead",
+  "opset": 17,
+  "maxSlots": 16,
+  "slotFeatDim": 30,
+  "maxTerrainM": 120.0,
+  "categories": {
+    "tent": 0,
+    "inflatable": 1,
+    "furniture": 2,
+    "food": 3
+  },
+  "scenes": {
+    "outdoor": 0,
+    "indoor": 1,
+    "mixed": 2
+  },
+  "styles": {
+    "family": 0,
+    "compact": 1,
+    "throughput": 2
+  },
+  "params": 133893,
+  "sizeKb": 559.23,
+  "trainTimeS": 362.6,
+  "metrics": {
+    "collision_free_pct": 99.35,
+    "boundary_ok_pct": 90.65,
+    "collision_and_bound_feasible_pct": 92.86,
+    "feasible_count": 1947,
+    "rotation_used_pct": 2.34,
+    "mean_power_dist_m": 10.33,
+    "mean_infl_food_sep_m": 13.38,
+    "fit_acc_pct": 97.6,
+    "score_mae": 0.0335
+  },
+  "pytorchOnnxMaxDiff": 7.6e-06
+}

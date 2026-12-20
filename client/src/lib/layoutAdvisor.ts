@@ -3,6 +3,22 @@ import {
   TERRAIN_RULES,
 } from "@/data/configuratorAssets";
 
+export type LayoutStyle = "family" | "compact" | "throughput";
+export type EntranceSide = "bottom" | "top" | "left" | "right";
+export type PowerCorner = "left" | "right" | "top" | "bottom";
+
+export interface LayoutContext {
+  style: LayoutStyle;
+  entrance: EntranceSide;
+  powerCorner: PowerCorner;
+}
+
+export const DEFAULT_LAYOUT_CONTEXT: LayoutContext = {
+  style: "family",
+  entrance: "bottom",
+  powerCorner: "left",
+};
+
 export interface TerrainInput {
   widthM: number;
   depthM: number;
@@ -19,6 +35,7 @@ export interface PlacedItem {
   widthM: number;
   depthM: number;
   heightM: number;
+  rotationDeg?: 0 | 90;
   layerOrder: number;
   src: string;
   fallbackSrc: string;
@@ -47,6 +64,9 @@ export interface LayoutResult {
   terrainAreaM2: number;
   advisorMode: "rules" | "onnx";
   sceneType: SceneType;
+  layoutScore?: number;
+  fitProb?: number;
+  context?: LayoutContext;
 }
 
 export interface LayoutAdvisor {

@@ -1,16 +1,24 @@
 import type * as OrtModule from "onnxruntime-web/wasm";
 import type { ResolvedConfiguratorItem } from "@/data/configuratorAssets";
 import {
+  DEFAULT_LAYOUT_CONTEXT,
   ruleBasedLayoutAdvisor,
+  type EntranceSide,
+  type LayoutContext,
   type LayoutResult,
+  type LayoutStyle,
   type PlacedItem,
+  type PowerCorner,
+  type SceneType,
   type TerrainInput,
 } from "./layoutAdvisor";
 
-const MODEL_URL = "/models/layout_model.onnx";
+const MODEL_URL = "/models/layout_model_v2.onnx";
 const ORT_WASM_CDN = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
-const MAX_SLOTS = 12;
-const SLOT_FEAT_DIM = 14;
+const MAX_SLOTS = 16;
+const SLOT_FEAT_DIM = 30;
+const MAX_TERRAIN_M = 120.0;
+const LOG_MAX_TERRAIN = Math.log1p(MAX_TERRAIN_M);
 
 const CAT_INDEX: Record<string, number> = {
   tent: 0,
@@ -19,11 +27,41 @@ const CAT_INDEX: Record<string, number> = {
   food: 3,
 };
 
+const SCENE_INDEX: Record<SceneType, number> = {
+  outdoor: 0,
+  indoor: 1,
+  mixed: 2,
+};
+
+const STYLE_INDEX: Record<LayoutStyle, number> = {
+  family: 0,
+  compact: 1,
+  throughput: 2,
+};
+
+export const ENTRANCE_COORDS: Record<EntranceSide, [number, number]> = {
+  bottom: [0.5, 1.0],
+  top: [0.5, 0.0],
+  left: [0.0, 0.5],
+  right: [1.0, 0.5],
+};
+
+export const POWER_COORDS: Record<PowerCorner, [number, number]> = {
+  left: [0.08, 0.5],
+  right: [0.92, 0.5],
+  top: [0.5, 0.08],
+  bottom: [0.5, 0.92],
+};
+
 let ortRef: typeof OrtModule | null = null;
 let sessionPromise: Promise<OrtModule.InferenceSession> | null = null;
 
 function clamp(v: number, lo: number, hi: number): number {
   return v < lo ? lo : v > hi ? hi : v;
+}
+
+function sigmoid(x: number): number {
+  return 1 / (1 + Math.exp(-x));
 }
 
 async function getSession(): Promise<{
@@ -52,61 +90,87 @@ async function getSession(): Promise<{
   return { ort: ortRef, session };
 }
 
-function encodePlacedItems(
+function encodeScenarioV2(
   placed: PlacedItem[],
   terrain: TerrainInput,
-  sceneType: LayoutResult["sceneType"],
+  sceneType: SceneType,
+  ctx: LayoutContext,
   itemsByOffer: Map<string, ResolvedConfiguratorItem>
-): { sorted: PlacedItem[]; features: Float32Array } {
-  const sorted = [...placed].sort((a, b) => {
-    const ca = CAT_INDEX[a.category] ?? 3;
-    const cb = CAT_INDEX[b.category] ?? 3;
-    if (ca !== cb) return ca - cb;
-    if (b.widthM !== a.widthM) return b.widthM - a.widthM;
-    return a.offerId.localeCompare(b.offerId);
-  });
+): { sorted: PlacedItem[]; features: Float32Array; canRotFlags: boolean[] } {
+  const sorted = [...placed]
+    .sort((a, b) => {
+      const ca = CAT_INDEX[a.category] ?? 3;
+      const cb = CAT_INDEX[b.category] ?? 3;
+      if (ca !== cb) return ca - cb;
+      if (b.widthM !== a.widthM) return b.widthM - a.widthM;
+      return a.offerId.localeCompare(b.offerId);
+    })
+    .slice(0, MAX_SLOTS);
 
-  const isIndoor = sceneType === "indoor";
-  const bandOf = (it: PlacedItem) =>
-    isIndoor ? "front" : it.category === "tent" || it.category === "inflatable" ? "back" : "front";
-
-  const bandCounts: Record<string, number> = {};
-  for (const it of sorted.slice(0, MAX_SLOTS)) {
-    const b = bandOf(it);
-    bandCounts[b] = (bandCounts[b] || 0) + 1;
+  const catCounts: Record<string, number> = {};
+  for (const it of sorted) {
+    catCounts[it.category] = (catCounts[it.category] || 0) + 1;
   }
-  const bandSeen: Record<string, number> = {};
+  const catSeen: Record<string, number> = {};
 
-  const features = new Float32Array(MAX_SLOTS * SLOT_FEAT_DIM);
   const tw = Math.max(4, terrain.widthM);
   const td = Math.max(4, terrain.depthM);
+  const minDim = Math.max(4, Math.min(tw, td));
+  const logTw = clamp(Math.log1p(tw) / LOG_MAX_TERRAIN, 0, 1);
+  const logTd = clamp(Math.log1p(td) / LOG_MAX_TERRAIN, 0, 1);
+  const aspect = clamp(tw / Math.max(1, td) / 4.0, 0, 1);
+  const nNorm = clamp(sorted.length / MAX_SLOTS, 0, 1);
+  const sceneIdx = SCENE_INDEX[sceneType] ?? 0;
+  const styleIdx = STYLE_INDEX[ctx.style] ?? 0;
+  const [entX, entY] = ENTRANCE_COORDS[ctx.entrance] ?? ENTRANCE_COORDS.bottom;
+  const [pwrX, pwrY] = POWER_COORDS[ctx.powerCorner] ?? POWER_COORDS.left;
 
-  for (let i = 0; i < Math.min(sorted.length, MAX_SLOTS); i++) {
+  const features = new Float32Array(MAX_SLOTS * SLOT_FEAT_DIM);
+  const canRotFlags: boolean[] = [];
+
+  for (let i = 0; i < sorted.length; i++) {
     const it = sorted[i];
     const meta = itemsByOffer.get(it.offerId);
     const margin = meta?.safetyMarginM ?? 0.5;
     const catIdx = CAT_INDEX[it.category] ?? 3;
-    const b = bandOf(it);
-    const r = bandSeen[b] || 0;
-    bandSeen[b] = r + 1;
-    const totalInBand = bandCounts[b] || 1;
-    const rank = totalInBand > 1 ? r / (totalInBand - 1) : 0.5;
+    const r = catSeen[it.category] || 0;
+    catSeen[it.category] = r + 1;
+    const totalInCat = catCounts[it.category] || 1;
+    const rank = totalInCat > 1 ? r / (totalInCat - 1) : 0.5;
+
+    const canRot = Math.abs(it.widthM - it.depthM) >= 0.4;
+    const needsPwr = it.category === "inflatable" || it.category === "food";
+    const isQueue = it.offerId === "wata-cukrowa" || it.offerId === "popcorn";
+    const isIndoorOnly = meta?.venue === "indoor";
+    canRotFlags.push(canRot);
 
     const base = i * SLOT_FEAT_DIM;
     features[base + 0] = 1.0;
-    features[base + 1] = clamp(tw / 40.0, 0, 1);
-    features[base + 2] = clamp(td / 30.0, 0, 1);
-    features[base + 3] = clamp(it.widthM / tw, 0, 1);
-    features[base + 4] = clamp(it.depthM / td, 0, 1);
-    features[base + 5] = clamp(it.heightM / 5.0, 0, 1);
-    features[base + 6] = clamp(margin / tw, 0, 1);
-    features[base + 7 + catIdx] = 1.0;
-    features[base + 11] = isIndoor ? 0.0 : 1.0;
-    features[base + 12] = isIndoor ? 1.0 : 0.0;
-    features[base + 13] = rank;
+    features[base + 1] = logTw;
+    features[base + 2] = logTd;
+    features[base + 3] = aspect;
+    features[base + 4] = clamp(it.widthM / tw, 0, 1);
+    features[base + 5] = clamp(it.depthM / td, 0, 1);
+    features[base + 6] = clamp(it.depthM / tw, 0, 1);
+    features[base + 7] = clamp(it.widthM / td, 0, 1);
+    features[base + 8] = clamp(it.heightM / 5.0, 0, 1);
+    features[base + 9] = clamp(margin / minDim, 0, 1);
+    features[base + 10] = canRot ? 1.0 : 0.0;
+    features[base + 11] = needsPwr ? 1.0 : 0.0;
+    features[base + 12] = isQueue ? 1.0 : 0.0;
+    features[base + 13] = isIndoorOnly ? 1.0 : 0.0;
+    features[base + 14 + catIdx] = 1.0;
+    features[base + 18 + sceneIdx] = 1.0;
+    features[base + 21 + styleIdx] = 1.0;
+    features[base + 24] = entX;
+    features[base + 25] = entY;
+    features[base + 26] = pwrX;
+    features[base + 27] = pwrY;
+    features[base + 28] = rank;
+    features[base + 29] = nNorm;
   }
 
-  return { sorted, features };
+  return { sorted, features, canRotFlags };
 }
 
 function clampInsideTerrain(
@@ -117,6 +181,7 @@ function clampInsideTerrain(
 ): void {
   const padX = Math.min(edgePadM, Math.max(0, (tw - p.widthM) / 2));
   const padY = Math.min(edgePadM, Math.max(0, (td - p.depthM) / 2));
+
   if (p.widthM >= tw) {
     p.xNorm = 0.5;
   } else {
@@ -124,6 +189,7 @@ function clampInsideTerrain(
     const maxX = 1 - minX;
     p.xNorm = clamp(p.xNorm, minX, maxX);
   }
+
   if (p.depthM >= td) {
     p.yNorm = 1.0;
   } else {
@@ -136,39 +202,37 @@ function clampInsideTerrain(
 function resolveResidualOverlaps(
   placed: PlacedItem[],
   terrain: TerrainInput,
+  style: LayoutStyle,
   itemsByOffer: Map<string, ResolvedConfiguratorItem>
 ): PlacedItem[] {
   const tw = Math.max(4, terrain.widthM);
   const td = Math.max(4, terrain.depthM);
+  const edgePad = style === "compact" ? 0.25 : style === "throughput" ? 0.4 : 0.45;
+  const gapMult = style === "compact" ? 0.6 : style === "throughput" ? 1.0 : 1.15;
   const out = placed.map((p) => ({ ...p }));
 
-  // 1. Najpierw ścisłe sprowadzenie pełnych obrysów do wnętrza działki
   for (const p of out) {
-    clampInsideTerrain(p, tw, td, 0.35);
+    clampInsideTerrain(p, tw, td, edgePad);
   }
 
-  // 2. Rozsuwanie wszystkich par w realnych metrach (bez sztucznego limitu 0.32)
   const getGap = (a: PlacedItem, b: PlacedItem) => {
     const ma = itemsByOffer.get(a.offerId)?.safetyMarginM ?? 0.4;
     const mb = itemsByOffer.get(b.offerId)?.safetyMarginM ?? 0.4;
-    return Math.min(0.6, 0.5 * (ma + mb));
+    return Math.min(0.85, 0.5 * (ma + mb) * gapMult);
   };
 
-  for (let pass = 0; pass < 8; pass++) {
+  for (let pass = 0; pass < 10; pass++) {
     let moved = false;
-    // Próba 1: z buforem, w ostatnich przebiegach minimalny odstęp 0.15 m
-    const strict = pass < 5;
+    const strict = pass < 6;
     for (let i = 0; i < out.length; i++) {
       for (let j = i + 1; j < out.length; j++) {
         const a = out[i];
         const b = out[j];
-        const gap = strict ? getGap(a, b) : 0.15;
-
+        const gap = strict ? getGap(a, b) : 0.12;
         const ax0 = a.xNorm * tw - a.widthM / 2;
         const ax1 = ax0 + a.widthM;
         const ay1 = a.yNorm * td;
         const ay0 = ay1 - a.depthM;
-
         const bx0 = b.xNorm * tw - b.widthM / 2;
         const bx1 = bx0 + b.widthM;
         const by1 = b.yNorm * td;
@@ -176,19 +240,13 @@ function resolveResidualOverlaps(
 
         const reqX = 0.5 * (a.widthM + b.widthM) + gap;
         const reqY = 0.5 * (a.depthM + b.depthM) + gap;
-        const acx = 0.5 * (ax0 + ax1);
-        const bcx = 0.5 * (bx0 + bx1);
-        const acy = 0.5 * (ay0 + ay1);
-        const bcy = 0.5 * (by0 + by1);
-
-        const dx = bcx - acx;
-        const dy = bcy - acy;
+        const dx = 0.5 * (bx0 + bx1) - 0.5 * (ax0 + ax1);
+        const dy = 0.5 * (by0 + by1) - 0.5 * (ay0 + ay1);
         const ox = reqX - Math.abs(dx);
         const oy = reqY - Math.abs(dy);
 
         if (ox > 0.01 && oy > 0.01) {
           moved = true;
-          // Jeśli oba są z tyłu (namiot + dmuchaniec) preferuj rozsunąć poziomo
           const bothLarge =
             (a.category === "tent" || a.category === "inflatable") &&
             (b.category === "tent" || b.category === "inflatable");
@@ -203,8 +261,8 @@ function resolveResidualOverlaps(
             a.yNorm -= (sign * pushM) / td;
             b.yNorm += (sign * pushM) / td;
           }
-          clampInsideTerrain(a, tw, td, 0.25);
-          clampInsideTerrain(b, tw, td, 0.25);
+          clampInsideTerrain(a, tw, td, Math.min(0.25, edgePad));
+          clampInsideTerrain(b, tw, td, Math.min(0.25, edgePad));
         }
       }
     }
@@ -217,20 +275,22 @@ function resolveResidualOverlaps(
 export async function planWithOnnxLayoutAdvisor(
   items: ResolvedConfiguratorItem[],
   quantities: Record<string, number>,
-  terrain: TerrainInput
+  terrain: TerrainInput,
+  context: LayoutContext = DEFAULT_LAYOUT_CONTEXT
 ): Promise<LayoutResult> {
   const base = ruleBasedLayoutAdvisor.plan(items, quantities, terrain);
   if (base.placed.length === 0 || base.placed.length > MAX_SLOTS) {
-    return base;
+    return { ...base, context };
   }
 
   try {
     const { ort, session } = await getSession();
     const itemsByOffer = new Map(items.map((it) => [it.offerId, it]));
-    const { sorted, features } = encodePlacedItems(
+    const { sorted, features, canRotFlags } = encodeScenarioV2(
       base.placed,
       terrain,
       base.sceneType,
+      context,
       itemsByOffer
     );
 
@@ -240,29 +300,50 @@ export async function planWithOnnxLayoutAdvisor(
       SLOT_FEAT_DIM,
     ]);
     const outputs = await session.run({ features: inputTensor });
-    const coordsTensor = outputs.coords ?? Object.values(outputs)[0];
-    const data = coordsTensor.data as Float32Array;
+    const coordsData = (outputs.coords ?? Object.values(outputs)[0]).data as Float32Array;
+    const rotData = outputs.rot_logits?.data as Float32Array | undefined;
+    const qualityData = outputs.quality?.data as Float32Array | undefined;
 
-    const updated = sorted.map((it, i) => {
-      const x = Number(data[i * 2]);
-      const y = Number(data[i * 2 + 1]);
+    const updated: PlacedItem[] = sorted.map((it, i) => {
+      const x = Number(coordsData[i * 2]);
+      const y = Number(coordsData[i * 2 + 1]);
       if (!Number.isFinite(x) || !Number.isFinite(y)) return it;
+
+      const rotLogit = rotData ? Number(rotData[i]) : -8;
+      const rotate90 =
+        canRotFlags[i] && Number.isFinite(rotLogit) && sigmoid(rotLogit) > 0.5;
+
       return {
         ...it,
         xNorm: clamp(x, 0.0, 1.0),
         yNorm: clamp(y, 0.0, 1.0),
+        widthM: rotate90 ? it.depthM : it.widthM,
+        depthM: rotate90 ? it.widthM : it.depthM,
+        rotationDeg: rotate90 ? 90 : 0,
       };
     });
 
+    const layoutScore =
+      qualityData && Number.isFinite(Number(qualityData[0]))
+        ? Math.round(clamp(Number(qualityData[0]), 0, 1) * 100)
+        : undefined;
+    const fitProb =
+      qualityData && Number.isFinite(Number(qualityData[1]))
+        ? Math.round(clamp(Number(qualityData[1]), 0, 1) * 100)
+        : undefined;
+
     return {
       ...base,
-      placed: resolveResidualOverlaps(updated, terrain, itemsByOffer),
+      placed: resolveResidualOverlaps(updated, terrain, context.style, itemsByOffer),
       advisorMode: "onnx",
+      layoutScore,
+      fitProb,
+      context,
     };
   } catch (err) {
     if (import.meta.env.DEV) {
-      console.warn("ONNX layout fallback -> rules:", err);
+      console.warn("ONNX v2 layout fallback -> rules:", err);
     }
-    return base;
+    return { ...base, context };
   }
 }

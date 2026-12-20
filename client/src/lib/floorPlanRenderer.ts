@@ -1,4 +1,4 @@
-import type { PlacedItem, SceneType, TerrainInput } from "@/lib/layoutAdvisor";
+import type { LayoutContext, PlacedItem, SceneType, TerrainInput } from "@/lib/layoutAdvisor";
 
 export interface FloorPlanBox {
   instanceId: string;
@@ -323,6 +323,7 @@ export function renderFloorPlanScene(opts: {
   isDark: boolean;
   isEn: boolean;
   advisorMode: "rules" | "onnx";
+  layoutContext?: LayoutContext;
 }): FloorPlanBox[] {
   const {
     canvas,
@@ -336,6 +337,7 @@ export function renderFloorPlanScene(opts: {
     isDark,
     isEn,
     advisorMode,
+    layoutContext,
   } = opts;
 
   const ctx = canvas.getContext("2d");
@@ -697,6 +699,51 @@ export function renderFloorPlanScene(opts: {
     ctx.restore();
   }
 
+  // 5b. Znaczniki wejscia i punktu zasilania (v2)
+  if (layoutContext) {
+    const entPos: Record<LayoutContext["entrance"], [number, number]> = {
+      bottom: [m.ox + m.pw * 0.5, m.oy + m.ph],
+      top: [m.ox + m.pw * 0.5, m.oy],
+      left: [m.ox, m.oy + m.ph * 0.5],
+      right: [m.ox + m.pw, m.oy + m.ph * 0.5],
+    };
+    const pwrPos: Record<LayoutContext["powerCorner"], [number, number]> = {
+      left: [m.ox + 18, m.oy + m.ph * 0.5],
+      right: [m.ox + m.pw - 18, m.oy + m.ph * 0.5],
+      top: [m.ox + m.pw * 0.5, m.oy + 18],
+      bottom: [m.ox + m.pw * 0.5, m.oy + m.ph - 18],
+    };
+    const [ex, ey] = entPos[layoutContext.entrance];
+    const [px, py] = pwrPos[layoutContext.powerCorner];
+
+    ctx.save();
+    const entText = isEn ? "ENTRANCE" : "WEJŚCIE";
+    ctx.font = "700 10px Inter, system-ui, sans-serif";
+    const etw = ctx.measureText(entText).width + 14;
+    roundRectPath(ctx, ex - etw / 2, ey - 10, etw, 20, 6);
+    ctx.fillStyle = "#059669";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(entText, ex, ey + 0.5);
+
+    const pwrText = isEn ? "⚡ POWER" : "⚡ PRĄD";
+    const ptw = ctx.measureText(pwrText).width + 12;
+    roundRectPath(ctx, px - ptw / 2, py - 9, ptw, 18, 6);
+    ctx.fillStyle = "#d97706";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(pwrText, px, py + 0.5);
+    ctx.restore();
+  }
+
   // 6. Legenda na dole arkusza
   const legendY = ch - 30;
   const entries = [
@@ -725,7 +772,7 @@ export function renderFloorPlanScene(opts: {
   ctx.textAlign = "right";
   ctx.fillStyle = isDark ? "#94a3b8" : "#64748b";
   ctx.font = "600 11px Inter, system-ui, sans-serif";
-  const engineTag = advisorMode === "onnx" ? "AI ONNX" : isEn ? "Rules" : "Układ";
+  const engineTag = advisorMode === "onnx" ? "AI ONNX v2" : isEn ? "Rules" : "Układ";
   ctx.fillText(
     `slodkolandia.cba.pl • ${terrain.widthM}×${terrain.depthM} m (${(terrain.widthM * terrain.depthM).toFixed(0)} m²) • ${engineTag}`,
     cw - 32,

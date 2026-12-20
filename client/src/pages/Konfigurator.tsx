@@ -31,8 +31,13 @@ import {
   TERRAIN_RULES,
 } from "@/data/configuratorAssets";
 import {
+  DEFAULT_LAYOUT_CONTEXT,
   ruleBasedLayoutAdvisor,
+  type EntranceSide,
+  type LayoutContext,
+  type LayoutStyle,
   type PlacedItem,
+  type PowerCorner,
   type LayoutWarning,
   type SceneType,
 } from "@/lib/layoutAdvisor";
@@ -87,6 +92,9 @@ export default function Konfigurator() {
   const [terrainAreaM2, setTerrainAreaM2] = useState(0);
   const [advisorMode, setAdvisorMode] = useState<"rules" | "onnx">("rules");
   const [sceneType, setSceneType] = useState<SceneType>("outdoor");
+  const [layoutContext, setLayoutContext] = useState<LayoutContext>(DEFAULT_LAYOUT_CONTEXT);
+  const [layoutScore, setLayoutScore] = useState<number | null>(null);
+  const [fitProb, setFitProb] = useState<number | null>(null);
   const [isDark, setIsDark] = useState<boolean>(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
   const [floorPlanMod, setFloorPlanMod] = useState<FloorPlanMod | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -330,10 +338,12 @@ export default function Konfigurator() {
     setTerrainAreaM2(base.terrainAreaM2);
     setAdvisorMode(base.advisorMode);
     setSceneType(base.sceneType);
+    setLayoutScore(null);
+    setFitProb(null);
     setSelectedId(null);
     void import("@/lib/onnxLayoutAdvisor")
       .then(({ planWithOnnxLayoutAdvisor }) =>
-        planWithOnnxLayoutAdvisor(items, quantities, terrain)
+        planWithOnnxLayoutAdvisor(items, quantities, terrain, layoutContext)
       )
       .then((res) => {
         if (layoutRunIdRef.current !== runId) return;
@@ -343,11 +353,51 @@ export default function Konfigurator() {
         setTerrainAreaM2(res.terrainAreaM2);
         setAdvisorMode(res.advisorMode);
         setSceneType(res.sceneType);
+        setLayoutScore(typeof res.layoutScore === "number" ? res.layoutScore : null);
+        setFitProb(typeof res.fitProb === "number" ? res.fitProb : null);
       })
       .catch(() => {
         // zostajemy przy natychmiastowym układzie z reguł
       });
-  }, [items, quantities, terrainWidthM, terrainDepthM, dimensionsValid]);
+  }, [items, quantities, terrainWidthM, terrainDepthM, dimensionsValid, layoutContext]);
+
+  const handleRotateSelected = useCallback(() => {
+    if (!selectedId) return;
+    setPlacedItems((prev) =>
+      prev.map((it) => {
+        if (it.instanceId !== selectedId) return it;
+        if (Math.abs(it.widthM - it.depthM) < 0.4) return it;
+        const nextW = it.depthM;
+        const nextD = it.widthM;
+        const nextX = Math.max(nextW / 2 / terrainWidthM, Math.min(1 - nextW / 2 / terrainWidthM, it.xNorm));
+        const nextY = Math.max(nextD / terrainDepthM, Math.min(1, it.yNorm));
+        return {
+          ...it,
+          widthM: nextW,
+          depthM: nextD,
+          xNorm: nextX,
+          yNorm: nextY,
+          rotationDeg: it.rotationDeg === 90 ? 0 : 90,
+        };
+      })
+    );
+  }, [selectedId, terrainWidthM, terrainDepthM]);
+
+  const canRotateSelected = Boolean(
+    selectedId &&
+      placedItems.some(
+        (it) => it.instanceId === selectedId && Math.abs(it.widthM - it.depthM) >= 0.4
+      )
+  );
+
+  const prevCtxRef = useRef(layoutContext);
+  useEffect(() => {
+    if (prevCtxRef.current === layoutContext) return;
+    prevCtxRef.current = layoutContext;
+    if (step === 3 && dimensionsValid) {
+      computeLayout();
+    }
+  }, [layoutContext, step, dimensionsValid, computeLayout]);
 
   const validatePhysicalFit = useCallback((): string | null => {
     if (!dimensionsValid) return null;
@@ -419,6 +469,7 @@ export default function Konfigurator() {
       isDark,
       isEn,
       advisorMode,
+      layoutContext,
     });
   }, [
     step,
@@ -433,6 +484,7 @@ export default function Konfigurator() {
     isDark,
     isEn,
     advisorMode,
+    layoutContext,
     floorPlanMod,
   ]);
 
@@ -1025,13 +1077,23 @@ export default function Konfigurator() {
                         }
                       >
                         {advisorMode === "onnx"
-                          ? isEn
-                            ? "AI ONNX"
-                            : "AI ONNX"
+                          ? "AI ONNX v2"
                           : isEn
                             ? "Rules"
                             : "Reguły"}
                       </Badge>
+                      {advisorMode === "onnx" && layoutScore !== null && (
+                        <Badge
+                          variant="outline"
+                          className={
+                            (fitProb ?? 100) >= 60
+                              ? "border-sky-500 text-sky-800 dark:text-sky-300 text-xs font-semibold"
+                              : "border-amber-500 text-amber-800 dark:text-amber-300 text-xs font-semibold"
+                          }
+                        >
+                          {isEn ? `Fit: ${layoutScore}%` : `Dopasowanie: ${layoutScore}%`}
+                        </Badge>
+                      )}
                     </span>
                   </CardTitle>
                   <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 flex items-center gap-1.5">
@@ -1049,6 +1111,12 @@ export default function Konfigurator() {
                     />
                     {isEn ? "Labels" : "Etykiety"}
                   </label>
+                  {canRotateSelected && (
+                    <Button type="button" variant="outline" size="sm" onClick={handleRotateSelected}>
+                      <RefreshCw className="h-4 w-4 mr-1.5" />
+                      {isEn ? "Rotate 90°" : "Obróć 90°"}
+                    </Button>
+                  )}
                   <Button type="button" variant="outline" size="sm" onClick={computeLayout}>
                     <RefreshCw className="h-4 w-4 mr-1.5" />
                     {isEn ? "Auto-arrange" : "Ułóż ponownie"}
@@ -1060,6 +1128,85 @@ export default function Konfigurator() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 px-3 py-2.5 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">
+                      {isEn ? "Style:" : "Styl:"}
+                    </span>
+                    {(
+                      [
+                        ["family", isEn ? "Family" : "Rodzinny"],
+                        ["compact", isEn ? "Compact" : "Kompaktowy"],
+                        ["throughput", isEn ? "High-flow" : "Przepustowy"],
+                      ] as const
+                    ).map(([val, label]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => setLayoutContext((p) => ({ ...p, style: val as LayoutStyle }))}
+                        className={
+                          layoutContext.style === val
+                            ? "px-2 py-1 rounded bg-sky-600 text-white font-semibold"
+                            : "px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                        }
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">
+                      {isEn ? "Entrance:" : "Wejście:"}
+                    </span>
+                    {(
+                      [
+                        ["bottom", isEn ? "Bottom" : "Dół"],
+                        ["top", isEn ? "Top" : "Góra"],
+                        ["left", isEn ? "Left" : "Lewo"],
+                        ["right", isEn ? "Right" : "Prawo"],
+                      ] as const
+                    ).map(([val, label]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => setLayoutContext((p) => ({ ...p, entrance: val as EntranceSide }))}
+                        className={
+                          layoutContext.entrance === val
+                            ? "px-2 py-1 rounded bg-emerald-600 text-white font-semibold"
+                            : "px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                        }
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">
+                      {isEn ? "Power:" : "Prąd:"}
+                    </span>
+                    {(
+                      [
+                        ["left", isEn ? "Left" : "Lewo"],
+                        ["right", isEn ? "Right" : "Prawo"],
+                        ["top", isEn ? "Top" : "Góra"],
+                        ["bottom", isEn ? "Bottom" : "Dół"],
+                      ] as const
+                    ).map(([val, label]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => setLayoutContext((p) => ({ ...p, powerCorner: val as PowerCorner }))}
+                        className={
+                          layoutContext.powerCorner === val
+                            ? "px-2 py-1 rounded bg-amber-600 text-white font-semibold"
+                            : "px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                        }
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
                   <canvas
                     ref={canvasRef}
