@@ -10,6 +10,7 @@ import {
   Move,
   Plus,
   RefreshCw,
+  RotateCw,
   Send,
   AlertTriangle,
   ArrowLeft,
@@ -389,8 +390,9 @@ export default function Konfigurator() {
         if (Math.abs(it.widthM - it.depthM) < 0.4) return it;
         const nextW = it.depthM;
         const nextD = it.widthM;
+        const centerYNorm = it.yNorm - it.depthM / 2 / terrainDepthM;
         const nextX = Math.max(nextW / 2 / terrainWidthM, Math.min(1 - nextW / 2 / terrainWidthM, it.xNorm));
-        const nextY = Math.max(nextD / terrainDepthM, Math.min(1, it.yNorm));
+        const nextY = Math.max(nextD / terrainDepthM, Math.min(1, centerYNorm + nextD / 2 / terrainDepthM));
         return {
           ...it,
           widthM: nextW,
@@ -1181,12 +1183,25 @@ export default function Konfigurator() {
                     />
                     {isEn ? "Labels" : "Etykiety"}
                   </label>
-                  {canRotateSelected && (
-                    <Button type="button" variant="outline" size="sm" onClick={handleRotateSelected}>
-                      <RefreshCw className="h-4 w-4 mr-1.5" />
-                      {isEn ? "Rotate 90°" : "Obróć 90°"}
-                    </Button>
-                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={!canRotateSelected}
+                    onClick={handleRotateSelected}
+                    title={
+                      canRotateSelected
+                        ? isEn
+                          ? "Rotate selected item by 90°"
+                          : "Obróć zaznaczony obiekt o 90°"
+                        : isEn
+                          ? "Click a rectangular item (e.g. 6×10 m tent, inflatable, table) to rotate"
+                          : "Kliknij prostokątny obiekt (np. namiot 6×10 m, dmuchaniec, stół), aby go obrócić"
+                    }
+                  >
+                    <RotateCw className="h-4 w-4 mr-1.5" />
+                    {isEn ? "Rotate 90°" : "Obróć 90°"}
+                  </Button>
                   <Button type="button" variant="outline" size="sm" onClick={computeLayout}>
                     <RefreshCw className="h-4 w-4 mr-1.5" />
                     {isEn ? "Auto-arrange" : "Ułóż ponownie"}
