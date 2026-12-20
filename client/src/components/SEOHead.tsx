@@ -26,9 +26,9 @@ const pageSpecificSEOMeta: Record<
 > = {
   [PAGE_KEYS.HOME]: {
     pl: {
-      title: "Słodkolandia wita: – Atrakcje na imprezy, dmuchańce i więcej",
+      title: "Wynajem namiotów Radom, stoły | SŁODKOLANDIA wita:",
       description:
-        "Wynajem namiotów imprezowych, zjeżdżalni, zamków dmuchanych. Obsługa waty cukrowej, popcornu, fontanny czekoladowej. Radom, Warszawa, Lublin i okolice",
+        "Wynajem namiotów imprezowych, stołów i krzeseł do 30 km od Radomia (trawa, oświetlenie gratis), dmuchańce, wata, popcorn, fontanna do 100 km. Zadzwoń!",
       ogImage: "/img/n/32.jpg",
     },
     en: {
@@ -50,6 +50,18 @@ const pageSpecificSEOMeta: Record<
       description:
         "Discover our offer of tents, inflatables, catering equipment, and more. Perfect for any event in Radom.",
       ogImage: "/img/n/31.avif",
+    },
+  },
+  [PAGE_KEYS.TENTS_LANDING]: {
+    pl: {
+      title: "Namioty imprezowe Radom 30 km | SŁODKOLANDIA wita:",
+      description: "Wynajem namiotów imprezowych 6×6 i 6×10 m, stołów, krzeseł i obrusów do 30 km od Radomia. Trawa i oświetlenie gratis, dojazd 15 km bezpłatnie. Zadzwoń",
+      ogImage: "/img/n/32.jpg",
+    },
+    en: {
+      title: "Party Tent Rental Radom 30 km | SŁODKOLANDIA wita:",
+      description: "Party tent rental (6×6 m & 6×10 m), tables, chairs and white tablecloths within 30 km of Radom. Artificial turf & lighting included free; 15 km delivery free.",
+      ogImage: "/img/n/32.jpg",
     },
   },
   [PAGE_KEYS.CONFIGURATOR]: {
@@ -195,6 +207,7 @@ const localizedPageNamesForBreadcrumbs: Record<
   [PAGE_KEYS.HOME]: { pl: "Strona Główna", en: "Home Page" },
   [PAGE_KEYS.OFFER]: { pl: "Oferta", en: "Offer" },
   [PAGE_KEYS.REVIEWS]: { pl: "Opinie Klientów", en: "Client Reviews" },
+  [PAGE_KEYS.TENTS_LANDING]: { pl: "Wynajem namiotów Radom", en: "Tent Rental Radom" },
   [PAGE_KEYS.CONFIGURATOR]: { pl: "Konfigurator", en: "Configurator" },
   [PAGE_KEYS.GALLERY]: { pl: "Galeria", en: "Gallery" },
   [PAGE_KEYS.CONTACT]: { pl: "Kontakt", en: "Contact" },

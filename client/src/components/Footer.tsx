@@ -145,6 +145,15 @@ export default function Footer() {
               </li>
               <li>
                 <Link
+                  href={getInternalRoutePath(PAGE_KEYS.TENTS_LANDING, language)}
+                  className="text-slate-300 hover:text-white transition-colors text-left"
+                  onClick={handleLinkClick}
+                >
+                  {t("nav.tentsLanding")}
+                </Link>
+              </li>
+              <li>
+                <Link
                   href={getInternalRoutePath(PAGE_KEYS.GALLERY, language)}
                   className="text-slate-300 hover:text-white transition-colors text-left"
                   onClick={handleLinkClick}

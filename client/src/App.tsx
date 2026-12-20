@@ -19,6 +19,7 @@ const ONas = lazy(() => import("./pages/ONas"));
 const Regulamin = lazy(() => import("@/components/Regulamin"));
 const PolitykaPrywatnosci = lazy(() => import("@/components/PolitykaPrywatnosci"));
 const Konfigurator = lazy(() => import("./pages/Konfigurator"));
+const WynajemNamiotowRadom = lazy(() => import("./pages/WynajemNamiotowRadom"));
 const NotFound = lazy(() => import("./pages/not-found"));
 import { LanguageProvider, useLanguage, getPendingLangScroll, clearPendingLangScroll } from "@/hooks/useLanguage";
 import {
@@ -247,6 +248,7 @@ function AppRoutes() {
         component={Opinie}
       />
       <Route path={getInternalRoutePath(PAGE_KEYS.CONFIGURATOR, language)} component={Konfigurator} />
+      <Route path={getInternalRoutePath(PAGE_KEYS.TENTS_LANDING, language)} component={WynajemNamiotowRadom} />
       <Route component={NotFound} />
       </Switch>
     </Suspense>

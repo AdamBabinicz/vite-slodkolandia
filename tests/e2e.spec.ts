@@ -197,4 +197,14 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     await expect(page).toHaveURL(/\/en\/configurator$/);
     await expect(page.getByRole("button", { name: /Generate Preview & Quote/i })).toBeVisible();
   });
+
+  test("Podstrona /wynajem-namiotow-radom renderuje ofertę namiotową i poprawne meta 50/150", async ({ page }) => {
+    await page.goto("/wynajem-namiotow-radom", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { level: 1, name: /Wynajem namiotów imprezowych Radom/i })).toBeVisible();
+    const title = await page.title();
+    const desc = await page.locator('meta[name="description"]').getAttribute("content");
+    expect(title.length).toBe(50);
+    expect((desc || "").length).toBe(150);
+    await expect(page.getByText(/Namiot imprezowy 6×6 m/i)).toBeVisible();
+  });
 });

@@ -73,7 +73,7 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^konfigurator/?$ /konfigurator.html [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(o-nas|oferta|galeria|cennik|kontakt|polityka-prywatnosci|regulamin|opinie-klientow|konfigurator|en(/(about-us|offer|gallery|pricing|contact|privacy-policy|terms-of-service|client-reviews|configurator))?)/?$ /index.html [L]
+RewriteRule ^(o-nas|oferta|galeria|cennik|kontakt|polityka-prywatnosci|regulamin|opinie-klientow|konfigurator|wynajem-namiotow-radom|en(/(about-us|offer|gallery|pricing|contact|privacy-policy|terms-of-service|client-reviews|configurator|tent-rental-radom))?)/?$ /index.html [L]
 RewriteCond %{REQUEST_URI} !^/index\.html$
 RewriteCond %{REQUEST_URI} !^/konfigurator\.html$
 RewriteCond %{REQUEST_FILENAME} !-f
