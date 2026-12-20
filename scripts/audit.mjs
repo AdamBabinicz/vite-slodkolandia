@@ -161,6 +161,19 @@ if (!fs.existsSync(cfgHtmlPath)) {
   else if (!htContent.includes("/konfigurator.html [L]")) fail("Brak reguły RewriteRule ^konfigurator/?$ /konfigurator.html [L] w .htaccess");
   else ok("konfigurator.html poprawny (natywny modulepreload, brak preloadu Hero, statyczny LCP shell, reguła .htaccess)");
 }
+// 7. Strażnik modeli AI ONNX (obecność i minimalny rozmiar)
+for (const [rel, minBytes] of [
+  ["models/layout_model_v2.onnx", 300 * 1024],
+  ["models/layout_model_v2.meta.json", 200],
+  ["models/scene_classifier.onnx", 5 * 1024 * 1024],
+  ["models/scene_classifier.meta.json", 200],
+]) {
+  const mp = path.join(DIST, rel);
+  if (!fs.existsSync(mp)) fail(`Brak pliku modelu w dist/client: ${rel}`);
+  else if (fs.statSync(mp).size < minBytes) fail(`Podejrzanie mały plik modelu: ${rel}`);
+  else ok(`Model AI OK: ${rel} (${(fs.statSync(mp).size / 1024).toFixed(0)} KiB)`);
+}
+
 if (errors > 0) {
   console.error(`\nAudyt zakończony z ${errors} błędami.`);
   process.exit(1);

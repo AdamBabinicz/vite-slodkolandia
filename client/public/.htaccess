@@ -32,7 +32,7 @@ RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
         Header set Expires "0"
     </FilesMatch>
     <If "%{REQUEST_URI} =~ m#^/models/#">
-        Header set Cache-Control "no-cache, must-revalidate, max-age=0"
+        Header set Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
     </If>
     <If "%{REQUEST_URI} =~ m#^/runtime/#">
         Header set Cache-Control "no-cache, must-revalidate, max-age=0"

@@ -13,7 +13,7 @@ import {
   type TerrainInput,
 } from "./layoutAdvisor";
 
-const MODEL_URL = "/models/layout_model_v2.onnx";
+const MODEL_URL = "/models/layout_model_v2.onnx?v=2.1";
 const ORT_WASM_CDN = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 const MAX_SLOTS = 16;
 const SLOT_FEAT_DIM = 30;

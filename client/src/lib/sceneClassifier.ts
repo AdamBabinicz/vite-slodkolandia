@@ -1,6 +1,6 @@
 import type * as OrtModule from "onnxruntime-web/wasm";
 
-const SCENE_MODEL_URL = "/models/scene_classifier.onnx";
+const SCENE_MODEL_URL = "/models/scene_classifier.onnx?v=1";
 const ORT_WASM_CDN = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 const INPUT_SIZE = 224;
 const MEAN = [0.485, 0.456, 0.406] as const;
