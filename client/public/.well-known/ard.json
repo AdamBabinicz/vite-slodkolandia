@@ -1,6 +1,5 @@
 {
   "specVersion": "0.91",
-  "entries": [],
   "name": "SŁODKOLANDIA wita:",
   "description": "Wypożyczalnia atrakcji imprezowych: namioty imprezowe, stoły, krzesła, zamki i zjeżdżalnie dmuchane, wata cukrowa, popcorn, fontanny czekoladowe (Radom, Warszawa, Lublin i okolice).",
   "url": "https://www.slodkolandia.cba.pl",
@@ -15,38 +14,63 @@
     "pl",
     "en"
   ],
-  "endpoints": [
+  "entries": [
     {
-      "name": "Strona główna",
-      "url": "https://www.slodkolandia.cba.pl/"
+      "identifier": "urn:air:www.slodkolandia.cba.pl:agent:site-manifest",
+      "displayName": "SŁODKOLANDIA wita: — Agent Manifest & Tools",
+      "type": "application/json",
+      "url": "https://www.slodkolandia.cba.pl/agent-manifest.json",
+      "representativeQueries": [
+        "Pokaż katalog atrakcji i cennik wynajmu SŁODKOLANDIA wita:",
+        "Oszacuj koszt wynajmu namiotu imprezowego i dmuchańca w Radomiu",
+        "Czy firma dojeżdża z atrakcjami do Warszawy lub Kozienic?"
+      ],
+      "capabilities": [
+        "get_offer_catalog",
+        "estimate_service_quote",
+        "check_service_area"
+      ]
     },
     {
-      "name": "Oferta",
-      "url": "https://www.slodkolandia.cba.pl/oferta"
+      "identifier": "urn:air:www.slodkolandia.cba.pl:docs:llms-txt",
+      "displayName": "SŁODKOLANDIA wita: — Oferta i cennik (llms.txt)",
+      "type": "text/plain",
+      "url": "https://www.slodkolandia.cba.pl/llms.txt",
+      "representativeQueries": [
+        "Jakie atrakcje wynajmuje SŁODKOLANDIA wita: i w jakich cenach?",
+        "Podaj dane kontaktowe i zasięg dojazdu firmy z Radomia"
+      ],
+      "capabilities": [
+        "catalog",
+        "pricing",
+        "contact"
+      ]
     },
     {
-      "name": "Cennik",
-      "url": "https://www.slodkolandia.cba.pl/cennik"
-    },
-    {
-      "name": "Galeria",
-      "url": "https://www.slodkolandia.cba.pl/galeria"
-    },
-    {
-      "name": "Opinie klientów",
-      "url": "https://www.slodkolandia.cba.pl/opinie-klientow"
-    },
-    {
-      "name": "O nas",
-      "url": "https://www.slodkolandia.cba.pl/o-nas"
-    },
-    {
-      "name": "Kontakt",
-      "url": "https://www.slodkolandia.cba.pl/kontakt"
-    },
-    {
-      "name": "Konfigurator",
-      "url": "https://www.slodkolandia.cba.pl/konfigurator"
+      "identifier": "urn:air:www.slodkolandia.cba.pl:app:konfigurator",
+      "displayName": "Konfigurator imprezy 2D (ONNX AI)",
+      "type": "text/html",
+      "url": "https://www.slodkolandia.cba.pl/konfigurator",
+      "representativeQueries": [
+        "Zaplanuj rozmieszczenie namiotu, dmuchańca i stołów na działce 14x10 m",
+        "Oblicz szacunkową wycenę wybranych atrakcji i sprawdź dopasowanie terenu"
+      ],
+      "capabilities": [
+        "floor_plan_2d",
+        "quote_estimation",
+        "onnx_layout_advisor",
+        "scene_classification"
+      ]
     }
+  ],
+  "endpoints": [
+    { "name": "Strona główna", "url": "https://www.slodkolandia.cba.pl/" },
+    { "name": "Oferta", "url": "https://www.slodkolandia.cba.pl/oferta" },
+    { "name": "Cennik", "url": "https://www.slodkolandia.cba.pl/cennik" },
+    { "name": "Galeria", "url": "https://www.slodkolandia.cba.pl/galeria" },
+    { "name": "Opinie klientów", "url": "https://www.slodkolandia.cba.pl/opinie-klientow" },
+    { "name": "O nas", "url": "https://www.slodkolandia.cba.pl/o-nas" },
+    { "name": "Kontakt", "url": "https://www.slodkolandia.cba.pl/kontakt" },
+    { "name": "Konfigurator", "url": "https://www.slodkolandia.cba.pl/konfigurator" }
   ]
 }
