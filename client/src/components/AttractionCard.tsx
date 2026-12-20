@@ -102,7 +102,7 @@ export default function AttractionCard({
                 alt={translatedName}
                 width={600}
                 height={450}
-                className="w-full h-60 md:h-72 object-cover group-hover:scale-105 transition-transform duration-300"
+                className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-300"
                 loading="lazy"
                 decoding="async"
               />
