@@ -80,15 +80,16 @@ export default function WynajemNamiotowRadom() {
             { src: "/img/n/1.avif", alt: "tentsLanding.alt1" },
             { src: "/img/n/2.avif", alt: "tentsLanding.alt2" },
             { src: "/img/n/32.avif", alt: "tentsLanding.alt3" },
-          ].map((img) => (
+          ].map((img, index) => (
             <div key={img.src} className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
               <img
                 src={img.src}
                 alt={t(img.alt)}
                 width={600}
                 height={450}
-                loading="lazy"
-                decoding="async"
+                loading={index === 0 ? "eager" : "lazy"}
+                decoding={index === 0 ? "sync" : "async"}
+                {...({ fetchpriority: index === 0 ? "high" : "auto" } as object)}
                 className="w-full aspect-[4/3] object-cover"
               />
             </div>

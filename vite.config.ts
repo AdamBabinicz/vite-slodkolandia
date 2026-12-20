@@ -38,7 +38,7 @@ const preloadConfiguratorChunk = (): Plugin => {
 
         configuratorHtml = html
           .replace(
-            /<script>\(function\(\)\{var p=location\.pathname;if\(p==="\/"\|\|p==="\/en"\|\|p==="\/en\/"\)\{[\s\S]*?\}\)\(\);<\/script>\s*/,
+            /<script>\(function\(\)\{var p=location\.pathname;var h=p==="\/"[\s\S]*?\}\)\(\);<\/script>\s*/,
             ""
           )
           .replace(/<title>[\s\S]*?<\/title>/, `<title>${cfgTitle}</title>`)
