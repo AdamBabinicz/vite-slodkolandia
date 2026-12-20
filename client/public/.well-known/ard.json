@@ -43,6 +43,10 @@
     {
       "name": "Kontakt",
       "url": "https://www.slodkolandia.cba.pl/kontakt"
+    },
+    {
+      "name": "Konfigurator",
+      "url": "https://www.slodkolandia.cba.pl/konfigurator"
     }
   ]
 }

@@ -213,20 +213,6 @@ export const CONFIGURATOR_ASSETS: readonly ConfiguratorAsset[] = [
     includesTable: true,
     labelKey: "configurator.items.chocolateFountain",
   },
-  {
-    offerId: "kompleksowa-obsluga",
-    category: "service",
-    footprintM: { widthM: 0, depthM: 0 },
-    heightM: 0,
-    safetyMarginM: 0,
-    layerOrder: 90,
-    thumbnailSrc: "/img/konfigurator/thumb/obsluga.avif",
-    fallbackSrc: "/img/n/26.avif",
-    maxQty: 1,
-    defaultQty: 0,
-    placedOnCanvas: false,
-    labelKey: "configurator.items.fullService",
-  },
 ];
 
 export function getResolvedConfiguratorItems(): ResolvedConfiguratorItem[] {

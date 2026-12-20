@@ -206,7 +206,7 @@ export default function Home() {
             {[
               { number: "500+", labelKey: "home.stats.eventsOrganized" },
               { number: "50+", labelKey: "home.stats.happyClientsMonthly" },
-              { number: "11", labelKey: "home.stats.yearsExperience" },
+              { number: String(new Date().getFullYear() - 2014), labelKey: "home.stats.yearsExperience" },
               { number: "100 km", labelKey: "home.stats.serviceRadius" },
             ].map((stat, index) => (
               <div key={index} className="text-center">

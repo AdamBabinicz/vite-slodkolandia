@@ -551,7 +551,6 @@ export default function Konfigurator() {
       "wata-cukrowa": "wata",
       "popcorn": "popcorn",
       "fontanna-czekoladowa": "fontanna",
-      "kompleksowa-obsluga": "kompleksowa",
     };
     const checkedIds = Array.from(
       new Set(

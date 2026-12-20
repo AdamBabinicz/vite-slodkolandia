@@ -348,59 +348,6 @@ export const attractions: Attraction[] = [
     offerSectionPageKey: PAGE_KEYS.OFFER_CHOCOLATE_FOUNTAIN,
     pricingNoteKey: "modal.pricingNote.fountain",
   },
-  {
-    id: "kompleksowa-obsluga",
-    name: "Kompleksowa Obsługa Eventów",
-    category: "uslugi",
-    description: "attractionsData.kompleksowa-obsluga.description",
-    shortDescription: "attractionsData.kompleksowa-obsluga.shortDescription",
-    images: [
-      "/img/k/1.avif",
-      "/img/k/2.avif",
-      "/img/k/3.avif",
-      "/img/k/16.avif",
-      "/img/k/17.avif",
-      "/img/k/18.avif",
-    ],
-    icon: "fas fa-users",
-    features: [
-      "feature.consultationPlanning",
-      "feature.spaceDesign",
-      "feature.deliveryCoordination",
-      "feature.professionalSetup",
-      "feature.eventSupport",
-      "feature.comprehensiveInsurance",
-    ],
-    specifications: [
-      {
-        labelKey: "specification.label.experience",
-        value: "specification.value.experienceYears",
-        isTranslatableValue: true,
-      },
-      {
-        labelKey: "specification.label.team",
-        value: "specification.value.teamProfessional",
-        isTranslatableValue: true,
-      },
-      {
-        labelKey: "specification.label.area",
-        value: "specification.value.areaKm",
-        isTranslatableValue: true,
-      },
-      {
-        labelKey: "specification.label.eventTypes",
-        value: "specification.value.eventTypesFull",
-        isTranslatableValue: true,
-      },
-      {
-        labelKey: "specification.label.realizationTime",
-        value: "specification.value.realizationTimeHours",
-        isTranslatableValue: true,
-      },
-    ],
-    pricingOptions: [{ base: 500, currency: "pln", period: "event" }],
-    pricingDisplayMode: "standard",
-  },
 ];
 
 export const getAttractionsByCategory = (category: string): Attraction[] => {

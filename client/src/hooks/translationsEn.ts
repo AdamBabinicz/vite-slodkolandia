@@ -6,7 +6,7 @@ export const enTranslations: Record<string, string> = {
     "nav.offer": "Offer",
     "nav.photo": "Photos",
     "nav.pricing": "Pricing",
-    "nav.contact": "Contact", "nav.configurator": "Configurator", "configurator.items.tent6x6": "Party Tent 6×6 m (up to 30 guests)", "configurator.items.tent6x10": "Party Tent 6×10 m (up to 60 guests)", "configurator.items.table": "Banquet table (180×75 cm)", "configurator.items.chair": "Banquet chair", "configurator.items.tablecloth": "White tablecloth", "configurator.items.inflatable": "Inflatable castle / slide", "configurator.items.cottonCandy": "Cotton candy (with operator / hr)", "configurator.items.popcorn": "Popcorn (with operator / hr)", "configurator.items.chocolateFountain": "Chocolate fountain (table included)", "configurator.items.fullService": "Full event service",
+    "nav.contact": "Contact", "nav.configurator": "Configurator", "configurator.items.tent6x6": "Party Tent 6×6 m (up to 30 guests)", "configurator.items.tent6x10": "Party Tent 6×10 m (up to 60 guests)", "configurator.items.table": "Banquet table (180×75 cm)", "configurator.items.chair": "Banquet chair", "configurator.items.tablecloth": "White tablecloth", "configurator.items.inflatable": "Inflatable castle / slide", "configurator.items.cottonCandy": "Cotton candy (with operator / hr)", "configurator.items.popcorn": "Popcorn (with operator / hr)", "configurator.items.chocolateFountain": "Chocolate fountain (table included)",
     "nav.terms": "Terms of Service",
     "nav.privacyPolicy": "Privacy Policy",
     "nav.allAttractions": "All Attractions",
@@ -82,7 +82,7 @@ export const enTranslations: Record<string, string> = {
     "footer.contactTitle": "Contact",
     "footer.address": "Radom and surroundings",
     "footer.addressDetail": "(100km radius)",
-    "footer.copyright": "Radom, 2014 - {year} SŁODKOLANDIA wita:.",
+    "footer.copyright": "Radom, 2014 - {year} SŁODKOLANDIA wita:",
     "footer.privacyPolicy": "Privacy Policy",
     "footer.terms": "Terms of Service",
     "reviews.pageTitle": "Our Client Reviews",
@@ -414,7 +414,7 @@ export const enTranslations: Record<string, string> = {
     "aboutUsPage.teamOwnerName": "Company Owner",
     "aboutUsPage.teamOwnerRole": "Founder and Project Manager",
     "aboutUsPage.teamOwnerDesc":
-      "11 years of experience in the event industry. Passionate about creating unforgettable moments.",
+      "12 years of experience in the event industry. Passionate about creating unforgettable moments.",
     "aboutUsPage.teamAssemblyName": "Assembly Team",
     "aboutUsPage.teamAssemblyRole": "Assembly Specialists",
     "aboutUsPage.teamAssemblyDesc":
@@ -439,7 +439,7 @@ export const enTranslations: Record<string, string> = {
     "aboutUsPage.whyChooseUsTitle": "Why Clients Choose Us?",
     "aboutUsPage.whyChooseExperience": "Experience",
     "aboutUsPage.whyChooseExperienceDesc":
-      "11 years on the market and hundreds of successful events",
+      "12 years on the market and hundreds of successful events",
     "aboutUsPage.whyChooseSafety": "Safety",
     "aboutUsPage.whyChooseSafetyDesc": "Full insurance and certified equipment",
     "aboutUsPage.whyChooseProfessionalism": "Professionalism",
@@ -710,7 +710,7 @@ export const enTranslations: Record<string, string> = {
     "specification.value.toppingsFull": "Fruits, cookies, marshmallows",
     "specification.value.waiterIncluded":
       "Professional chocolate fountain service",
-    "specification.value.experienceYears": "Over 11 years",
+    "specification.value.experienceYears": "Over 12 years",
     "specification.value.teamProfessional": "Professional organizers",
     "specification.value.areaKm": "Radom and 100 km surroundings",
     "specification.value.eventTypesFull":

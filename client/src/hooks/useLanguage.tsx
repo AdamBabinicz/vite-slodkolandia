@@ -29,7 +29,7 @@ const plTranslations: Record<string, string> = {
     "nav.offer": "Oferta",
     "nav.photo": "Foto",
     "nav.pricing": "Cennik",
-    "nav.contact": "Kontakt", "nav.configurator": "Konfigurator", "configurator.items.tent6x6": "Namiot imprezowy 6×6 m (do 30 osób)", "configurator.items.tent6x10": "Namiot imprezowy 6×10 m (do 60 osób)", "configurator.items.table": "Stół bankietowy (180×75 cm)", "configurator.items.chair": "Krzesło bankietowe", "configurator.items.tablecloth": "Biały obrus na stół", "configurator.items.inflatable": "Zamek / zjeżdżalnia dmuchana", "configurator.items.cottonCandy": "Wata cukrowa (z obsługą / godz.)", "configurator.items.popcorn": "Popcorn (z obsługą / godz.)", "configurator.items.chocolateFountain": "Fontanna czekoladowa (ze stołem)", "configurator.items.fullService": "Kompleksowa obsługa eventu",
+    "nav.contact": "Kontakt", "nav.configurator": "Konfigurator", "configurator.items.tent6x6": "Namiot imprezowy 6×6 m (do 30 osób)", "configurator.items.tent6x10": "Namiot imprezowy 6×10 m (do 60 osób)", "configurator.items.table": "Stół bankietowy (180×75 cm)", "configurator.items.chair": "Krzesło bankietowe", "configurator.items.tablecloth": "Biały obrus na stół", "configurator.items.inflatable": "Zamek / zjeżdżalnia dmuchana", "configurator.items.cottonCandy": "Wata cukrowa (z obsługą / godz.)", "configurator.items.popcorn": "Popcorn (z obsługą / godz.)", "configurator.items.chocolateFountain": "Fontanna czekoladowa (ze stołem)",
     "nav.terms": "Regulamin",
     "nav.privacyPolicy": "Polityka Prywatności",
     "nav.allAttractions": "Wszystkie Atrakcje",
@@ -79,7 +79,7 @@ const plTranslations: Record<string, string> = {
       "Każdy event jest wyjątkowy - dostosowujemy się do Twoich potrzeb",
     "cta.mainTitle": "Zorganizujmy razem Twoją wymarzoną imprezę!",
     "cta.mainDescription":
-      "Skontaktuj się z nami już dziś i sprawdź dostępność na Twój termin. Gwarantujemy profesjonalną obsługę i niezapomnianych wrażeń!",
+      "Skontaktuj się z nami już dziś i sprawdź dostępność na Twój termin. Gwarantujemy profesjonalną obsługę i niezapomniane wrażenia!",
     "cta.contactForm": "Formularz kontaktowy",
     "cta.secondaryTitle": "Gotowy na niezapomnianą imprezę?",
     "cta.secondaryDescription":
@@ -107,7 +107,7 @@ const plTranslations: Record<string, string> = {
     "footer.contactTitle": "Kontakt",
     "footer.address": "Radom i okolice",
     "footer.addressDetail": "(promień 100 km)",
-    "footer.copyright": "Radom, 2014 - {year} SŁODKOLANDIA wita:.",
+    "footer.copyright": "Radom, 2014 - {year} SŁODKOLANDIA wita:",
     "footer.privacyPolicy": "Polityka Prywatności",
     "footer.terms": "Regulamin",
     "reviews.pageTitle": "Opinie Naszych Klientów",
@@ -439,7 +439,7 @@ const plTranslations: Record<string, string> = {
     "aboutUsPage.teamOwnerName": "Właściciel firmy",
     "aboutUsPage.teamOwnerRole": "Założyciel i kierownik projektów",
     "aboutUsPage.teamOwnerDesc":
-      "11 lat doświadczenia w branży eventowej. Pasjonat tworzenia niezapomnianych chwil.",
+      "12 lat doświadczenia w branży eventowej. Pasjonat tworzenia niezapomnianych chwil.",
     "aboutUsPage.teamAssemblyName": "Zespół montażowy",
     "aboutUsPage.teamAssemblyRole": "Specjaliści od montażu",
     "aboutUsPage.teamAssemblyDesc":
@@ -465,7 +465,7 @@ const plTranslations: Record<string, string> = {
     "aboutUsPage.whyChooseUsTitle": "Dlaczego Klienci Nas Wybierają?",
     "aboutUsPage.whyChooseExperience": "Doświadczenie",
     "aboutUsPage.whyChooseExperienceDesc":
-      "11 lat na rynku i setki udanych eventów",
+      "12 lat na rynku i setki udanych eventów",
     "aboutUsPage.whyChooseSafety": "Bezpieczeństwo",
     "aboutUsPage.whyChooseSafetyDesc":
       "Pełne ubezpieczenie i certyfikowany sprzęt",
@@ -742,7 +742,7 @@ const plTranslations: Record<string, string> = {
     "specification.value.toppingsFull": "Owoce, ciasteczka, marshmallows",
     "specification.value.waiterIncluded":
       "Profesjonalna obsługa fontanny czekoladowej",
-    "specification.value.experienceYears": "Ponad 11 lat",
+    "specification.value.experienceYears": "Ponad 12 lat",
     "specification.value.teamProfessional": "Profesjonalni organizatorzy",
     "specification.value.areaKm": "Radom i okolice 100 km",
     "specification.value.eventTypesFull": "Wesela, urodziny, eventy firmowe",

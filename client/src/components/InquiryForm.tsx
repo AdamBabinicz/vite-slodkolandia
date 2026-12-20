@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -25,7 +25,7 @@ type InquiryFormData = Omit<z.infer<typeof inquirySchema>, "attractions">;
 
 export default function InquiryForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [selectedAttractions, setSelectedAttractions] = useState<string[]>([]);
+  const [selectedAttractions, setSelectedAttractions] = useState<string[]>([]); const hasConsumedDraftRef = useRef(false);
   const { toast } = useToast();
   const { t } = useLanguage();
 
@@ -40,10 +40,6 @@ export default function InquiryForm() {
     { id: "wata", labelKey: "inquiryForm.attractionOptionCottonCandy" },
     { id: "popcorn", labelKey: "inquiryForm.attractionOptionPopcorn" },
     { id: "fontanna", labelKey: "inquiryForm.attractionOptionFountains" },
-    {
-      id: "kompleksowa",
-      labelKey: "inquiryForm.attractionOptionComprehensive",
-    },
   ];
 
   const {
@@ -58,6 +54,7 @@ export default function InquiryForm() {
   });
 
   useEffect(() => {
+    if (hasConsumedDraftRef.current) return; hasConsumedDraftRef.current = true;
     try {
       const draft = sessionStorage.getItem("slodkolandia_config_draft");
       if (draft) {

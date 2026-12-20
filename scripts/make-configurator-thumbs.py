@@ -15,7 +15,6 @@ ITEMS = {
     "wata.avif": "img/w/11-.avif",
     "popcorn.avif": "img/p/1.avif",
     "fontanna.avif": "img/f/1.avif",
-    "obsluga.avif": "img/n/26.avif",
 }
 
 total_src = 0

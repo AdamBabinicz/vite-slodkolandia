@@ -33,7 +33,6 @@ export const CATALOG_OFFERS = [
   { id: "wata-cukrowa", category: "cukiernicze", namePl: "Wata Cukrowa z obsługą", nameEn: "Cotton Candy with operator", unitCode: "HUR", unitLabelPl: "godzina", unitPrice: 120, isFromPrice: true, currency: "PLN", minQuantity: 1, sourceSection: "https://www.slodkolandia.cba.pl/cennik#wata-cukrowa" },
   { id: "popcorn", category: "cukiernicze", namePl: "Popcorn z obsługą", nameEn: "Popcorn with operator", unitCode: "HUR", unitLabelPl: "godzina", unitPrice: 140, isFromPrice: true, currency: "PLN", minQuantity: 1, sourceSection: "https://www.slodkolandia.cba.pl/cennik#popcorn" },
   { id: "fontanna-czekoladowa", category: "cukiernicze", namePl: "Fontanna Czekoladowa", nameEn: "Chocolate Fountain", unitCode: "E48", unitLabelPl: "impreza", unitPrice: 800, isFromPrice: true, currency: "PLN", minQuantity: 1, sourceSection: "https://www.slodkolandia.cba.pl/cennik#fontanna-czekoladowa" },
-  { id: "kompleksowa-obsluga", category: "uslugi", namePl: "Kompleksowa Obsługa Eventów", nameEn: "Comprehensive Event Service", unitCode: "E48", unitLabelPl: "event", unitPrice: 500, isFromPrice: true, currency: "PLN", minQuantity: 1, sourceSection: "https://www.slodkolandia.cba.pl/oferta#kompleksowa-obsluga" },
 ];
 
 function normalizeCityName(raw) {

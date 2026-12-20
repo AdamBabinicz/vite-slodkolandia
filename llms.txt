@@ -27,7 +27,6 @@
 - Wata Cukrowa z obsługą: od 120 zł / godzina
 - Popcorn z obsługą: od 140 zł / godzina
 - Fontanna Czekoladowa: od 800 zł / impreza
-- Kompleksowa Obsługa Eventów: od 500 zł / event
 
 ## Open Agentic Web (MVP Profile 0.3)
 - [Manifest agenta](https://www.slodkolandia.cba.pl/agent-manifest.json): deklaracja możliwości i narzędzi
