@@ -708,10 +708,10 @@ export function renderFloorPlanScene(opts: {
       right: [m.ox + m.pw, m.oy + m.ph * 0.5],
     };
     const pwrPos: Record<LayoutContext["powerCorner"], [number, number]> = {
-      left: [m.ox + 18, m.oy + m.ph * 0.5],
-      right: [m.ox + m.pw - 18, m.oy + m.ph * 0.5],
-      top: [m.ox + m.pw * 0.5, m.oy + 18],
-      bottom: [m.ox + m.pw * 0.5, m.oy + m.ph - 18],
+      left: [m.ox, m.oy + m.ph * 0.5],
+      right: [m.ox + m.pw, m.oy + m.ph * 0.5],
+      top: [m.ox + m.pw * 0.5, m.oy],
+      bottom: [m.ox + m.pw * 0.5, m.oy + m.ph],
     };
     const [ex, ey] = entPos[layoutContext.entrance];
     const [px, py] = pwrPos[layoutContext.powerCorner];

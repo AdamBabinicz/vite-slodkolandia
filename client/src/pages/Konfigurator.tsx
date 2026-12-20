@@ -1091,7 +1091,7 @@ export default function Konfigurator() {
                               : "border-amber-500 text-amber-800 dark:text-amber-300 text-xs font-semibold"
                           }
                         >
-                          {isEn ? `Fit: ${layoutScore}%` : `Dopasowanie: ${layoutScore}%`}
+                          {(() => { const tight = (fitProb ?? 100) < 60 || layoutWarnings.some((w) => w.code === "TERRAIN_TOO_SMALL" || w.code === "OVERFLOW_ITEMS"); const pct = tight && fitProb !== null ? Math.min(layoutScore, fitProb) : layoutScore; return isEn ? (tight ? `Tight fit: ${pct}%` : `Layout score: ${pct}%`) : (tight ? `Ciasno: ${pct}%` : `Jakość układu: ${pct}%`); })()}
                         </Badge>
                       )}
                     </span>
