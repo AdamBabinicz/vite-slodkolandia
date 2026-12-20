@@ -131,13 +131,22 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="text-center mt-12">
+          <div className="flex flex-wrap justify-center gap-4 mt-12">
             <Link href={offerPathForLink}>
               <Button
                 size="lg"
                 className="btn-gradient text-white px-8 py-4 text-lg font-semibold hover:shadow-lg transition-all"
               >
                 {t("services.seeAll")}
+              </Button>
+            </Link>
+            <Link href={getInternalRoutePath(PAGE_KEYS.TENTS_LANDING, language)}>
+              <Button
+                size="lg"
+                variant="outline"
+                className="px-8 py-4 text-lg font-semibold border-sky-700 text-sky-800 hover:bg-sky-50 dark:border-emerald-400 dark:text-emerald-300 dark:hover:bg-emerald-950/50"
+              >
+                {t("home.tentsCta")}
               </Button>
             </Link>
           </div>
@@ -298,7 +307,7 @@ export default function Home() {
               { number: "500+", labelKey: "home.stats.eventsOrganized" },
               { number: "50+", labelKey: "home.stats.happyClientsMonthly" },
               { number: String(new Date().getFullYear() - 2014), labelKey: "home.stats.yearsExperience" },
-              { number: "100 km", labelKey: "home.stats.serviceRadius" },
+              { number: "30 / 100 km", labelKey: "home.stats.serviceRadius" },
             ].map((stat, index) => (
               <div key={index} className="text-center">
                 <div className="text-3xl md:text-4xl font-bold text-sky-700 dark:text-emerald-400 mb-2">

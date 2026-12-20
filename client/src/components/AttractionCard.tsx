@@ -1,4 +1,6 @@
 import { useState, lazy, Suspense } from "react";
+import { Link } from "wouter";
+import { getInternalRoutePath } from "@/config/paths";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +19,7 @@ export default function AttractionCard({
   index = 0,
 }: AttractionCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const getIconElement = (iconClass: string) => {
     const iconMap: { [key: string]: string } = {
@@ -144,13 +146,23 @@ export default function AttractionCard({
                 </div>
               </div>
 
-              <Button
-                onClick={() => setIsModalOpen(true)}
-                className="w-full btn-gradient text-white hover:shadow-lg transition-all text-sm py-2"
-              >
-                <Info className="h-3.5 w-3.5 mr-1.5" />
-                {t("attractionCard.details")}
-              </Button>
+              <div className="space-y-2">
+                <Button
+                  onClick={() => setIsModalOpen(true)}
+                  className="w-full btn-gradient text-white hover:shadow-lg transition-all text-sm py-2"
+                >
+                  <Info className="h-3.5 w-3.5 mr-1.5" />
+                  {t("attractionCard.details")}
+                </Button>
+                {attraction.landingPageKey && (
+                  <Link
+                    href={getInternalRoutePath(attraction.landingPageKey, language)}
+                    className="block text-center text-xs font-semibold text-sky-700 dark:text-emerald-400 hover:underline py-0.5"
+                  >
+                    {t("attractionCard.fullPageLink")}
+                  </Link>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>

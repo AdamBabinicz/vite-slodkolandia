@@ -31,12 +31,14 @@ export interface Attraction {
   pricingOptions: PricingOption[];
   pricingDisplayMode?: "standard" | "itemList";
   offerSectionPageKey?: PageKey;
+  landingPageKey?: PageKey;
   pricingNoteKey?: string;
 }
 
 export const attractions: Attraction[] = [
   {
     id: "namioty-imprezowe",
+    landingPageKey: PAGE_KEYS.TENTS_LANDING,
     name: "Namioty Imprezowe",
     category: "namioty",
     description: "attractionsData.namioty-imprezowe.description",
