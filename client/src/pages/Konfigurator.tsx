@@ -63,8 +63,7 @@ interface TerrainPhoto {
 
 export default function Konfigurator() {
   const { language, t } = useLanguage();
-  const isEn = language === "en";
-  const unitText = (code: string) => code === "HUR" ? (isEn ? "hr" : "godz.") : code === "C62" ? (isEn ? "pcs" : "szt.") : (isEn ? "event" : "imp."); 
+  const unitText = (code: string) => code === "HUR" ? t("configurator.unit.hur") : code === "C62" ? t("configurator.unit.c62") : t("configurator.unit.e48"); 
   const [, navigate] = useLocation();
 
   const items = useMemo(() => getResolvedConfiguratorItems(), []);
@@ -198,15 +197,7 @@ export default function Konfigurator() {
     (file: File | null | undefined) => {
       if (!file) return;
       if (!file.type.startsWith("image/")) {
-        setPhotoError(
-          t(
-            "configurator.errors.notImage",
-            undefined,
-            isEn
-              ? "Please choose an image file (JPG, PNG, WebP, AVIF)."
-              : "Wybierz plik graficzny (JPG, PNG, WebP, AVIF)."
-          )
-        );
+        setPhotoError(t("configurator.errors.notImage"));
         return;
       }
       const objectUrl = URL.createObjectURL(file);
@@ -215,20 +206,12 @@ export default function Konfigurator() {
         const ratio = img.naturalWidth / Math.max(1, img.naturalHeight);
         if (img.naturalWidth < TERRAIN_RULES.minWidthPx) {
           URL.revokeObjectURL(objectUrl);
-          setPhotoError(
-            isEn
-              ? `Image is too narrow (${img.naturalWidth}px). Minimum width is ${TERRAIN_RULES.minWidthPx}px.`
-              : `Zdjęcie ma za małą szerokość (${img.naturalWidth} px). Wymagane minimum to ${TERRAIN_RULES.minWidthPx} px.`
-          );
+          setPhotoError(t("configurator.errors.tooNarrow", { width: img.naturalWidth, minWidth: TERRAIN_RULES.minWidthPx }));
           return;
         }
         if (ratio < TERRAIN_RULES.minAspectRatio) {
           URL.revokeObjectURL(objectUrl);
-          setPhotoError(
-            isEn
-              ? `Photo must be horizontal/panoramic (width/height ≥ ${TERRAIN_RULES.minAspectRatio}). Yours is ${ratio.toFixed(2)}.`
-              : `Zdjęcie musi być poziome / panoramiczne (proporcja szer./wys. ≥ ${TERRAIN_RULES.minAspectRatio}). Twoje ma ${ratio.toFixed(2)}.`
-          );
+          setPhotoError(t("configurator.errors.notHorizontal", { minRatio: TERRAIN_RULES.minAspectRatio, ratio: ratio.toFixed(2) }));
           return;
         }
         setPhoto((prev) => {
@@ -262,15 +245,11 @@ export default function Konfigurator() {
       };
       img.onerror = () => {
         URL.revokeObjectURL(objectUrl);
-        setPhotoError(
-          isEn
-            ? "Could not read this image file."
-            : "Nie udało się odczytać pliku graficznego."
-        );
+        setPhotoError(t("configurator.errors.readFailed"));
       };
       img.src = objectUrl;
     },
-    [isEn, t]
+    [t]
   );
 
   // Obsługa wklejenia zdjęcia przez Ctrl+V w Kroku 2
@@ -438,9 +417,7 @@ export default function Konfigurator() {
     for (const it of canvasSel) {
       if (it.footprintM.widthM > tw || it.footprintM.depthM > td) {
         const name = itemLabels[it.labelKey] || it.offerId;
-        return isEn
-          ? `${name} (${it.footprintM.widthM}×${it.footprintM.depthM} m) is physically larger than your terrain (${tw}×${td} m). Increase terrain dimensions or change equipment.`
-          : `Wybrany sprzęt jest większy od podanego terenu: ${name} (${it.footprintM.widthM}×${it.footprintM.depthM} m) nie zmieści się na działce ${tw}×${td} m. Powiększ wymiary terenu lub zmień wybór sprzętu.`;
+        return t("configurator.validation.itemLargerThanTerrain", { name, itemW: it.footprintM.widthM, itemD: it.footprintM.depthM, tw, td });
       }
     }
 
@@ -452,12 +429,10 @@ export default function Konfigurator() {
     }
 
     if (groundAreaM2 > areaM2) {
-      return isEn
-        ? `Selected equipment (${groundAreaM2.toFixed(1)} m²) exceeds your terrain area (${areaM2.toFixed(1)} m²). Increase terrain dimensions or remove some items.`
-        : `Wybrany sprzęt (${groundAreaM2.toFixed(1)} m²) przekracza powierzchnię działki (${areaM2.toFixed(1)} m²). Powiększ wymiary terenu lub zmniejsz liczbę atrakcji.`;
+      return t("configurator.validation.areaExceeded", { used: groundAreaM2.toFixed(1), area: areaM2.toFixed(1) });
     }
     return null;
-  }, [dimensionsValid, terrainWidthM, terrainDepthM, items, quantities, itemLabels, isEn]);
+  }, [dimensionsValid, terrainWidthM, terrainDepthM, items, quantities, itemLabels, t]);
 
   useEffect(() => {
     setFitError(null);
@@ -606,10 +581,10 @@ export default function Konfigurator() {
           return {
             label: cfg ? itemLabels[cfg.labelKey] : l.offerId,
             quantity: l.quantity,
-            subtotalText: `${l.isFromPrice ? (isEn ? "from " : "od ") : ""}${l.subtotal} PLN`,
+            subtotalText: `${l.isFromPrice ? t("configurator.priceFromPrefix") : ""}${l.subtotal} PLN`,
           };
         }),
-        totalText: `${quote.hasFromPrices ? (isEn ? "from " : "od ") : ""}${quote.totalPln} PLN`,
+        totalText: `${quote.hasFromPrices ? t("configurator.priceFromPrefix") : ""}${quote.totalPln} PLN`,
         warnings: layoutWarnings.map((w) => warningText(w)),
         advisorMode,
       },
@@ -622,20 +597,20 @@ export default function Konfigurator() {
     const lines = quote.lines.map((l) => {
       const cfg = items.find((i) => i.offerId === l.offerId);
       const label = cfg ? itemLabels[cfg.labelKey] : l.offerId;
-      return `- ${label} x ${l.quantity} (${l.isFromPrice ? "od " : ""}${l.subtotal} PLN)`;
+      return `- ${label} x ${l.quantity} (${l.isFromPrice ? t("configurator.priceFromPrefix") : ""}${l.subtotal} PLN)`;
     });
     const addons: string[] = [];
-    if (hasTent && freeGrass) addons.push(isEn ? "Decorative grass (free)" : "Trawa dekoracyjna (gratis)");
-    if (hasTent && freeLighting) addons.push(isEn ? "Night lighting (free)" : "Oświetlenie nocne (gratis)");
+    if (hasTent && freeGrass) addons.push(t("configurator.draft.addonGrass"));
+    if (hasTent && freeLighting) addons.push(t("configurator.draft.addonLighting"));
     const notes = layoutWarnings.map((w) => warningText(w));
     const draft = [
-      isEn ? "Event configurator summary:" : "Podsumowanie z konfiguratora eventowego:",
+      t("configurator.draft.title"),
       ...lines,
-      ...(addons.length > 0 ? [`${isEn ? "Free add-ons" : "Gratisy"}: ${addons.join(", ")}`] : []),
-      `${isEn ? "Terrain size" : "Wymiary terenu"}: ${terrainWidthM} × ${terrainDepthM} m (${terrainAreaM2} m²)`,
-      ...(cityInput.trim() ? [`${isEn ? "Location" : "Miejscowość"}: ${cityInput.trim()}`] : []),
-      ...(notes.length > 0 ? [`${isEn ? "Layout notes" : "Uwagi z planu"}: ${notes.join("; ")}`] : []),
-      `${isEn ? "Estimated total" : "Szacunkowa wycena"}: ${quote.hasFromPrices ? (isEn ? "from " : "od ") : ""}${quote.totalPln} PLN`,
+      ...(addons.length > 0 ? [`${t("configurator.draft.addonsLabel")}: ${addons.join(", ")}`] : []),
+      `${t("configurator.draft.terrainLabel")}: ${terrainWidthM} × ${terrainDepthM} m (${terrainAreaM2} m²)`,
+      ...(cityInput.trim() ? [`${t("configurator.draft.locationLabel")}: ${cityInput.trim()}`] : []),
+      ...(notes.length > 0 ? [`${t("configurator.draft.notesLabel")}: ${notes.join("; ")}`] : []),
+      `${t("configurator.draft.totalLabel")}: ${quote.hasFromPrices ? t("configurator.priceFromPrefix") : ""}${quote.totalPln} PLN`,
     ].join("\n");
     const attrMap: Record<string, string> = {
       "namioty-imprezowe": "namioty",
@@ -667,25 +642,17 @@ export default function Konfigurator() {
   const warningText = (w: LayoutWarning) => {
     switch (w.code) {
       case "TERRAIN_TOO_SMALL":
-        return isEn
-          ? "Selected equipment exceeds the declared terrain area — consider a larger space or fewer items."
-          : "Wybrany sprzęt przekracza deklarowaną powierzchnię terenu — rozważ większy teren lub mniejszą liczbę atrakcji.";
+        return t("configurator.warning.terrainTooSmall");
       case "TABLES_EXCEED_TENT":
-        return isEn
-          ? `Selected tents comfortably fit up to ${w.detail} tables.`
-          : `Wybrane namioty mieszczą wygodnie do ${w.detail} stołów.`;
+        return t("configurator.warning.tablesExceedTent", { detail: w.detail });
       case "CHAIRS_EXCEED_TENT":
-        return isEn
-          ? `Selected tents comfortably fit up to ${w.detail} chairs.`
-          : `Wybrane namioty mieszczą wygodnie do ${w.detail} krzeseł.`;
+        return t("configurator.warning.chairsExceedTent", { detail: w.detail });
       case "TABLES_WITHOUT_TENT":
-        return isEn
-          ? "You added tables without selecting a tent — they will be arranged outdoors."
-          : "Wybrałeś stoły bez namiotu — zaplanuj je na otwartej przestrzeni.";
-      case "INDOOR_ITEM_WITH_OUTDOOR": return isEn ? "Chocolate fountain (table included) can only be placed indoors (room/hall), not inside a tent or outdoors — it was excluded from the outdoor scene preview." : "Fontanna czekoladowa (ze stołem w zestawie) może stać wyłącznie w pomieszczeniu pod dachem (np. salon, sala) — nie w namiocie ani na zewnątrz, dlatego nie została umieszczona na podglądzie plenerowym."; case "OVERFLOW_ITEMS":
-        return isEn
-          ? "Some items were scaled closer together to fit the width of your frame."
-          : "Część elementów została zbliżona, aby zmieściła się w szerokości kadru.";
+        return t("configurator.warning.tablesWithoutTent");
+      case "INDOOR_ITEM_WITH_OUTDOOR":
+        return t("configurator.warning.indoorWithOutdoor");
+      case "OVERFLOW_ITEMS":
+        return t("configurator.warning.overflowItems");
     }
   };
 
@@ -698,26 +665,22 @@ export default function Konfigurator() {
             className="mb-3 bg-sky-100 text-sky-900 dark:bg-emerald-950 dark:text-emerald-200"
           >
             <Sparkles className="h-3.5 w-3.5 mr-1.5" />
-            {isEn ? "Event Visualizer (Beta)" : "Konfigurator Eventowy"}
+            {t("configurator.header.badge")}
           </Badge>
           <h1 className="text-3xl md:text-5xl font-bold text-slate-900 dark:text-slate-100 mb-3">
-            {isEn
-              ? "Plan Your Event & Preview Your Space"
-              : "Zaplanuj Imprezę na Swoim Terenie"}
+            {t("configurator.header.title")}
           </h1>
           <p className="text-base md:text-lg text-slate-600 dark:text-slate-300">
-            {isEn
-              ? "Pick equipment, enter terrain dimensions (reference photo optional), and get a 1:1 scale 2D layout plan plus price estimate."
-              : "Wybierz sprzęt, podaj wymiary terenu (zdjęcie orientacyjne — opcjonalne) i odbierz plan sytuacyjny 2D w skali 1:1 oraz gotową wycenę."}
+            {t("configurator.header.subtitle")}
           </p>
         </div>
 
         {/* Pasek kroków */}
-        <ol className="grid grid-cols-3 gap-3 max-w-3xl mx-auto mb-10" aria-label={isEn ? "Configurator steps" : "Kroki konfiguratora"}>
+        <ol className="grid grid-cols-3 gap-3 max-w-3xl mx-auto mb-10" aria-label={t("configurator.steps.ariaLabel")}>
           {[
-            { num: 1 as WizardStep, label: isEn ? "1. Equipment" : "1. Sprzęt" },
-            { num: 2 as WizardStep, label: isEn ? "2. Photo & Size" : "2. Teren i wymiary" },
-            { num: 3 as WizardStep, label: isEn ? "3. Result" : "3. Wynik i wycena" },
+            { num: 1 as WizardStep, label: t("configurator.steps.s1") },
+            { num: 2 as WizardStep, label: t("configurator.steps.s2") },
+            { num: 3 as WizardStep, label: t("configurator.steps.s3") },
           ].map((s) => {
             const active = step === s.num;
             const done = step > s.num;
@@ -749,7 +712,7 @@ export default function Konfigurator() {
             <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
               {items.map((item) => {
                 const qty = quantities[item.offerId] || 0;
-                const priceLabel = `${item.offer.isFromPrice ? (isEn ? "from " : "od ") : ""}${item.offer.unitPrice} PLN / ${unitText(item.offer.unitCode)}`;
+                const priceLabel = `${item.offer.isFromPrice ? t("configurator.priceFromPrefix") : ""}${item.offer.unitPrice} PLN / ${unitText(item.offer.unitCode)}`;
                 return (
                   <Card
                     key={item.offerId}
@@ -777,7 +740,7 @@ export default function Konfigurator() {
                           <span className="text-xs font-semibold text-sky-800 dark:text-emerald-400">
                             {priceLabel}
                           </span>
-                          {item.venue === "indoor" && (<Badge variant="outline" className="text-[11px] px-1.5 py-0 border-amber-500 text-amber-800 dark:text-amber-300">{isEn ? "Indoor only" : "Tylko wnętrze"}</Badge>)}{item.includesTable && (<Badge variant="outline" className="text-[11px] px-1.5 py-0 border-emerald-500 text-emerald-800 dark:text-emerald-300">{isEn ? "Table included" : "Stół w zestawie"}</Badge>)}{item.footprintM.widthM > 0 && (
+                          {item.venue === "indoor" && (<Badge variant="outline" className="text-[11px] px-1.5 py-0 border-amber-500 text-amber-800 dark:text-amber-300">{t("configurator.step1.indoorOnly")}</Badge>)}{item.includesTable && (<Badge variant="outline" className="text-[11px] px-1.5 py-0 border-emerald-500 text-emerald-800 dark:text-emerald-300">{t("configurator.step1.tableIncluded")}</Badge>)}{item.footprintM.widthM > 0 && (
                             <Badge variant="outline" className="text-[11px] px-1.5 py-0 dark:border-slate-600 dark:text-slate-300">
                               {item.footprintM.widthM}×{item.footprintM.depthM} m
                             </Badge>
@@ -790,7 +753,7 @@ export default function Konfigurator() {
                             variant="outline"
                             className="h-8 w-8"
                             disabled={qty <= 0}
-                            aria-label={`${isEn ? "Remove" : "Odejmij"}: ${itemLabels[item.labelKey]}`}
+                            aria-label={`${t("configurator.step1.removeAria")}: ${itemLabels[item.labelKey]}`}
                             onClick={() => updateQty(item.offerId, item.maxQty, -1)}
                           >
                             <Minus className="h-3.5 w-3.5" />
@@ -803,7 +766,7 @@ export default function Konfigurator() {
                             aria-valuemin={0}
                             aria-valuemax={item.maxQty}
                             aria-valuenow={qty}
-                            aria-label={`${isEn ? "Quantity" : "Ilość"}: ${itemLabels[item.labelKey]}`}
+                            aria-label={`${t("configurator.step1.qtyAria")}: ${itemLabels[item.labelKey]}`}
                             value={qtyDrafts[item.offerId] ?? String(qty)}
                             onFocus={(e) => e.currentTarget.select()}
                             onChange={(e) => setExactQty(item.offerId, item.maxQty, e.target.value)}
@@ -816,7 +779,7 @@ export default function Konfigurator() {
                             variant="outline"
                             className="h-8 w-8"
                             disabled={qty >= item.maxQty}
-                            aria-label={`${isEn ? "Add" : "Dodaj"}: ${itemLabels[item.labelKey]}`}
+                            aria-label={`${t("configurator.step1.addAria")}: ${itemLabels[item.labelKey]}`}
                             onClick={() => updateQty(item.offerId, item.maxQty, 1)}
                           >
                             <Plus className="h-3.5 w-3.5" />
@@ -832,15 +795,13 @@ export default function Konfigurator() {
             <Card className="lg:sticky lg:top-24 border-slate-200 dark:border-slate-800 dark:bg-slate-900">
               <CardHeader>
                 <CardTitle className="text-xl text-slate-900 dark:text-slate-100">
-                  {isEn ? "Order Summary" : "Podsumowanie wyboru"}
+                  {t("configurator.step1.summaryTitle")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {quote.lines.length === 0 ? (
                   <p className="text-sm text-slate-600 dark:text-slate-300">
-                    {isEn
-                      ? "Select at least one item to continue."
-                      : "Wybierz co najmniej jedną pozycję, aby przejść dalej."}
+                    {t("configurator.step1.emptySummary")}
                   </p>
                 ) : (
                   <ul className="space-y-2 text-sm">
@@ -866,21 +827,21 @@ export default function Konfigurator() {
                 {hasTent && (
                   <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
                     <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-                      {isEn ? "Free with tent" : "Gratis do namiotu"}
+                      {t("configurator.step1.freeWithTent")}
                     </p>
                     <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
                       <Checkbox
                         checked={freeGrass}
                         onCheckedChange={(v) => setFreeGrass(Boolean(v))}
                       />
-                      {isEn ? "Decorative grass (0 PLN)" : "Trawa dekoracyjna (0 PLN)"}
+                      {t("configurator.step1.addonGrass")}
                     </label>
                     <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer">
                       <Checkbox
                         checked={freeLighting}
                         onCheckedChange={(v) => setFreeLighting(Boolean(v))}
                       />
-                      {isEn ? "Night lighting garlands (0 PLN)" : "Oświetlenie nocne / girlandy (0 PLN)"}
+                      {t("configurator.step1.addonLighting")}
                     </label>
                   </div>
                 )}
@@ -888,41 +849,33 @@ export default function Konfigurator() {
                 <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
                   <label htmlFor="cfg-city" className="text-sm font-medium leading-none flex items-center gap-1.5 text-slate-700 dark:text-slate-200">
                     <MapPin className="h-3.5 w-3.5" />
-                    {isEn ? "Town / city (optional)" : "Miejscowość (opcjonalnie)"}
+                    {t("configurator.step1.cityLabel")}
                   </label>
                   <Input
                     id="cfg-city"
                     value={cityInput}
                     onChange={(e) => setCityInput(e.target.value)}
-                    placeholder={isEn ? "e.g. Radom, Pionki, Warszawa" : "np. Radom, Pionki, Kozienice"}
+                    placeholder={t("configurator.step1.cityPlaceholder")}
                   />
                   {cityInput.trim() && (
                     <p className="text-xs text-slate-600 dark:text-slate-300">
                       {areaPreview.freeTransport
-                        ? isEn
-                          ? "Free transport zone (≤15 km from Radom)."
-                          : "Darmowy transport (strefa do 15 km od Radomia)."
+                        ? t("configurator.step1.cityFreeZone")
                         : areaPreview.withinStandardRadius
-                          ? isEn
-                            ? `Within standard 100 km radius (~${areaPreview.estimatedDistanceKm} km).`
-                            : `Standardowy zasięg do 100 km (ok. ${areaPreview.estimatedDistanceKm} km).`
+                          ? t("configurator.step1.cityWithinRadius", { km: areaPreview.estimatedDistanceKm })
                           : areaPreview.status === "extended_quote"
-                            ? isEn
-                              ? `Outside 100 km radius (~${areaPreview.estimatedDistanceKm} km) — individual quote.`
-                              : `Poza promieniem 100 km (ok. ${areaPreview.estimatedDistanceKm} km) — wycena indywidualna.`
-                            : isEn
-                              ? "We'll confirm delivery cost based on your town."
-                              : "Koszt dojazdu potwierdzimy indywidualnie."}
+                            ? t("configurator.step1.cityOutsideRadius", { km: areaPreview.estimatedDistanceKm })
+                            : t("configurator.step1.cityUnknown")}
                     </p>
                   )}
                 </div>
 
                 <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex items-baseline justify-between">
                   <span className="font-semibold text-slate-700 dark:text-slate-200">
-                    {isEn ? "Estimated total" : "Razem szacunkowo"}
+                    {t("configurator.step1.estimatedTotal")}
                   </span>
                   <span className="text-2xl font-bold text-sky-800 dark:text-emerald-400 tabular-nums">
-                    {quote.hasFromPrices ? (isEn ? "from " : "od ") : ""}
+                    {quote.hasFromPrices ? t("configurator.priceFromPrefix") : ""}
                     {quote.totalPln} PLN
                   </span>
                 </div>
@@ -934,7 +887,7 @@ export default function Konfigurator() {
                   onClick={() => setStep(2)}
                   className="w-full btn-gradient text-white font-semibold"
                 >
-                  {isEn ? "Next: Terrain Photo" : "Dalej: Zdjęcie terenu"}
+                  {t("configurator.step1.next")}
                   <ArrowRight className="h-4 w-4 ml-2" />
                 </Button>
               </CardContent>
@@ -948,9 +901,7 @@ export default function Konfigurator() {
             <CardHeader>
               <CardTitle className="text-2xl flex items-center gap-2 text-slate-900 dark:text-slate-100">
                 <Camera className="h-6 w-6 text-primary" />
-                {isEn
-                  ? "Upload Horizontal Terrain Photo & Dimensions"
-                  : "Podaj wymiary terenu (zdjęcie orientacyjne — opcjonalne)"}
+                {t("configurator.step2.title")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -983,7 +934,7 @@ export default function Konfigurator() {
                   <div className="space-y-3">
                     <img
                       src={photo.url}
-                      alt={isEn ? "Uploaded terrain preview" : "Podgląd wgranego terenu"}
+                      alt={t("configurator.step2.previewAlt")}
                       className="max-h-72 w-auto mx-auto rounded-lg shadow border border-slate-200 dark:border-slate-700"
                     />
                     <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-emerald-800 dark:text-emerald-300 font-medium">
@@ -998,27 +949,23 @@ export default function Konfigurator() {
                       variant="outline"
                       onClick={() => fileInputRef.current?.click()}
                     >
-                      {isEn ? "Replace photo" : "Zmień zdjęcie"}
+                      {t("configurator.step2.replacePhoto")}
                     </Button>
                   </div>
                 ) : (
                   <div className="space-y-3 py-4">
                     <ImagePlus className="h-10 w-10 mx-auto text-slate-500 dark:text-slate-400" />
                     <p className="font-semibold text-slate-800 dark:text-slate-100">
-                      {isEn
-                        ? "Drop a horizontal / panoramic photo here, click to pick, or press Ctrl+V"
-                        : isIndoorOnly ? "Przeciągnij poziome zdjęcie salonu, pokoju lub sali (z miejscem na stół) albo wklej Ctrl+V" : "Przeciągnij poziome / panoramiczne zdjęcie terenu, wybierz plik albo wklej przez Ctrl+V"}
+                      {isIndoorOnly ? t("configurator.step2.dropHintIndoor") : t("configurator.step2.dropHint")}
                     </p>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
-                      {isEn
-                        ? `Required: horizontal layout (ratio ≥ ${TERRAIN_RULES.minAspectRatio}), min. ${TERRAIN_RULES.minWidthPx}px wide. Processed locally in your browser.`
-                        : `Wymagane: układ poziomy (proporcja ≥ ${TERRAIN_RULES.minAspectRatio}), min. ${TERRAIN_RULES.minWidthPx} px szerokości. Zdjęcie zostaje wyłącznie w Twojej przeglądarce.`}
+                      {t("configurator.step2.photoRules", { minRatio: TERRAIN_RULES.minAspectRatio, minWidth: TERRAIN_RULES.minWidthPx })}
                     </p>
                     <Button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                     >
-                      {isEn ? "Choose photo" : "Wybierz zdjęcie"}
+                      {t("configurator.step2.choosePhoto")}
                     </Button>
                   </div>
                 )}
@@ -1035,9 +982,7 @@ export default function Konfigurator() {
               )}
               {photo && photoSceneLoading && (
                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                  {isEn
-                    ? "AI is analyzing your photo locally in your browser..."
-                    : "AI analizuje zdjęcie lokalnie w przeglądarce..."}
+                  {t("configurator.step2.sceneLoading")}
                 </p>
               )}
               {photo && !photoSceneLoading && photoScene && (() => {
@@ -1061,24 +1006,14 @@ export default function Konfigurator() {
                     )}
                     <span>
                       {warnOutdoorFountain
-                        ? isEn
-                          ? `AI detected an outdoor scene (${photoScene.outdoorPct}%). The chocolate fountain is for indoor use only.`
-                          : `AI rozpoznało plener (${photoScene.outdoorPct}%). Fontanna czekoladowa przeznaczona jest wyłącznie do wnętrz.`
+                        ? t("configurator.step2.sceneWarnOutdoorFountain", { pct: photoScene.outdoorPct })
                         : warnIndoorLarge
-                          ? isEn
-                            ? `AI detected an indoor scene (${photoScene.indoorPct}%). Please verify ceiling height and access for tents/inflatables.`
-                            : `AI rozpoznało wnętrze (${photoScene.indoorPct}%). Sprawdź wysokość sufitu i miejsce wjazdu dla namiotu / dmuchańca.`
+                          ? t("configurator.step2.sceneWarnIndoorLarge", { pct: photoScene.indoorPct })
                           : photoScene.label === "outdoor"
-                            ? isEn
-                              ? `AI detected: Outdoor (${photoScene.outdoorPct}%).`
-                              : `AI rozpoznało: Plener (${photoScene.outdoorPct}%).`
+                            ? t("configurator.step2.sceneOutdoor", { pct: photoScene.outdoorPct })
                             : photoScene.label === "indoor"
-                              ? isEn
-                                ? `AI detected: Indoor (${photoScene.indoorPct}%).`
-                                : `AI rozpoznało: Wnętrze (${photoScene.indoorPct}%).`
-                              : isEn
-                                ? "AI scene check: mixed / uncertain (continue normally)."
-                                : "AI: typ otoczenia niepewny / mieszany (możesz kontynuować)."}
+                              ? t("configurator.step2.sceneIndoor", { pct: photoScene.indoorPct })
+                              : t("configurator.step2.sceneUncertain")}
                     </span>
                   </div>
                 );
@@ -1087,7 +1022,7 @@ export default function Konfigurator() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label htmlFor="terrain-width" className="text-sm font-medium leading-none text-slate-800 dark:text-slate-100">
-                    {isEn ? "Available width (meters) *" : "Dostępna szerokość terenu [m] *"}
+                    {t("configurator.step2.widthLabel")}
                   </label>
                   <Input
                     id="terrain-width"
@@ -1102,7 +1037,7 @@ export default function Konfigurator() {
                 </div>
                 <div className="space-y-2">
                   <label htmlFor="terrain-depth" className="text-sm font-medium leading-none text-slate-800 dark:text-slate-100">
-                    {isEn ? "Available depth (meters) *" : "Dostępna głębokość terenu [m] *"}
+                    {t("configurator.step2.depthLabel")}
                   </label>
                   <Input
                     id="terrain-depth"
@@ -1119,9 +1054,7 @@ export default function Konfigurator() {
 
               {!dimensionsValid && (
                 <p className="text-sm text-red-700 dark:text-red-300">
-                  {isEn
-                    ? `Enter valid dimensions (${TERRAIN_RULES.minTerrainWidthM}–${TERRAIN_RULES.maxTerrainWidthM} m).`
-                    : `Podaj poprawne wymiary terenu (${TERRAIN_RULES.minTerrainWidthM}–${TERRAIN_RULES.maxTerrainWidthM} m).`}
+                  {t("configurator.step2.invalidDims", { min: TERRAIN_RULES.minTerrainWidthM, max: TERRAIN_RULES.maxTerrainWidthM })}
                 </p>
               )}
               {fitError && (
@@ -1137,7 +1070,7 @@ export default function Konfigurator() {
               <div className="flex flex-col-reverse sm:flex-row justify-between gap-3 pt-2">
                 <Button type="button" variant="outline" onClick={() => setStep(1)}>
                   <ArrowLeft className="h-4 w-4 mr-2" />
-                  {isEn ? "Back" : "Wróć"}
+                  {t("configurator.step2.back")}
                 </Button>
                 <Button
                   type="button"
@@ -1146,7 +1079,7 @@ export default function Konfigurator() {
                   onClick={goToResult}
                   className="btn-gradient text-white font-semibold"
                 >
-                  {isEn ? "Generate Preview & Quote" : "Generuj wizualizację i wycenę"}
+                  {t("configurator.step2.generate")}
                   <ArrowRight className="h-4 w-4 ml-2" />
                 </Button>
               </div>
@@ -1162,7 +1095,7 @@ export default function Konfigurator() {
                 <div>
                   <CardTitle className="text-2xl text-slate-900 dark:text-slate-100">
                     <span className="inline-flex flex-wrap items-center gap-2">
-                      <span>{isEn ? "Panoramic Event Preview" : "Plan sytuacyjny imprezy 2D (skala 1:1)"}</span>
+                      <span>{t("configurator.step3.title")}</span>
                       <Badge
                         variant="outline"
                         className={
@@ -1173,9 +1106,7 @@ export default function Konfigurator() {
                       >
                         {advisorMode === "onnx"
                           ? "AI ONNX v2"
-                          : isEn
-                            ? "Rules"
-                            : "Reguły"}
+                          : t("configurator.step3.rulesBadge")}
                       </Badge>
                       {advisorMode === "onnx" && layoutScore !== null && (
                         <Badge
@@ -1186,16 +1117,14 @@ export default function Konfigurator() {
                               : "border-amber-500 text-amber-800 dark:text-amber-300 text-xs font-semibold"
                           }
                         >
-                          {(() => { const tight = (fitProb ?? 100) < 60 || layoutWarnings.some((w) => w.code === "TERRAIN_TOO_SMALL" || w.code === "OVERFLOW_ITEMS"); const pct = tight && fitProb !== null ? Math.min(layoutScore, fitProb) : layoutScore; return isEn ? (tight ? `Tight fit: ${pct}%` : `Layout score: ${pct}%`) : (tight ? `Ciasno: ${pct}%` : `Jakość układu: ${pct}%`); })()}
+                          {(() => { const tight = (fitProb ?? 100) < 60 || layoutWarnings.some((w) => w.code === "TERRAIN_TOO_SMALL" || w.code === "OVERFLOW_ITEMS"); const pct = tight && fitProb !== null ? Math.min(layoutScore, fitProb) : layoutScore; return t(tight ? "configurator.step3.tightFit" : "configurator.step3.layoutScore", { pct }); })()}
                         </Badge>
                       )}
                     </span>
                   </CardTitle>
                   <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 flex items-center gap-1.5">
                     <Move className="h-4 w-4" />
-                    {isEn
-                      ? "Drag any item directly on your lawn to adjust its spot."
-                      : "Przeciągnij dowolny element po siatce 1×1 m, aby dopasować układ."}
+                    {t("configurator.step3.dragHint")}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -1204,7 +1133,7 @@ export default function Konfigurator() {
                       checked={showLabels}
                       onCheckedChange={(v) => setShowLabels(Boolean(v))}
                     />
-                    {isEn ? "Labels" : "Etykiety"}
+                    {t("configurator.step3.labels")}
                   </label>
                   <Button
                     type="button"
@@ -1214,24 +1143,19 @@ export default function Konfigurator() {
                     onClick={handleRotateSelected}
                     title={
                       canRotateSelected
-                        ? isEn
-                          ? "Rotate selected item by 90°"
-                          : "Obróć zaznaczony obiekt o 90°"
-                        : isEn
-                          ? "Click a rectangular item (e.g. 6×10 m tent, inflatable, table) to rotate"
-                          : "Kliknij prostokątny obiekt (np. namiot 6×10 m, dmuchaniec, stół), aby go obrócić"
+                        ? t("configurator.step3.rotateTitleEnabled") : t("configurator.step3.rotateTitleDisabled")
                     }
                   >
                     <RotateCw className="h-4 w-4 mr-1.5" />
-                    {isEn ? "Rotate 90°" : "Obróć 90°"}
+                    {t("configurator.step3.rotate90")}
                   </Button>
                   <Button type="button" variant="outline" size="sm" onClick={computeLayout}>
                     <RefreshCw className="h-4 w-4 mr-1.5" />
-                    {isEn ? "Auto-arrange" : "Ułóż ponownie"}
+                    {t("configurator.step3.autoArrange")}
                   </Button>
                   <Button type="button" variant="outline" size="sm" onClick={handleDownloadPng}>
                     <Download className="h-4 w-4 mr-1.5" />
-                    {isEn ? "Download PNG" : "Pobierz PNG"}
+                    {t("configurator.step3.downloadPng")}
                   </Button>
                 </div>
               </CardHeader>
@@ -1239,13 +1163,13 @@ export default function Konfigurator() {
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 px-3 py-2.5 text-xs">
                   <div className="flex items-center gap-1.5">
                     <span className="font-semibold text-slate-600 dark:text-slate-300">
-                      {isEn ? "Style:" : "Styl:"}
+                      {t("configurator.step3.styleLabel")}
                     </span>
                     {(
                       [
-                        ["family", isEn ? "Family" : "Rodzinny"],
-                        ["compact", isEn ? "Compact" : "Kompaktowy"],
-                        ["throughput", isEn ? "High-flow" : "Przepustowy"],
+                        ["family", t("configurator.step3.styleFamily")],
+                        ["compact", t("configurator.step3.styleCompact")],
+                        ["throughput", t("configurator.step3.styleThroughput")],
                       ] as const
                     ).map(([val, label]) => (
                       <button
@@ -1264,14 +1188,14 @@ export default function Konfigurator() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="font-semibold text-slate-600 dark:text-slate-300">
-                      {isEn ? "Entrance:" : "Wejście:"}
+                      {t("configurator.step3.entranceLabel")}
                     </span>
                     {(
                       [
-                        ["bottom", isEn ? "Bottom" : "Dół"],
-                        ["top", isEn ? "Top" : "Góra"],
-                        ["left", isEn ? "Left" : "Lewo"],
-                        ["right", isEn ? "Right" : "Prawo"],
+                        ["bottom", t("configurator.step3.sideBottom")],
+                        ["top", t("configurator.step3.sideTop")],
+                        ["left", t("configurator.step3.sideLeft")],
+                        ["right", t("configurator.step3.sideRight")],
                       ] as const
                     ).map(([val, label]) => (
                       <button
@@ -1290,14 +1214,14 @@ export default function Konfigurator() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="font-semibold text-slate-600 dark:text-slate-300">
-                      {isEn ? "Power:" : "Prąd:"}
+                      {t("configurator.step3.powerLabel")}
                     </span>
                     {(
                       [
-                        ["left", isEn ? "Left" : "Lewo"],
-                        ["right", isEn ? "Right" : "Prawo"],
-                        ["top", isEn ? "Top" : "Góra"],
-                        ["bottom", isEn ? "Bottom" : "Dół"],
+                        ["left", t("configurator.step3.sideLeft")],
+                        ["right", t("configurator.step3.sideRight")],
+                        ["top", t("configurator.step3.sideTop")],
+                        ["bottom", t("configurator.step3.sideBottom")],
                       ] as const
                     ).map(([val, label]) => (
                       <button
@@ -1323,27 +1247,27 @@ export default function Konfigurator() {
                     onPointerUp={onPointerUp}
                     onPointerCancel={onPointerUp}
                     className="w-full h-auto block cursor-grab active:cursor-grabbing touch-none"
-                    aria-label={isEn ? "Interactive panoramic event layout" : "Interaktywny panoramiczny podgląd rozstawienia sprzętu"}
+                    aria-label={t("configurator.step3.canvasAria")}
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 text-sm text-slate-700 dark:text-slate-300">
                   <span>
-                    {isEn ? "Terrain area:" : "Powierzchnia terenu:"}{" "}
+                    {t("configurator.step3.terrainArea")}{" "}
                     <strong className="text-slate-900 dark:text-slate-100">{terrainAreaM2} m²</strong>
                   </span>
                   <span>
-                    {isEn ? "Occupied (with safety margin):" : "Zajęte (z buforem bezpieczeństwa):"}{" "}
+                    {t("configurator.step3.usedArea")}{" "}
                     <strong className="text-slate-900 dark:text-slate-100">{usedAreaM2} m²</strong>
                   </span>
                 </div>
 
                 {photo && (
                   <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-3">
-                    <img src={photo.url} alt={isEn ? "Reference terrain photo" : "Zdjęcie orientacyjne terenu"} className="h-24 w-auto rounded-md border border-slate-200 dark:border-slate-700 object-cover" />
+                    <img src={photo.url} alt={t("configurator.step3.refPhotoAlt")} className="h-24 w-auto rounded-md border border-slate-200 dark:border-slate-700 object-cover" />
                     <div className="text-sm text-slate-700 dark:text-slate-300">
-                      <p className="font-semibold text-slate-900 dark:text-slate-100">{isEn ? "Reference photo for the event team" : "Zdjęcie orientacyjne dla właściciela"}</p>
-                      <p className="text-xs mt-1">{isEn ? "Included automatically when you click Download PNG so you can send the 2D plan and photo together." : "Dołącza się automatycznie w pliku po kliknięciu Pobierz PNG — możesz wysłać plan i zdjęcie jednym plikiem."}</p>
+                      <p className="font-semibold text-slate-900 dark:text-slate-100">{t("configurator.step3.refPhotoTitle")}</p>
+                      <p className="text-xs mt-1">{t("configurator.step3.refPhotoDesc")}</p>
                     </div>
                   </div>
                 )}
@@ -1366,7 +1290,7 @@ export default function Konfigurator() {
             <Card className="border-slate-200 dark:border-slate-800 dark:bg-slate-900">
               <CardHeader>
                 <CardTitle className="text-xl text-slate-900 dark:text-slate-100">
-                  {isEn ? "Priced Order Summary" : "Wycenione zamówienie"}
+                  {t("configurator.step3.summaryTitle")}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -1374,10 +1298,10 @@ export default function Konfigurator() {
                   <table className="w-full text-sm text-left">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-                        <th className="py-2 pr-4">{isEn ? "Item" : "Pozycja"}</th>
-                        <th className="py-2 pr-4">{isEn ? "Qty" : "Ilość"}</th>
-                        <th className="py-2 pr-4">{isEn ? "Unit price" : "Cena jedn."}</th>
-                        <th className="py-2 text-right">{isEn ? "Subtotal" : "Razem"}</th>
+                        <th className="py-2 pr-4">{t("configurator.step3.colItem")}</th>
+                        <th className="py-2 pr-4">{t("configurator.step3.colQty")}</th>
+                        <th className="py-2 pr-4">{t("configurator.step3.colUnitPrice")}</th>
+                        <th className="py-2 text-right">{t("configurator.step3.colSubtotal")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1393,7 +1317,7 @@ export default function Konfigurator() {
                             </td>
                             <td className="py-2.5 pr-4 tabular-nums">{l.quantity}</td>
                             <td className="py-2.5 pr-4 tabular-nums">
-                              {l.isFromPrice ? (isEn ? "from " : "od ") : ""}
+                              {l.isFromPrice ? t("configurator.priceFromPrefix") : ""}
                               {l.unitPrice} PLN
                             </td>
                             <td className="py-2.5 text-right font-semibold tabular-nums">
@@ -1409,18 +1333,17 @@ export default function Konfigurator() {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
                   <div>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
-                      {isEn
-                        ? "Estimate based on base/unit rates (transport up to 15 km from Radom is free). Clicking the button opens /contact with this summary pre-filled — to share the image plan, click Download PNG and attach it via email or Messenger." : "Kwota szacunkowa wg stawek katalogu (transport do 15 km od Radomia gratis). Przycisk otwiera formularz /kontakt z gotową listą — aby wysłać obraz planu, pobierz PNG i dołącz go w mailu lub na Messengerze."}
+                      {t("configurator.step3.estimateDisclaimer")}
                     </p>
                     <p className="text-2xl font-bold text-sky-800 dark:text-emerald-400 mt-1 tabular-nums">
-                      {quote.hasFromPrices ? (isEn ? "from " : "od ") : ""}
+                      {quote.hasFromPrices ? t("configurator.priceFromPrefix") : ""}
                       {quote.totalPln} PLN
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-3">
                     <Button type="button" variant="outline" onClick={() => setStep(2)}>
                       <ArrowLeft className="h-4 w-4 mr-2" />
-                      {isEn ? "Edit photo / size" : "Zmień zdjęcie / wymiary"}
+                      {t("configurator.step3.editTerrain")}
                     </Button>
                     <Button
                       type="button"
@@ -1429,7 +1352,7 @@ export default function Konfigurator() {
                       className="btn-gradient text-white font-semibold"
                     >
                       <Send className="h-4 w-4 mr-2" />
-                      {isEn ? "Continue to inquiry form" : "Przejdź do zapytania o termin"}
+                      {t("configurator.step3.toInquiry")}
                     </Button>
                   </div>
                 </div>
