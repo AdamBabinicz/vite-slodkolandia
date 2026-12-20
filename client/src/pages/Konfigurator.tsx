@@ -83,6 +83,9 @@ export default function Konfigurator() {
   const [terrainDepthRaw, setTerrainDepthRaw] = useState("10");
   const [photo, setPhoto] = useState<TerrainPhoto | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [photoScene, setPhotoScene] = useState<{ label: "indoor" | "outdoor" | "uncertain"; indoorPct: number; outdoorPct: number } | null>(null);
+  const [photoSceneLoading, setPhotoSceneLoading] = useState(false);
+  const sceneRunIdRef = useRef(0);
   const [fitError, setFitError] = useState<string | null>(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
 
@@ -238,6 +241,23 @@ export default function Konfigurator() {
           };
         });
         setPhotoError(null);
+        setPhotoScene(null);
+        setPhotoSceneLoading(true);
+        const sRunId = ++sceneRunIdRef.current;
+        void import("@/lib/sceneClassifier")
+          .then(({ classifyTerrainPhoto }) => classifyTerrainPhoto(img))
+          .then((res) => {
+            if (sceneRunIdRef.current !== sRunId) return;
+            setPhotoScene(res);
+          })
+          .catch(() => {
+            if (sceneRunIdRef.current !== sRunId) return;
+            setPhotoScene(null);
+          })
+          .finally(() => {
+            if (sceneRunIdRef.current !== sRunId) return;
+            setPhotoSceneLoading(false);
+          });
       };
       img.onerror = () => {
         URL.revokeObjectURL(objectUrl);
@@ -988,6 +1008,56 @@ export default function Konfigurator() {
                   <span>{photoError}</span>
                 </div>
               )}
+              {photo && photoSceneLoading && (
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  {isEn
+                    ? "AI is analyzing your photo locally in your browser..."
+                    : "AI analizuje zdjęcie lokalnie w przeglądarce..."}
+                </p>
+              )}
+              {photo && !photoSceneLoading && photoScene && (() => {
+                const hasFountain = (quantities["fontanna-czekoladowa"] || 0) > 0;
+                const hasLargeOutdoor =
+                  (quantities["dmuchane-atrakcje"] || 0) > 0 ||
+                  (quantities["namioty-imprezowe"] || 0) > 0 ||
+                  (quantities["namioty-imprezowe-opt-2"] || 0) > 0;
+                const warnOutdoorFountain = photoScene.label === "outdoor" && hasFountain;
+                const warnIndoorLarge = photoScene.label === "indoor" && hasLargeOutdoor;
+                const isWarn = warnOutdoorFountain || warnIndoorLarge;
+                const boxCls = isWarn
+                  ? "border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200"
+                  : "border-emerald-200 bg-emerald-50/70 dark:border-emerald-800 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200";
+                return (
+                  <div className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${boxCls}`}>
+                    {isWarn ? (
+                      <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                    ) : (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+                    )}
+                    <span>
+                      {warnOutdoorFountain
+                        ? isEn
+                          ? `AI detected an outdoor scene (${photoScene.outdoorPct}%). The chocolate fountain is for indoor use only.`
+                          : `AI rozpoznało plener (${photoScene.outdoorPct}%). Fontanna czekoladowa przeznaczona jest wyłącznie do wnętrz.`
+                        : warnIndoorLarge
+                          ? isEn
+                            ? `AI detected an indoor scene (${photoScene.indoorPct}%). Please verify ceiling height and access for tents/inflatables.`
+                            : `AI rozpoznało wnętrze (${photoScene.indoorPct}%). Sprawdź wysokość sufitu i miejsce wjazdu dla namiotu / dmuchańca.`
+                          : photoScene.label === "outdoor"
+                            ? isEn
+                              ? `AI detected: Outdoor (${photoScene.outdoorPct}%).`
+                              : `AI rozpoznało: Plener (${photoScene.outdoorPct}%).`
+                            : photoScene.label === "indoor"
+                              ? isEn
+                                ? `AI detected: Indoor (${photoScene.indoorPct}%).`
+                                : `AI rozpoznało: Wnętrze (${photoScene.indoorPct}%).`
+                              : isEn
+                                ? "AI scene check: mixed / uncertain (continue normally)."
+                                : "AI: typ otoczenia niepewny / mieszany (możesz kontynuować)."}
+                    </span>
+                  </div>
+                );
+              })()}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">

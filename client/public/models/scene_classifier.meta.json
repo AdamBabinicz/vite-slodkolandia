@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "modelName": "places365-resnet18-io-int8",
+  "source": "MIT CSAIL Places365 ResNet18 (1.8M photos)",
+  "quantization": "static-INT8 (QUInt8 act / QInt8 weight)",
+  "inputName": "image",
+  "inputSize": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "outputs": [
+    "io_probs",
+    "scene_probs"
+  ],
+  "ioOrder": [
+    "indoor",
+    "outdoor"
+  ],
+  "sizeMb": 10.88,
+  "fp32Int8MeanDiff": 0.0334,
+  "fp32Int8MaxDiff": 0.0661
+}
