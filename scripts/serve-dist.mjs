@@ -52,7 +52,7 @@ const server = http.createServer((req, res) => {
     }
     const norm = urlPath.replace(/\/+$/, "") || "/";
     res.writeHead(validRoutes.has(norm) ? 200 : 404, { "Content-Type": MIME[".html"] });
-    fs.createReadStream(path.join(DIST, "index.html")).pipe(res);
+    const cfgHtml = path.join(DIST, "konfigurator.html"); const htmlFile = norm === "/konfigurator" && fs.existsSync(cfgHtml) ? cfgHtml : path.join(DIST, "index.html"); fs.createReadStream(htmlFile).pipe(res);
     return;
   }
   const ext = path.extname(filePath).toLowerCase();

@@ -1,32 +1,94 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const preloadConfiguratorChunk = (): Plugin => ({
-  name: "preload-configurator-chunk",
-  transformIndexHtml: {
-    order: "post",
-    handler(html, ctx) {
-      if (!ctx.bundle) return html;
-      const chunk = Object.values(ctx.bundle).find(
-        (item) => item.type === "chunk" && item.name === "Konfigurator"
-      );
-      if (!chunk || chunk.type !== "chunk") return html;
-      const targets = [
-        chunk.fileName,
-        ...chunk.imports.filter(
-          (f) => !f.includes("vendor-motion") && !html.includes(f)
-        ),
-      ].map((f) => `/${f}`);
-      const snippet = `<script>(function(){var p=location.pathname;if(p==="/konfigurator"||p==="/konfigurator/"||p==="/en/configurator"||p==="/en/configurator/"){${JSON.stringify(targets)}.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.href=h;document.head.appendChild(l);});}})();</script>`;
-      return html.replace("</head>", `    ${snippet}\n  </head>`);
+const KONFIGURATOR_SHELL = `<div id="root"><div class="min-h-screen flex flex-col"><main class="flex-1"><section class="pt-24 pb-16 md:pt-28 md:pb-20 bg-slate-50 dark:bg-slate-950 min-h-screen"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="text-center max-w-3xl mx-auto mb-10"><div class="inline-flex items-center rounded-full border border-transparent px-2.5 py-0.5 text-xs font-semibold mb-3 bg-sky-100 text-sky-900 dark:bg-emerald-950 dark:text-emerald-200">Konfigurator Eventowy</div><h1 class="text-3xl md:text-5xl font-bold text-slate-900 dark:text-slate-100 mb-3">Zaplanuj Imprezę na Swoim Terenie</h1><p class="text-base md:text-lg text-slate-600 dark:text-slate-300">Wybierz sprzęt, podaj wymiary terenu (zdjęcie orientacyjne — opcjonalne) i odbierz plan sytuacyjny 2D w skali 1:1 oraz gotową wycenę.</p></div></div></section></main></div></div>`;
+
+const preloadConfiguratorChunk = (): Plugin => {
+  let configuratorHtml: string | null = null;
+  return {
+    name: "preload-configurator-chunk",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        if (!ctx.bundle) return html;
+        const chunk = Object.values(ctx.bundle).find(
+          (item) => item.type === "chunk" && item.name === "Konfigurator"
+        );
+        if (!chunk || chunk.type !== "chunk") return html;
+        const targets = [
+          chunk.fileName,
+          ...chunk.imports.filter(
+            (f) => !f.includes("vendor-motion") && !html.includes(f)
+          ),
+        ].map((f) => `/${f}`);
+
+        const nativePreloads = targets
+          .map((h) => `<link rel="modulepreload" crossorigin href="${h}" />`)
+          .join("\n    ");
+        const cfgTitle = "Konfigurator Eventowy - SŁODKOLANDIA wita:";
+        const cfgDesc =
+          "Wybierz sprzęt, podaj wymiary terenu (zdjęcie orientacyjne — opcjonalne) i odbierz plan sytuacyjny 2D w skali 1:1 oraz gotową wycenę.";
+        const cfgUrl = "https://www.slodkolandia.cba.pl/konfigurator";
+
+        configuratorHtml = html
+          .replace(
+            /<script>\(function\(\)\{var p=location\.pathname;if\(p==="\/"\|\|p==="\/en"\|\|p==="\/en\/"\)\{[\s\S]*?\}\)\(\);<\/script>\s*/,
+            ""
+          )
+          .replace(/<title>[\s\S]*?<\/title>/, `<title>${cfgTitle}</title>`)
+          .replace(
+            /<meta\s+name="description"[\s\S]*?\/>/,
+            `<meta name="description" content="${cfgDesc}" />`
+          )
+          .replace(
+            /<meta\s+property="og:url"[\s\S]*?\/>/,
+            `<meta property="og:url" content="${cfgUrl}" />`
+          )
+          .replace(
+            /<meta\s+property="og:title"[\s\S]*?\/>/,
+            `<meta property="og:title" content="${cfgTitle}" />`
+          )
+          .replace(
+            /<meta\s+property="og:description"[\s\S]*?\/>/,
+            `<meta property="og:description" content="${cfgDesc}" />`
+          )
+          .replace(
+            /<meta\s+name="twitter:title"[\s\S]*?\/>/,
+            `<meta name="twitter:title" content="${cfgTitle}" />`
+          )
+          .replace(
+            /<meta\s+name="twitter:description"[\s\S]*?\/>/,
+            `<meta name="twitter:description" content="${cfgDesc}" />`
+          )
+          .replace(
+            /<link\s+data-rh="true"[\s\S]*?rel="canonical"[\s\S]*?\/>/,
+            `<link data-rh="true" href="${cfgUrl}" rel="canonical" />`
+          )
+          .replace("</head>", `    ${nativePreloads}\n  </head>`)
+          .replace('<div id="root"></div>', KONFIGURATOR_SHELL);
+
+        const snippet = `<script>(function(){var p=location.pathname;if(p==="/konfigurator"||p==="/konfigurator/"||p==="/en/configurator"||p==="/en/configurator/"){${JSON.stringify(targets)}.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.href=h;document.head.appendChild(l);});}})();</script>`;
+        return html.replace("</head>", `    ${snippet}\n  </head>`);
+      },
     },
-  },
-});
+    closeBundle() {
+      if (configuratorHtml) {
+        fs.writeFileSync(
+          path.resolve(__dirname, "dist/client/konfigurator.html"),
+          configuratorHtml,
+          "utf8"
+        );
+      }
+    },
+  };
+};
+
 const stripUnusedOrtWasm = (): Plugin => ({
   name: "strip-unused-ort-wasm",
   generateBundle(_options, bundle) {
@@ -37,6 +99,7 @@ const stripUnusedOrtWasm = (): Plugin => ({
     }
   },
 });
+
 export default defineConfig({
   root: "client",
   plugins: [react(), preloadConfiguratorChunk(), stripUnusedOrtWasm()],

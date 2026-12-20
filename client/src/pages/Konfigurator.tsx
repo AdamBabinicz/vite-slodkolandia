@@ -20,7 +20,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useLanguage } from "@/hooks/useLanguage";
 import {
@@ -790,10 +789,10 @@ export default function Konfigurator() {
                 )}
 
                 <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
-                  <Label htmlFor="cfg-city" className="flex items-center gap-1.5 text-slate-700 dark:text-slate-200">
+                  <label htmlFor="cfg-city" className="text-sm font-medium leading-none flex items-center gap-1.5 text-slate-700 dark:text-slate-200">
                     <MapPin className="h-3.5 w-3.5" />
                     {isEn ? "Town / city (optional)" : "Miejscowość (opcjonalnie)"}
-                  </Label>
+                  </label>
                   <Input
                     id="cfg-city"
                     value={cityInput}
@@ -940,9 +939,9 @@ export default function Konfigurator() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="terrain-width" className="text-slate-800 dark:text-slate-100">
+                  <label htmlFor="terrain-width" className="text-sm font-medium leading-none text-slate-800 dark:text-slate-100">
                     {isEn ? "Available width (meters) *" : "Dostępna szerokość terenu [m] *"}
-                  </Label>
+                  </label>
                   <Input
                     id="terrain-width"
                     type="number"
@@ -955,9 +954,9 @@ export default function Konfigurator() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="terrain-depth" className="text-slate-800 dark:text-slate-100">
+                  <label htmlFor="terrain-depth" className="text-sm font-medium leading-none text-slate-800 dark:text-slate-100">
                     {isEn ? "Available depth (meters) *" : "Dostępna głębokość terenu [m] *"}
-                  </Label>
+                  </label>
                   <Input
                     id="terrain-depth"
                     type="number"

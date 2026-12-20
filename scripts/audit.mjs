@@ -149,6 +149,18 @@ if (!/img-src[^;]*\bblob:/.test(htContent)) fail("CSP img-src w .htaccess nie za
 else ok("CSP img-src pozwala na blob:");
 if (!/script-src[^;]*'wasm-unsafe-eval'/.test(htContent)) fail("CSP script-src w .htaccess nie zawiera 'wasm-unsafe-eval' (ONNX WASM)");
 else ok("CSP script-src pozwala na 'wasm-unsafe-eval'");
+// 6. Dedykowany konfigurator.html pod LCP (bez preloadu Hero i z natywnym modulepreload)
+const cfgHtmlPath = path.join(DIST, "konfigurator.html");
+if (!fs.existsSync(cfgHtmlPath)) {
+  fail("Brak dist/client/konfigurator.html");
+} else {
+  const cfgHtml = fs.readFileSync(cfgHtmlPath, "utf8");
+  if (!cfgHtml.includes('rel="modulepreload"') || !cfgHtml.includes("/assets/Konfigurator-")) fail("konfigurator.html nie ma natywnego modulepreload dla Konfigurator-*.js");
+  else if (cfgHtml.includes("/img/n/32.avif")) fail("konfigurator.html nadal zawiera preload Hero z /");
+  else if (!cfgHtml.includes("Zaplanuj Imprezę na Swoim Terenie")) fail("konfigurator.html nie zawiera statycznego nagłówka pod LCP");
+  else if (!htContent.includes("/konfigurator.html [L]")) fail("Brak reguły RewriteRule ^konfigurator/?$ /konfigurator.html [L] w .htaccess");
+  else ok("konfigurator.html poprawny (natywny modulepreload, brak preloadu Hero, statyczny LCP shell, reguła .htaccess)");
+}
 if (errors > 0) {
   console.error(`\nAudyt zakończony z ${errors} błędami.`);
   process.exit(1);
