@@ -271,7 +271,7 @@ export default function Modal({ isOpen, onClose, attraction }: ModalProps) {
                       <p className="text-xs md:text-sm text-muted-foreground mt-2 text-center">
                         {t("modal.pricingIncludes", {
                           defaultValue:
-                            "Transport do 15 km od Radomia gratis (namioty i meble do 30 km, dmuchańce i fontanna do 100 km).",
+                            "Bezpłatny dowóz do 30 km od Radomia (namioty i meble do 30 km, dmuchańce i fontanna do 100 km).",
                         })}
                       </p>
                     </div>

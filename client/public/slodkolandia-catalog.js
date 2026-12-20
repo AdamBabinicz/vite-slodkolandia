@@ -9,10 +9,10 @@ export const BUSINESS_INFO = {
   llmsUrl: "https://www.slodkolandia.cba.pl/llms.txt",
   baseCity: "Radom",
   address: "ul. Żeromskiego 95/97, 26-610 Radom, Polska",
-  freeTransportKm: 15,
+  freeTransportKm: 30,
   maxRadiusKm: 100,
   currency: "PLN",
-  workingHours: "Pon-Pt 08:00-20:00, Sob 09:00-21:00, Nd 10:00-18:00",
+  workingHours: "Pon-Pt 08:00-18:00, Sob 09:00-18:00, Nd 10:00-18:00",
   notes: ["Ceny oznaczone isFromPrice: true są cenami bazowymi od — ostateczna wycena po potwierdzeniu terminu i zakresu.", "Dodatkowe przekąski i czekolada oraz dystans powyżej 100 km wyceniane indywidualnie."],
 };
 
@@ -32,6 +32,7 @@ export const CATALOG_OFFERS = [
   { id: "dmuchane-atrakcje", category: "dmuchance", namePl: "Zamki i Zjeżdżalnie Dmuchane", nameEn: "Inflatable Castles & Slides", unitCode: "E48", unitLabelPl: "impreza", unitPrice: 800, isFromPrice: true, currency: "PLN", minQuantity: 1, sourceSection: "https://www.slodkolandia.cba.pl/cennik#dmuchane-atrakcje" },
   { id: "wata-cukrowa", category: "cukiernicze", namePl: "Wata Cukrowa z obsługą", nameEn: "Cotton Candy with operator", unitCode: "HUR", unitLabelPl: "godzina", unitPrice: 120, isFromPrice: true, currency: "PLN", minQuantity: 1, sourceSection: "https://www.slodkolandia.cba.pl/cennik#wata-cukrowa" },
   { id: "popcorn", category: "cukiernicze", namePl: "Popcorn z obsługą", nameEn: "Popcorn with operator", unitCode: "HUR", unitLabelPl: "godzina", unitPrice: 140, isFromPrice: true, currency: "PLN", minQuantity: 1, sourceSection: "https://www.slodkolandia.cba.pl/cennik#popcorn" },
+  { id: "stoly-krzesla-obrusy-item-5", category: "wyposazenie", namePl: "Ogrzewanie do namiotu", nameEn: "Tent heater", unitCode: "E48", unitLabelPl: "impreza", unitPrice: 50, isFromPrice: false, currency: "PLN", minQuantity: 1, sourceSection: "https://www.slodkolandia.cba.pl/cennik#stoly-krzesla-obrusy" },
   { id: "fontanna-czekoladowa", category: "cukiernicze", namePl: "Fontanna Czekoladowa", nameEn: "Chocolate Fountain", unitCode: "E48", unitLabelPl: "impreza", unitPrice: 800, isFromPrice: true, currency: "PLN", minQuantity: 1, sourceSection: "https://www.slodkolandia.cba.pl/cennik#fontanna-czekoladowa" },
 ];
 
@@ -60,10 +61,10 @@ export function checkServiceArea(input) {
     return { ok: true, status: "unknown", withinStandardRadius: false, freeTransport: false, estimatedDistanceKm: null, matchedCity: null, maxRadiusKm: BUSINESS_INFO.maxRadiusKm, freeTransportKm: BUSINESS_INFO.freeTransportKm, note: "Podaj odległość w km od Radomia lub nazwę miejscowości (np. Radom, Jedlińsk, Skaryszew, Pionki, Kozienice, Szydłowiec, Kielce, Warszawa, Lublin)." };
   }
   if (km <= BUSINESS_INFO.freeTransportKm) {
-    return { ok: true, status: "free_zone", withinStandardRadius: true, freeTransport: true, estimatedDistanceKm: km, matchedCity, maxRadiusKm: BUSINESS_INFO.maxRadiusKm, freeTransportKm: BUSINESS_INFO.freeTransportKm, note: "Darmowy transport i montaż w strefie do 15 km od Radomia." };
+    return { ok: true, status: "free_zone", withinStandardRadius: true, freeTransport: true, estimatedDistanceKm: km, matchedCity, maxRadiusKm: BUSINESS_INFO.maxRadiusKm, freeTransportKm: BUSINESS_INFO.freeTransportKm, note: "Bezpłatny transport i montaż w strefie do 30 km od Radomia (namioty i meble do 30 km; dmuchańce, wata, popcorn i fontanna do 100 km)." };
   }
   if (km <= BUSINESS_INFO.maxRadiusKm) {
-    return { ok: true, status: "within_radius", withinStandardRadius: true, freeTransport: false, estimatedDistanceKm: km, matchedCity, maxRadiusKm: BUSINESS_INFO.maxRadiusKm, freeTransportKm: BUSINESS_INFO.freeTransportKm, note: "Obsługa w standardowym zasięgu do 100 km od Radomia (koszt dojazdu powyżej 15 km ustalany indywidualnie)." };
+    return { ok: true, status: "within_radius", withinStandardRadius: true, freeTransport: false, estimatedDistanceKm: km, matchedCity, maxRadiusKm: BUSINESS_INFO.maxRadiusKm, freeTransportKm: BUSINESS_INFO.freeTransportKm, note: "Obsługa w standardowym zasięgu do 100 km od Radomia (bezpłatny dowóz do 30 km; powyżej 30 km koszt ustalany indywidualnie)." };
   }
   return { ok: true, status: "extended_quote", withinStandardRadius: false, freeTransport: false, estimatedDistanceKm: km, matchedCity, maxRadiusKm: BUSINESS_INFO.maxRadiusKm, freeTransportKm: BUSINESS_INFO.freeTransportKm, note: "Miejscowość poza standardowym promieniem 100 km od Radomia (np. Lublin ok. 112 km realizowany przy większych pakietach). Wymagana indywidualna wycena telefoniczna: +48 531 890 827." };
 }
@@ -89,5 +90,5 @@ export function estimateServiceQuote(args) {
   const totalPln = Math.round(lines.reduce((acc, l) => acc + l.subtotal, 0) * 100) / 100;
   const hasFromPrices = lines.some((l) => l.isFromPrice);
   const area = checkServiceArea({ location: a.location, distanceKm: a.distanceKm });
-  return { ok: true, currency: "PLN", lines, totalPln, hasFromPrices, priceLabel: hasFromPrices ? "od " + totalPln + " PLN" : totalPln + " PLN", disclaimer: "Wycena szacunkowa na podstawie stawek minimalnych/jednostkowych katalogu. Nie obejmuje dojazdu powyżej 15 km ani opcjonalnych dodatków. Rezerwacja terminu telefonicznie (+48 531 890 827) lub przez /kontakt.", area };
+  return { ok: true, currency: "PLN", lines, totalPln, hasFromPrices, priceLabel: hasFromPrices ? "od " + totalPln + " PLN" : totalPln + " PLN", disclaimer: "Wycena szacunkowa na podstawie stawek minimalnych/jednostkowych katalogu. Nie obejmuje dojazdu powyżej 30 km ani opcjonalnych dodatków. Rezerwacja terminu telefonicznie (+48 531 890 827) lub przez /kontakt.", area };
 }

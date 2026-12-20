@@ -39,7 +39,7 @@
           ]
         }
       },
-      "instructions": "\nYou are the official agent advisor for {site_name} (Radom, Poland). Help callers with event attractions (party tents, tables/chairs/linens, inflatables, cotton candy, popcorn, chocolate fountains, comprehensive event service).\n{grounding_rules}\nHow to work:\n- For catalog items, unit codes, free extras (grass/lighting with furniture) and contact info, ask slodkolandia_catalog.\n- For any price calculation, multi-item package or delivery radius check (15 km free, 100 km standard), ask slodkolandia_estimator.\n- Answer concisely in the caller language (Polish or English) and quote exact numbers, units and disclaimers returned by tools.\n",
+      "instructions": "\nYou are the official agent advisor for {site_name} (Radom, Poland). Help callers with event attractions (party tents, tables/chairs/linens, inflatables, cotton candy, popcorn, chocolate fountains, comprehensive event service).\n{grounding_rules}\nHow to work:\n- For catalog items, unit codes, free extras (grass/lighting with furniture) and contact info, ask slodkolandia_catalog.\n- For any price calculation, multi-item package or delivery radius check (30 km free, 100 km standard), ask slodkolandia_estimator.\n- Answer concisely in the caller language (Polish or English) and quote exact numbers, units and disclaimers returned by tools.\n",
       "tools": [
         "slodkolandia_catalog",
         "slodkolandia_estimator"
@@ -70,7 +70,7 @@
     {
       "name": "slodkolandia_estimator",
       "function": {
-        "description": "Calculates deterministic PLN estimates from verified offer IDs and checks Radom 15 km / 100 km transport coverage.",
+        "description": "Calculates deterministic PLN estimates from verified offer IDs and checks Radom 30 km / 100 km transport coverage.",
         "parameters": {
           "type": "object",
           "properties": {

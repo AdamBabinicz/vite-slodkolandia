@@ -4,7 +4,7 @@ export function registerActions(actions) {
   const ids = CATALOG_OFFERS.map((o) => o.id);
   actions.register({
     name: "get_offer_catalog",
-    description: "Read the verified Słodkolandia catalog (tents, tables/chairs/linens, inflatables, cotton candy, popcorn, chocolate fountain, comprehensive service), PLN prices, units, free 15 km zone, 100 km standard radius and contact channels.",
+    description: "Read the verified Słodkolandia catalog (tents, tables/chairs/linens, inflatables, cotton candy, popcorn, chocolate fountain, comprehensive service), PLN prices, units, free 30 km zone, 100 km standard radius and contact channels.",
     effect: "read",
     inputSchema: { type: "object", additionalProperties: false, properties: { category: { type: "string", enum: ["all", "namioty", "wyposazenie", "dmuchance", "cukiernicze", "uslugi"] } } },
     execute: getOfferCatalog,
@@ -18,7 +18,7 @@ export function registerActions(actions) {
   });
   actions.register({
     name: "check_service_area",
-    description: "Check deterministically whether a town/city or distanceKm from Radom qualifies for free transport (<=15 km), standard radius (<=100 km) or extended quote.",
+    description: "Check deterministically whether a town/city or distanceKm from Radom qualifies for free transport (<=30 km), standard radius (<=100 km) or extended quote.",
     effect: "read",
     inputSchema: { type: "object", additionalProperties: false, properties: { location: { type: "string", maxLength: 120 }, distanceKm: { type: "number", minimum: 0, maximum: 1000 } } },
     execute: checkServiceArea,

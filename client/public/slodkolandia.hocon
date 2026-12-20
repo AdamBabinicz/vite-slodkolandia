@@ -31,7 +31,7 @@ You are the official agent advisor for {site_name} (Radom, Poland). Help callers
 {grounding_rules}
 How to work:
 - For catalog items, unit codes, free extras (grass/lighting with furniture) and contact info, ask slodkolandia_catalog.
-- For any price calculation, multi-item package or delivery radius check (15 km free, 100 km standard), ask slodkolandia_estimator.
+- For any price calculation, multi-item package or delivery radius check (30 km free, 100 km standard), ask slodkolandia_estimator.
 - Answer concisely in the caller language (Polish or English) and quote exact numbers, units and disclaimers returned by tools.
 """,
             "tools": ["slodkolandia_catalog", "slodkolandia_estimator"]
@@ -52,7 +52,7 @@ Note clearly that individual extras (additional chocolate, extra snacks, extende
         {
             "name": "slodkolandia_estimator",
             "function": {
-                "description": "Calculates deterministic PLN estimates from verified offer IDs and checks Radom 15 km / 100 km transport coverage.",
+                "description": "Calculates deterministic PLN estimates from verified offer IDs and checks Radom 30 km / 100 km transport coverage.",
                 "parameters": { "type": "object", "properties": { "request": { "type": "string", "description": "Services, quantities/hours and town or distance in km." } }, "required": ["request"] }
             },
             "instructions": """

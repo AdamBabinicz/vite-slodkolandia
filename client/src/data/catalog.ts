@@ -21,7 +21,7 @@ export const BUSINESS_INFO = {
   phone: "+48531890827",
   email: "mariuszek1989poczta@wp.pl",
   baseCity: "Radom",
-  freeTransportKm: 15,
+  freeTransportKm: 30,
   maxRadiusKm: 100,
   currency: "PLN" as const,
 };

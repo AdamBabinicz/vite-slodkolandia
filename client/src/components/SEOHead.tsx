@@ -55,12 +55,12 @@ const pageSpecificSEOMeta: Record<
   [PAGE_KEYS.TENTS_LANDING]: {
     pl: {
       title: "Namioty imprezowe Radom 30 km | SŁODKOLANDIA wita:",
-      description: "Wynajem namiotów imprezowych 6×6 i 6×10 m, stołów, krzeseł i obrusów do 30 km od Radomia. Trawa i oświetlenie gratis, dojazd 15 km bezpłatnie. Zadzwoń",
+      description: "Wynajem namiotów imprezowych 6×6 i 6×10 m, stołów, krzeseł i obrusów. Trawa, oświetlenie i dowóz do 30 km od Radomia gratis. Ogrzewanie 50 zł. Zadzwoń",
       ogImage: "/img/n/32.jpg",
     },
     en: {
       title: "Party Tent Rental Radom 30 km | SŁODKOLANDIA wita:",
-      description: "Party tent rental (6×6 m & 6×10 m), tables, chairs and white tablecloths within 30 km of Radom. Artificial turf & lighting included free; 15 km delivery free.",
+      description: "Party tent rental (6×6 m & 6×10 m), tables, chairs, tablecloths & optional heater (PLN 50). Artificial turf, lighting & 30 km delivery from Radom free.",
       ogImage: "/img/n/32.jpg",
     },
   },

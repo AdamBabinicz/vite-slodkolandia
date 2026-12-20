@@ -16,6 +16,7 @@ export default function WynajemNamiotowRadom() {
     { name: "tentsLanding.r3Name", spec: "tentsLanding.r3Spec", price: "tentsLanding.r3Price" },
     { name: "tentsLanding.r4Name", spec: "tentsLanding.r4Spec", price: "tentsLanding.r4Price" },
     { name: "tentsLanding.r5Name", spec: "tentsLanding.r5Spec", price: "tentsLanding.r5Price" },
+    { name: "tentsLanding.r6Name", spec: "tentsLanding.r6Spec", price: "tentsLanding.r6Price" },
   ];
 
   const faqs = [
