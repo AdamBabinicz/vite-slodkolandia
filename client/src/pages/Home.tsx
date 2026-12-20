@@ -198,6 +198,97 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="py-16 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <p className="text-sm font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 mb-2">
+              {t("home.booking.eyebrow", { year: new Date().getFullYear() })}
+            </p>
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-800 dark:text-slate-100 mb-3">
+              {t("home.booking.title")}
+            </h2>
+            <p className="text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
+              {t("home.booking.subtitle")}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              { step: "1", titleKey: "home.booking.step1Title", descKey: "home.booking.step1Desc" },
+              { step: "2", titleKey: "home.booking.step2Title", descKey: "home.booking.step2Desc" },
+              { step: "3", titleKey: "home.booking.step3Title", descKey: "home.booking.step3Desc" },
+            ].map((s) => (
+              <div
+                key={s.step}
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-6"
+              >
+                <div className="w-10 h-10 rounded-full bg-sky-700 text-white font-bold flex items-center justify-center mb-4">
+                  {s.step}
+                </div>
+                <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-2">
+                  {t(s.titleKey)}
+                </h3>
+                <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+                  {t(s.descKey)}
+                </p>
+              </div>
+            ))}
+          </div>
+          <div className="text-center mt-8">
+            <Link href={getInternalRoutePath(PAGE_KEYS.CONFIGURATOR, language)}>
+              <Button variant="outline" size="lg" className="font-semibold">
+                {t("home.booking.cta")}
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 bg-slate-50 dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-800 dark:text-slate-100 mb-3">
+              {t("reviews.pageTitle")}
+            </h2>
+            <p className="text-base text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
+              {t("reviews.sourceGoogle")}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {["kromer", "nowywy", "holmes"].map((key) => (
+              <figure
+                key={key}
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between"
+              >
+                <div>
+                  <div
+                    className="flex items-center gap-0.5 text-amber-500 mb-3"
+                    role="img"
+                    aria-label={t("home.reviews.ratingLabel")}
+                  >
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star key={i} aria-hidden="true" className="h-4 w-4 fill-amber-400 text-amber-400" />
+                    ))}
+                  </div>
+                  <blockquote className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed mb-4">
+                    {t("home.reviews.quote", { text: t(`reviews.${key}.text`) })}
+                  </blockquote>
+                </div>
+                <figcaption className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                  {t(`reviews.${key}.author`)} • {t(`reviews.${key}.details`)}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="text-center mt-8">
+            <Link href={getInternalRoutePath(PAGE_KEYS.REVIEWS, language)}>
+              <Button variant="outline" size="lg" className="font-semibold">
+                {t("home.reviews.cta")}
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <CallToAction />
 
       <section className="py-16 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">

@@ -754,6 +754,19 @@ const plTranslations: Record<string, string> = {
     "reviewModal.qrLabelLine1": "Kod QR - Dodaj opinię",
     "reviewModal.qrLabelLine2": "lub kliknij w link:",
     "reviewModal.googleButton": "Dodaj opinię w Google",
+    "home.booking.eyebrow": "Sezon {year} • Rezerwacja",
+    "home.booking.title": "Jak zarezerwować atrakcje w 3 krokach",
+    "home.booking.subtitle": "Prosty proces wynajmu na wesela, urodziny, festyny i eventy firmowe w Radomiu oraz do 100 km.",
+    "home.booking.step1Title": "Wybierz sprzęt i sprawdź teren",
+    "home.booking.step1Desc": "Dobierz namioty, stoły, dmuchańce lub strefę gastro i sprawdź rozstawienie 1:1 w konfiguratorze 2D.",
+    "home.booking.step2Title": "Potwierdź termin i dojazd",
+    "home.booking.step2Desc": "Wyślij zapytanie przez formularz lub zadzwoń. Transport do 15 km od Radomia gratis, obsługa do 100 km.",
+    "home.booking.step3Title": "Dostawa, montaż i odbiór",
+    "home.booking.step3Desc": "Przywozimy, rozstawiamy i odbieramy czysty sprzęt po imprezie — z jasnymi warunkami umowy.",
+    "home.booking.cta": "Otwórz konfigurator imprezy 2D",
+    "home.reviews.quote": "„{text}”",
+    "home.reviews.ratingLabel": "Ocena 5 na 5",
+    "home.reviews.cta": "Zobacz wszystkie opinie klientów",
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(
