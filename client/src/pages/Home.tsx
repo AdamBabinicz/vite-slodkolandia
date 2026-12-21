@@ -54,8 +54,8 @@ export default function Home() {
                 <img
                   src={image}
                   alt={`Event setup ${index + 1}`}
-                  width={1280}
-                  height={960}
+                  width={900}
+                  height={676}
                   className="w-full h-full object-cover"
                   loading={index === 0 ? "eager" : "lazy"}
                   decoding="async"

@@ -39,6 +39,7 @@ export const attractions: Attraction[] = [
   {
     id: "namioty-imprezowe",
     landingPageKey: PAGE_KEYS.TENTS_LANDING,
+    cardImage: "/img/n/1-card.avif",
     name: "Namioty Imprezowe",
     category: "namioty",
     description: "attractionsData.namioty-imprezowe.description",
@@ -98,6 +99,7 @@ export const attractions: Attraction[] = [
   },
   {
     id: "stoly-krzesla-obrusy",
+    cardImage: "/img/s/3-card.avif",
     name: "Stoły, Krzesła i Obrusy",
     category: "wyposazenie",
     description: "attractionsData.stoly-krzesla-obrusy.description",
@@ -207,6 +209,7 @@ export const attractions: Attraction[] = [
   },
   {
     id: "wata-cukrowa",
+    cardImage: "/img/w/11-card.avif",
     name: "Wata Cukrowa",
     category: "cukiernicze",
     description: "attractionsData.wata-cukrowa.description",
@@ -257,6 +260,7 @@ export const attractions: Attraction[] = [
   },
   {
     id: "popcorn",
+    cardImage: "/img/p/1-card.avif",
     name: "Popcorn",
     category: "cukiernicze",
     description: "attractionsData.popcorn.description",
@@ -307,6 +311,7 @@ export const attractions: Attraction[] = [
   },
   {
     id: "fontanna-czekoladowa",
+    cardImage: "/img/f/1-card.avif",
     name: "Fontanna Czekoladowa",
     category: "cukiernicze",
     description: "attractionsData.fontanna-czekoladowa.description",
