@@ -289,6 +289,25 @@ function RouteSuspenseFallback() {
       </div>
     );
   }
+    const isGaleria = typeof window !== "undefined" && /^\/(galeria|en\/gallery)\/?$/.test(window.location.pathname);
+  if (isGaleria) {
+    return (
+      <div className="pt-16 min-h-screen">
+        <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <div className="flex justify-center mb-6">
+                <div className="w-16 h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full" />
+              </div>
+              <h1 className="text-4xl md:text-5xl font-bold text-slate-800 dark:text-white mb-6">Zobacz Nasze Atrakcje w Akcji!</h1>
+              <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">Galeria zdjęć z naszych realizacji eventowych. Odkryj, jak wyglądają nasze atrakcje na prawdziwych imprezach i eventach w Radomiu i okolicach.</p>
+              <div className="inline-flex items-center rounded-full border border-transparent font-semibold text-lg px-4 py-2 bg-white/80 dark:bg-card dark:text-card-foreground">Ponad 500 zrealizowanych eventów</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
   if (!isKonf) return <div className="min-h-screen" />;
   return (
     <section className="pt-24 pb-16 md:pt-28 md:pb-20 bg-slate-50 dark:bg-slate-950 min-h-screen">

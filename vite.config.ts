@@ -17,12 +17,15 @@ const CENNIK_SHELL = `<div id="root"><div class="min-h-screen flex flex-col"><ma
 
 const KONTAKT_SHELL = `<div id="root"><div class="min-h-screen flex flex-col"><main class="flex-1"><div class="pt-16 min-h-screen"><section class="py-20 bg-gradient-to-br from-sky-50 to-emerald-50 dark:from-slate-900 dark:to-slate-800"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="text-center"><div class="flex justify-center mb-6"><div class="w-16 h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full"></div></div><h1 class="text-2xl md:text-4xl font-bold text-slate-800 dark:text-slate-100 mb-6">Skontaktuj się z Nami</h1><p class="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">Zorganizujmy razem Twoją niezapomnianą imprezę! Skontaktuj się z nami już dziś i sprawdź dostępność na Twój termin.</p><div class="flex flex-wrap justify-center gap-4"><div class="inline-flex items-center rounded-full border border-transparent font-semibold text-lg px-4 py-2 bg-secondary text-secondary-foreground">\u26A1 Szybka odpowiedź</div><div class="inline-flex items-center rounded-full border border-transparent font-semibold text-lg px-4 py-2 bg-secondary text-secondary-foreground">\u{1F4AC} Darmowa konsultacja</div><div class="inline-flex items-center rounded-full border border-transparent font-semibold text-lg px-4 py-2 bg-secondary text-secondary-foreground">\u{1F4CB} Indywidualne wyceny</div></div></div></div></section></div></main></div></div>`;
 
+const GALERIA_SHELL = `<div id="root"><div class="min-h-screen flex flex-col"><main class="flex-1"><div class="pt-16 min-h-screen"><section class="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="text-center"><div class="flex justify-center mb-6"><div class="w-16 h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full"></div></div><h1 class="text-4xl md:text-5xl font-bold text-slate-800 dark:text-white mb-6">Zobacz Nasze Atrakcje w Akcji!</h1><p class="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">Galeria zdjęć z naszych realizacji eventowych. Odkryj, jak wyglądają nasze atrakcje na prawdziwych imprezach i eventach w Radomiu i okolicach.</p><div class="inline-flex items-center rounded-full border border-transparent font-semibold text-lg px-4 py-2 bg-white/80 dark:bg-card dark:text-card-foreground">Ponad 500 zrealizowanych eventów</div></div></div></section></div></main></div></div>`;
+
 const preloadConfiguratorChunk = (): Plugin => {
   let configuratorHtml: string | null = null;
   let ofertaHtml: string | null = null;
   let onasHtml: string | null = null;
   let cennikHtml: string | null = null;
   let kontaktHtml: string | null = null;
+  let galeriaHtml: string | null = null;
   return {
     name: "preload-configurator-chunk",
     transformIndexHtml: {
@@ -238,12 +241,55 @@ const preloadConfiguratorChunk = (): Plugin => {
           }
         }
 
+                const galeriaChunk = Object.values(ctx.bundle).find(
+          (item) => item.type === "chunk" && item.name === "Galeria"
+        );
+        if (galeriaChunk && galeriaChunk.type === "chunk") {
+          const galeriaTargets = [
+            galeriaChunk.fileName,
+            ...galeriaChunk.imports.filter(
+              (f) => !f.includes("vendor-motion") && !html.includes(f)
+            ),
+          ].map((f) => `/${f}`);
+          const galeriaPreloads = galeriaTargets
+            .map((h) => `<link rel="modulepreload" crossorigin href="${h}" />`)
+            .join("\n    ");
+          const gaTitle = "Galeria Zdjęć - SŁODKOLANDIA wita: Atrakcje | Radom";
+          const gaDesc = "Zobacz zdjęcia z naszych realizacji i eventów. Namioty, dmuchańce, wata cukrowa i uśmiechy dzieci w Radomiu.";
+          const gaUrl = "https://www.slodkolandia.cba.pl/galeria";
+          galeriaHtml = html
+            .replace(/<script>\(function\(\)\{var p=location\.pathname;var h=p==="\/"[\s\S]*?\}\)\(\);<\/script>\s*/, "")
+            .replace(/<title>[\s\S]*?<\/title>/, `<title>${gaTitle}</title>`)
+            .replace(/<meta\s+name="description"[\s\S]*?\/>/, `<meta name="description" content="${gaDesc}" />`)
+            .replace(/<meta\s+property="og:url"[\s\S]*?\/>/, `<meta property="og:url" content="${gaUrl}" />`)
+            .replace(/<meta\s+property="og:title"[\s\S]*?\/>/, `<meta property="og:title" content="${gaTitle}" />`)
+            .replace(/<meta\s+property="og:description"[\s\S]*?\/>/, `<meta property="og:description" content="${gaDesc}" />`)
+            .replace(/<meta\s+name="twitter:title"[\s\S]*?\/>/, `<meta name="twitter:title" content="${gaTitle}" />`)
+            .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/, `<meta name="twitter:description" content="${gaDesc}" />`)
+            .replace(/<link\s+data-rh="true"[\s\S]*?rel="canonical"[\s\S]*?\/>/, `<link data-rh="true" href="${gaUrl}" rel="canonical" />`)
+            .replace("</head>", `    ${galeriaPreloads}\n  </head>`)
+            .replace('<div id="root"></div>', GALERIA_SHELL);
+          if (cssAsset && cssAsset.type === "asset") {
+            const escaped = cssAsset.fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const cssRe = new RegExp(`<link\\s+rel="stylesheet"[^>]*href="/${escaped}"[^>]*>`);
+            const cssText = typeof cssAsset.source === "string" ? cssAsset.source : Buffer.from(cssAsset.source).toString("utf8");
+            galeriaHtml = galeriaHtml.replace(cssRe, () => `<style>${cssText}</style>`);
+          }
+        }
+
         const snippet = `<script>(function(){var p=location.pathname;if(p==="/konfigurator"||p==="/konfigurator/"||p==="/en/configurator"||p==="/en/configurator/"){${JSON.stringify(targets)}.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.href=h;document.head.appendChild(l);});}})();</script>`;
         return html.replace("</head>", `    ${snippet}\n  </head>`);
       },
     },
     closeBundle() {
-                              if (kontaktHtml) {
+                                    if (galeriaHtml) {
+        fs.writeFileSync(
+          path.resolve(__dirname, "dist/client/galeria.html"),
+          galeriaHtml,
+          "utf8"
+        );
+      }
+      if (kontaktHtml) {
         fs.writeFileSync(
           path.resolve(__dirname, "dist/client/kontakt.html"),
           kontaktHtml,
