@@ -208,6 +208,22 @@ function LanguageRouterLogic() {
 
 function RouteSuspenseFallback() {
   const isKonf = typeof window !== "undefined" && /^\/(konfigurator|en\/configurator)\/?$/.test(window.location.pathname);
+    const isOferta = typeof window !== "undefined" && /^\/(oferta|en\/offer)\/?$/.test(window.location.pathname);
+  if (isOferta) {
+    return (
+      <div className="pt-16">
+        <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <h1 className="text-2xl md:text-4xl font-bold text-slate-800 dark:text-white mb-6">Nasza Oferta Atrakcji Eventowych</h1>
+              <p className="text-lg md:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">Odkryj pełną gamę profesjonalnych atrakcji i usług eventowych. Od namiotów imprezowych po kompleksową obsługę wydarzeń.</p>
+              <div className="inline-flex items-center rounded-full border border-transparent font-semibold text-base md:text-lg px-4 py-2 bg-white/80 dark:bg-card dark:text-card-foreground">Namioty do 30 km • atrakcje do 100 km</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
   if (!isKonf) return <div className="min-h-screen" />;
   return (
     <section className="pt-24 pb-16 md:pt-28 md:pb-20 bg-slate-50 dark:bg-slate-950 min-h-screen">
