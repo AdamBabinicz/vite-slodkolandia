@@ -59,6 +59,12 @@ const server = http.createServer((req, res) => {
       "/cennik": "cennik.html",
       "/kontakt": "kontakt.html",
       "/galeria": "galeria.html",
+      "/en/configurator": "en-configurator.html",
+      "/en/offer": "en-offer.html",
+      "/en/about-us": "en-about-us.html",
+      "/en/pricing": "en-pricing.html",
+      "/en/contact": "en-contact.html",
+      "/en/gallery": "en-gallery.html",
     };
     const shellName = SHELL_MAP[norm];
     const shellPath = shellName ? path.join(DIST, shellName) : "";

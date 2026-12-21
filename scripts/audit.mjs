@@ -149,14 +149,20 @@ if (!/img-src[^;]*\bblob:/.test(htContent)) fail("CSP img-src w .htaccess nie za
 else ok("CSP img-src pozwala na blob:");
 if (!/script-src[^;]*'wasm-unsafe-eval'/.test(htContent)) fail("CSP script-src w .htaccess nie zawiera 'wasm-unsafe-eval' (ONNX WASM)");
 else ok("CSP script-src pozwala na 'wasm-unsafe-eval'");
-// 6b. Wszystkie 6 statycznych shelli pod LCP/CLS (inline CSS, min-h-screen, modulepreload, .htaccess)
+// 6b. Wszystkie 12 statycznych shelli PL+EN pod LCP/CLS (inline CSS, min-h-screen, modulepreload, lang, .htaccess)
 const STATIC_SHELLS = [
-  { route: "/konfigurator", file: "konfigurator.html", chunkPrefix: "/assets/Konfigurator-", headingRe: /Zaplanuj Imprezę na\s+Swoim Terenie/ },
-  { route: "/oferta", file: "oferta.html", chunkPrefix: "/assets/Oferta-", headingRe: /Nasza Oferta Atrakcji Eventowych/ },
-  { route: "/o-nas", file: "o-nas.html", chunkPrefix: "/assets/ONas-", headingRe: /O\s+Naszej Firmie/ },
-  { route: "/cennik", file: "cennik.html", chunkPrefix: "/assets/Cennik-", headingRe: /Cennik Naszych Usług/ },
-  { route: "/kontakt", file: "kontakt.html", chunkPrefix: "/assets/Kontakt-", headingRe: /Skontaktuj się z\s+Nami/ },
-  { route: "/galeria", file: "galeria.html", chunkPrefix: "/assets/Galeria-", headingRe: /Zobacz Nasze Atrakcje w\s+Akcji!/ },
+  { route: "/konfigurator", file: "konfigurator.html", chunkPrefix: "/assets/Konfigurator-", lang: "pl", locale: "pl_PL" },
+  { route: "/oferta", file: "oferta.html", chunkPrefix: "/assets/Oferta-", lang: "pl", locale: "pl_PL" },
+  { route: "/o-nas", file: "o-nas.html", chunkPrefix: "/assets/ONas-", lang: "pl", locale: "pl_PL" },
+  { route: "/cennik", file: "cennik.html", chunkPrefix: "/assets/Cennik-", lang: "pl", locale: "pl_PL" },
+  { route: "/kontakt", file: "kontakt.html", chunkPrefix: "/assets/Kontakt-", lang: "pl", locale: "pl_PL" },
+  { route: "/galeria", file: "galeria.html", chunkPrefix: "/assets/Galeria-", lang: "pl", locale: "pl_PL" },
+  { route: "/en/configurator", file: "en-configurator.html", chunkPrefix: "/assets/Konfigurator-", lang: "en", locale: "en_GB" },
+  { route: "/en/offer", file: "en-offer.html", chunkPrefix: "/assets/Oferta-", lang: "en", locale: "en_GB" },
+  { route: "/en/about-us", file: "en-about-us.html", chunkPrefix: "/assets/ONas-", lang: "en", locale: "en_GB" },
+  { route: "/en/pricing", file: "en-pricing.html", chunkPrefix: "/assets/Cennik-", lang: "en", locale: "en_GB" },
+  { route: "/en/contact", file: "en-contact.html", chunkPrefix: "/assets/Kontakt-", lang: "en", locale: "en_GB" },
+  { route: "/en/gallery", file: "en-gallery.html", chunkPrefix: "/assets/Galeria-", lang: "en", locale: "en_GB" },
 ];
 const noCacheMatch = htContent.match(/<FilesMatch "\^\(([^"]+)\)\$">/);
 const noCacheList = noCacheMatch ? noCacheMatch[1] : "";
@@ -170,11 +176,13 @@ for (const s of STATIC_SHELLS) {
   else if (!sHtml.includes("<style>")) fail(`${s.file} nie ma inline <style> (blokujący CSS)`);
   else if (/rel="stylesheet"[^>]*href="\/assets\//.test(sHtml)) fail(`${s.file} nadal zawiera blokujący link CSS z /assets/`);
   else if (!sHtml.includes("min-h-screen")) fail(`${s.file} nie ma min-h-screen (ryzyko CLS stopki)`);
-  else if (!s.headingRe.test(sHtml)) fail(`${s.file} nie zawiera statycznego nagłówka <h1>`);
+  else if (!sHtml.includes(`<html lang="${s.lang}"`)) fail(`${s.file} ma błędny atrybut lang (oczekiwano ${s.lang})`);
+  else if (!sHtml.includes(`property="og:locale" content="${s.locale}"`)) fail(`${s.file} ma błędny og:locale (oczekiwano ${s.locale})`);
+  else if (!/<h1[^>]*>[^<]{3,}<\/h1>/.test(sHtml)) fail(`${s.file} nie zawiera niepustego nagłówka <h1>`);
   else if (!htContent.includes(`/${s.file} [L]`)) fail(`Brak reguły RewriteRule dla /${s.file} w .htaccess`);
   else if (!htContent.includes(`!^/${escapedFile}$`)) fail(`Brak wykluczenia ${s.file} z 404 w .htaccess`);
   else if (!noCacheList.includes(escapedFile)) fail(`Brak ${s.file} w regule no-cache <FilesMatch> w .htaccess`);
-  else ok(`${s.file} poprawny (inline CSS, min-h-screen, modulepreload, <h1>, .htaccess)`);
+  else ok(`${s.file} poprawny (lang=${s.lang}, inline CSS, min-h-screen, modulepreload, <h1>, .htaccess)`);
 }
 // 7. Strażnik modeli AI ONNX (obecność i minimalny rozmiar)
 for (const [rel, minBytes] of [

@@ -259,18 +259,33 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     await expect(page.locator("#name")).toHaveValue("");
   });
 
-  test("Wszystkie 6 statycznych shelli HTML ma inline CSS, min-h-screen i brak preloadu Hero", async ({ request }) => {
-    for (const route of ["/konfigurator", "/oferta", "/o-nas", "/cennik", "/kontakt", "/galeria"]) {
-      const res = await request.get(route);
-      expect(res.status(), route).toBe(200);
+  test("Wszystkie 12 statycznych shelli HTML (PL+EN) ma inline CSS, min-h-screen, lang i brak preloadu Hero", async ({ request }) => {
+    const shells = [
+      { route: "/konfigurator", lang: "pl", locale: "pl_PL" },
+      { route: "/oferta", lang: "pl", locale: "pl_PL" },
+      { route: "/o-nas", lang: "pl", locale: "pl_PL" },
+      { route: "/cennik", lang: "pl", locale: "pl_PL" },
+      { route: "/kontakt", lang: "pl", locale: "pl_PL" },
+      { route: "/galeria", lang: "pl", locale: "pl_PL" },
+      { route: "/en/configurator", lang: "en", locale: "en_GB" },
+      { route: "/en/offer", lang: "en", locale: "en_GB" },
+      { route: "/en/about-us", lang: "en", locale: "en_GB" },
+      { route: "/en/pricing", lang: "en", locale: "en_GB" },
+      { route: "/en/contact", lang: "en", locale: "en_GB" },
+      { route: "/en/gallery", lang: "en", locale: "en_GB" },
+    ];
+    for (const s of shells) {
+      const res = await request.get(s.route);
+      expect(res.status(), s.route).toBe(200);
       const html = await res.text();
-      expect(html, `${route} inline <style>`).toContain("<style>");
-      expect(html, `${route} brak blokujacego CSS`).not.toMatch(/rel="stylesheet"[^>]*href="\/assets\//);
-      expect(html, `${route} min-h-screen`).toContain("min-h-screen");
-      expect(html, `${route} brak preloadu Hero`).not.toContain("/img/n/32.avif");
+      expect(html, `${s.route} lang`).toContain(`<html lang="${s.lang}"`);
+      expect(html, `${s.route} og:locale`).toContain(`property="og:locale" content="${s.locale}"`);
+      expect(html, `${s.route} inline <style>`).toContain("<style>");
+      expect(html, `${s.route} brak blokujacego CSS`).not.toMatch(/rel="stylesheet"[^>]*href="\/assets\//);
+      expect(html, `${s.route} min-h-screen`).toContain("min-h-screen");
+      expect(html, `${s.route} brak preloadu Hero`).not.toContain("/img/n/32.avif");
     }
   });
-
   test("Pozostałe trasy EN renderują się bez błędów JS", async ({ page }) => {
     const pageErrors: string[] = [];
     page.on("pageerror", (err) => pageErrors.push(String(err)));

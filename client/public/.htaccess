@@ -26,7 +26,7 @@ RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
     <FilesMatch "\.(css|js)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
-    <FilesMatch "^(index\.html|konfigurator\.html|oferta\.html|o-nas\.html|cennik\.html|kontakt\.html|galeria\.html|agent-manifest\.json|agent-mcp\.json|links\.json|slodkolandia\.network\.json|slodkolandia\.hocon|site-actions\.js|slodkolandia-catalog\.js|bridge-actions\.js|action-bridge\.html|llms\.txt)$">
+    <FilesMatch "^(index\.html|konfigurator\.html|oferta\.html|o-nas\.html|cennik\.html|kontakt\.html|galeria\.html|en-configurator\.html|en-offer\.html|en-about-us\.html|en-pricing\.html|en-contact\.html|en-gallery\.html|agent-manifest\.json|agent-mcp\.json|links\.json|slodkolandia\.network\.json|slodkolandia\.hocon|site-actions\.js|slodkolandia-catalog\.js|bridge-actions\.js|action-bridge\.html|llms\.txt)$">
         Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
         Header set Pragma "no-cache"
         Header set Expires "0"
@@ -88,6 +88,24 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^galeria/?$ /galeria.html [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^en/configurator/?$ /en-configurator.html [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^en/offer/?$ /en-offer.html [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^en/about-us/?$ /en-about-us.html [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^en/pricing/?$ /en-pricing.html [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^en/contact/?$ /en-contact.html [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^en/gallery/?$ /en-gallery.html [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(o-nas|oferta|galeria|cennik|kontakt|polityka-prywatnosci|regulamin|opinie-klientow|konfigurator|wynajem-namiotow-radom|en(/(about-us|offer|gallery|pricing|contact|privacy-policy|terms-of-service|client-reviews|configurator|tent-rental-radom))?)/?$ /index.html [L]
 RewriteCond %{REQUEST_URI} !^/index\.html$
 RewriteCond %{REQUEST_URI} !^/konfigurator\.html$
@@ -96,6 +114,12 @@ RewriteCond %{REQUEST_URI} !^/o-nas\.html$
 RewriteCond %{REQUEST_URI} !^/cennik\.html$
 RewriteCond %{REQUEST_URI} !^/kontakt\.html$
 RewriteCond %{REQUEST_URI} !^/galeria\.html$
+RewriteCond %{REQUEST_URI} !^/en-configurator\.html$
+RewriteCond %{REQUEST_URI} !^/en-offer\.html$
+RewriteCond %{REQUEST_URI} !^/en-about-us\.html$
+RewriteCond %{REQUEST_URI} !^/en-pricing\.html$
+RewriteCond %{REQUEST_URI} !^/en-contact\.html$
+RewriteCond %{REQUEST_URI} !^/en-gallery\.html$
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ - [R=404,L]
