@@ -131,12 +131,7 @@ export default function Oferta() {
       <div className="pt-16">
         <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              className="text-center"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
+            <div className="text-center">
               <h1 className="text-2xl md:text-4xl font-bold text-slate-800 dark:text-white mb-6">
                 {t("offerPage.heroTitle")}
               </h1>
@@ -149,7 +144,7 @@ export default function Oferta() {
               >
                 {t("offerPage.badgeLocation")}
               </Badge>
-            </motion.div>
+            </div>
           </div>
         </section>
 
@@ -195,12 +190,7 @@ export default function Oferta() {
 
         <section className="py-12 md:py-16 bg-gradient-to-tl from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              className="mb-8"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.3 }}
-            >
+            <div className="mb-8">
               <h2 className="text-2xl md:text-3xl font-bold text-foreground">
                 {activeCategory === "all"
                   ? t("offerPage.allAttractionsCount", {
@@ -211,7 +201,7 @@ export default function Oferta() {
                       count: filteredAttractions.length.toString(),
                     })}
               </h2>
-            </motion.div>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
               {filteredAttractions.map((attraction, index) => (
