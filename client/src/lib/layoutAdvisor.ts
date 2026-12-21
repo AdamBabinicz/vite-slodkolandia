@@ -66,6 +66,7 @@ export interface LayoutResult {
   sceneType: SceneType;
   layoutScore?: number;
   fitProb?: number;
+  fallbackReason?: "too_many_items" | "model_unavailable";
   context?: LayoutContext;
 }
 
@@ -223,7 +224,7 @@ export const ruleBasedLayoutAdvisor: LayoutAdvisor = {
           depthM: d,
           heightM: item.heightM,
           layerOrder: item.layerOrder,
-          src: item.cutoutSrc || item.fallbackSrc,
+          src: item.fallbackSrc,
           fallbackSrc: item.fallbackSrc,
         });
       });

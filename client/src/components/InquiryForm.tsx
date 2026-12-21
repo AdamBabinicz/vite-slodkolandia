@@ -19,6 +19,7 @@ const inquirySchema = z.object({
   phone: z.string().optional(),
   eventDate: z.string().optional(),
   message: z.string().min(10, "inquiryForm.messageError"),
+  _gotcha: z.string().optional(),
 });
 
 type InquiryFormData = Omit<z.infer<typeof inquirySchema>, "attractions">;
@@ -86,8 +87,19 @@ export default function InquiryForm() {
   const onSubmit = async (data: InquiryFormData) => {
     setIsSubmitting(true);
 
+    if (data._gotcha && data._gotcha.trim().length > 0) {
+      toast({
+        title: t("inquiryForm.successTitle"),
+        description: t("inquiryForm.successDescription"),
+      });
+      reset();
+      setSelectedAttractions([]);
+      setIsSubmitting(false);
+      return;
+    }
+    const { _gotcha: _ignored, ...cleanData } = data;
     const formDataToSubmit = {
-      ...data,
+      ...cleanData,
       attractions: selectedAttractions.join(", "),
     };
 
@@ -147,6 +159,16 @@ export default function InquiryForm() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="website_url">Website</label>
+              <input
+                id="website_url"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                {...register("_gotcha")}
+              />
+            </div>
             <div>
               <Label
                 htmlFor="name"

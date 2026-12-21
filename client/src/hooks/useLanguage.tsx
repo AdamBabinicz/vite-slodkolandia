@@ -867,6 +867,7 @@ const plTranslations: Record<string, string> = {
     "configurator.warning.overflowItems": "Część elementów została zbliżona, aby zmieściła się w szerokości kadru.",
     "configurator.step3.title": "Plan sytuacyjny imprezy 2D (skala 1:1)",
     "configurator.step3.rulesBadge": "Reguły",
+    "configurator.step3.rulesLimitBadge": "Reguły (>16 el.)",
     "configurator.step3.tightFit": "Ciasno: {pct}%",
     "configurator.step3.layoutScore": "Jakość układu: {pct}%",
     "configurator.step3.dragHint": "Przeciągnij dowolny element po siatce 1×1 m, aby dopasować układ.",
@@ -1076,11 +1077,13 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({
 };
 
 const PL_ORPHAN_RE = /(^|[\s(\["„])([aiouwzAIOUWZ]) +/g;
+const PL_UNIT_RE = /(\d) +(km|PLN|z\u0142|m\u00B2?|cm|kg|h|min|os\.?|szt\.?)(?![a-zA-ZąćęłńóśźżĄĆĘŁŃÓŚŹŻ\d])/gi;
 function fixPolishOrphans(text: string): string {
   if (!text || text.includes("://") || text.includes("@")) return text;
   return text
     .replace(PL_ORPHAN_RE, "$1$2\u00A0")
-    .replace(PL_ORPHAN_RE, "$1$2\u00A0");
+    .replace(PL_ORPHAN_RE, "$1$2\u00A0")
+    .replace(PL_UNIT_RE, "$1\u00A0$2");
 }
 
 export function useLanguage(): LanguageContextType {

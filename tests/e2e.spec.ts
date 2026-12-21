@@ -205,7 +205,7 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     const desc = await page.locator('meta[name="description"]').getAttribute("content");
     expect(title.length).toBe(50);
     expect((desc || "").length).toBe(150);
-    await expect(page.getByText(/Namiot imprezowy 6×6 m/i)).toBeVisible();
+    await expect(page.getByText(/Namiot imprezowy 6×6\s+m/i)).toBeVisible();
   });
 
   test("Przycisk Namioty imprezowe na / jest czytelny na hover w motywie jasnym", async ({ page }) => {

@@ -170,6 +170,7 @@ export default function Konfigurator() {
   const [fitProb, setFitProb] = useState<number | null>(() =>
     typeof saved?.fitProb === "number" ? saved.fitProb : null
   );
+  const [fallbackReason, setFallbackReason] = useState<"too_many_items" | "model_unavailable" | null>(null);
   const [isDark, setIsDark] = useState<boolean>(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
   const [floorPlanMod, setFloorPlanMod] = useState<FloorPlanMod | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(() =>
@@ -462,6 +463,7 @@ export default function Konfigurator() {
     setSceneType(base.sceneType);
     setLayoutScore(null);
     setFitProb(null);
+    setFallbackReason(null);
     setSelectedId(null);
     void import("@/lib/onnxLayoutAdvisor")
       .then(({ planWithOnnxLayoutAdvisor }) =>
@@ -477,6 +479,7 @@ export default function Konfigurator() {
         setSceneType(res.sceneType);
         setLayoutScore(typeof res.layoutScore === "number" ? res.layoutScore : null);
         setFitProb(typeof res.fitProb === "number" ? res.fitProb : null);
+        setFallbackReason(res.fallbackReason ?? null);
       })
       .catch(() => {
         // zostajemy przy natychmiastowym układzie z reguł
@@ -1229,7 +1232,7 @@ export default function Konfigurator() {
                       >
                         {advisorMode === "onnx"
                           ? "AI ONNX v2"
-                          : t("configurator.step3.rulesBadge")}
+                          : fallbackReason === "too_many_items" ? t("configurator.step3.rulesLimitBadge") : t("configurator.step3.rulesBadge")}
                       </Badge>
                       {advisorMode === "onnx" && layoutScore !== null && (
                         <Badge

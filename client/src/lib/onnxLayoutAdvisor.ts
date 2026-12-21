@@ -279,9 +279,8 @@ export async function planWithOnnxLayoutAdvisor(
   context: LayoutContext = DEFAULT_LAYOUT_CONTEXT
 ): Promise<LayoutResult> {
   const base = ruleBasedLayoutAdvisor.plan(items, quantities, terrain);
-  if (base.placed.length === 0 || base.placed.length > MAX_SLOTS) {
-    return { ...base, context };
-  }
+  if (base.placed.length === 0) return { ...base, context };
+  if (base.placed.length > MAX_SLOTS) return { ...base, context, fallbackReason: "too_many_items" };
 
   try {
     const { ort, session } = await getSession();
@@ -344,6 +343,6 @@ export async function planWithOnnxLayoutAdvisor(
     if (import.meta.env.DEV) {
       console.warn("ONNX v2 layout fallback -> rules:", err);
     }
-    return { ...base, context };
+    return { ...base, context, fallbackReason: "model_unavailable" };
   }
 }

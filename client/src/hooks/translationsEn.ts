@@ -836,6 +836,7 @@ export const enTranslations: Record<string, string> = {
     "configurator.warning.overflowItems": "Some items were scaled closer together to fit the width of your frame.",
     "configurator.step3.title": "Panoramic Event Preview",
     "configurator.step3.rulesBadge": "Rules",
+    "configurator.step3.rulesLimitBadge": "Rules (>16 items)",
     "configurator.step3.tightFit": "Tight fit: {pct}%",
     "configurator.step3.layoutScore": "Layout score: {pct}%",
     "configurator.step3.dragHint": "Drag any item directly on your lawn to adjust its spot.",

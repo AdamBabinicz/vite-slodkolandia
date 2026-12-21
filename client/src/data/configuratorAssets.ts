@@ -25,7 +25,6 @@ export interface ConfiguratorAsset {
   layerOrder: number;
   thumbnailSrc: string;
   /** Docelowy przezroczysty wycinek .webp (opcjonalny na etapie MVP). */
-  cutoutSrc?: string;
   /** Fallback do istniejącego prawdziwego zdjęcia .avif. */
   fallbackSrc: string;
   maxQty: number;
@@ -65,7 +64,6 @@ export const CONFIGURATOR_ASSETS: readonly ConfiguratorAsset[] = [
     safetyMarginM: 0.5,
     layerOrder: 20,
     thumbnailSrc: "/img/konfigurator/thumb/namiot-6x6.avif",
-    cutoutSrc: "/img/konfigurator/namiot-6x6.webp",
     fallbackSrc: "/img/n/1.avif",
     maxQty: 2,
     defaultQty: 0,
@@ -85,7 +83,6 @@ export const CONFIGURATOR_ASSETS: readonly ConfiguratorAsset[] = [
     safetyMarginM: 0.5,
     layerOrder: 20,
     thumbnailSrc: "/img/konfigurator/thumb/namiot-6x10.avif",
-    cutoutSrc: "/img/konfigurator/namiot-6x10.webp",
     fallbackSrc: "/img/n/32.avif",
     maxQty: 2,
     defaultQty: 0,
@@ -105,7 +102,6 @@ export const CONFIGURATOR_ASSETS: readonly ConfiguratorAsset[] = [
     safetyMarginM: 0.4,
     layerOrder: 30,
     thumbnailSrc: "/img/konfigurator/thumb/stol.avif",
-    cutoutSrc: "/img/konfigurator/stol.webp",
     fallbackSrc: "/img/s/3.avif",
     maxQty: 20,
     defaultQty: 0,
@@ -123,7 +119,6 @@ export const CONFIGURATOR_ASSETS: readonly ConfiguratorAsset[] = [
     safetyMarginM: 0.1,
     layerOrder: 35,
     thumbnailSrc: "/img/konfigurator/thumb/krzeslo.avif",
-    cutoutSrc: "/img/konfigurator/krzeslo.webp",
     fallbackSrc: "/img/s/19.avif",
     maxQty: 120,
     defaultQty: 0,
@@ -170,7 +165,6 @@ export const CONFIGURATOR_ASSETS: readonly ConfiguratorAsset[] = [
     safetyMarginM: 1.0,
     layerOrder: 25,
     thumbnailSrc: "/img/konfigurator/thumb/dmuchaniec.avif",
-    cutoutSrc: "/img/konfigurator/dmuchaniec.webp",
     fallbackSrc: "/img/d/1.avif",
     maxQty: 2,
     defaultQty: 0,
@@ -187,7 +181,6 @@ export const CONFIGURATOR_ASSETS: readonly ConfiguratorAsset[] = [
     safetyMarginM: 0.5,
     layerOrder: 50,
     thumbnailSrc: "/img/konfigurator/thumb/wata.avif",
-    cutoutSrc: "/img/konfigurator/wata.webp",
     fallbackSrc: "/img/w/11-.avif",
     maxQty: 2,
     defaultQty: 0,
@@ -203,7 +196,6 @@ export const CONFIGURATOR_ASSETS: readonly ConfiguratorAsset[] = [
     safetyMarginM: 0.5,
     layerOrder: 50,
     thumbnailSrc: "/img/konfigurator/thumb/popcorn.avif",
-    cutoutSrc: "/img/konfigurator/popcorn.webp",
     fallbackSrc: "/img/p/1.avif",
     maxQty: 2,
     defaultQty: 0,
@@ -219,7 +211,6 @@ export const CONFIGURATOR_ASSETS: readonly ConfiguratorAsset[] = [
     safetyMarginM: 0.4,
     layerOrder: 55,
     thumbnailSrc: "/img/konfigurator/thumb/fontanna.avif",
-    cutoutSrc: "/img/konfigurator/fontanna.webp",
     fallbackSrc: "/img/f/1.avif",
     maxQty: 2,
     defaultQty: 0,
