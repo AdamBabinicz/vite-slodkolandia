@@ -206,10 +206,26 @@ function LanguageRouterLogic() {
   return null;
 }
 
+function RouteSuspenseFallback() {
+  const isKonf = typeof window !== "undefined" && /^\/(konfigurator|en\/configurator)\/?$/.test(window.location.pathname);
+  if (!isKonf) return <div className="min-h-screen" />;
+  return (
+    <section className="pt-24 pb-16 md:pt-28 md:pb-20 bg-slate-50 dark:bg-slate-950 min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-10">
+          <div className="inline-flex items-center rounded-full border border-transparent px-2.5 py-0.5 text-xs font-semibold mb-3 bg-sky-100 text-sky-900 dark:bg-emerald-950 dark:text-emerald-200">Konfigurator Eventowy</div>
+          <h1 className="text-3xl md:text-5xl font-bold text-slate-900 dark:text-slate-100 mb-3">Zaplanuj Imprezę na Swoim Terenie</h1>
+          <p className="text-base md:text-lg text-slate-600 dark:text-slate-300">Wybierz sprzęt, podaj wymiary terenu (zdjęcie orientacyjne — opcjonalne) i odbierz plan sytuacyjny 2D w skali 1:1 oraz gotową wycenę.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function AppRoutes() {
   const { language } = useLanguage();
   return (
-    <Suspense fallback={<div className="min-h-screen" />}>
+    <Suspense fallback={<RouteSuspenseFallback />}>
       <Switch>
       <Route
         path={getInternalRoutePath(PAGE_KEYS.HOME, language)}

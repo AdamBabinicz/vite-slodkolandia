@@ -72,6 +72,15 @@ const preloadConfiguratorChunk = (): Plugin => {
           )
           .replace("</head>", `    ${nativePreloads}\n  </head>`)
           .replace('<div id="root"></div>', KONFIGURATOR_SHELL);
+        const cssAsset = Object.values(ctx.bundle).find(
+          (item) => item.type === "asset" && item.fileName.endsWith(".css") && html.includes(item.fileName)
+        );
+        if (cssAsset && cssAsset.type === "asset") {
+          const escaped = cssAsset.fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const cssRe = new RegExp(`<link\\s+rel="stylesheet"[^>]*href="/${escaped}"[^>]*>`);
+          const cssText = typeof cssAsset.source === "string" ? cssAsset.source : Buffer.from(cssAsset.source).toString("utf8");
+          configuratorHtml = configuratorHtml.replace(cssRe, () => `<style>${cssText}</style>`);
+        }
 
         const snippet = `<script>(function(){var p=location.pathname;if(p==="/konfigurator"||p==="/konfigurator/"||p==="/en/configurator"||p==="/en/configurator/"){${JSON.stringify(targets)}.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.href=h;document.head.appendChild(l);});}})();</script>`;
         return html.replace("</head>", `    ${snippet}\n  </head>`);
