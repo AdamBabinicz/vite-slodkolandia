@@ -211,7 +211,7 @@ function RouteSuspenseFallback() {
     const isOferta = typeof window !== "undefined" && /^\/(oferta|en\/offer)\/?$/.test(window.location.pathname);
   if (isOferta) {
     return (
-      <div className="pt-16">
+      <div className="pt-16 min-h-screen">
         <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center">
