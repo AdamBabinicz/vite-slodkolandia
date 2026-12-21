@@ -244,7 +244,11 @@ export default function Home() {
           </div>
           <div className="text-center mt-8">
             <Link href={getInternalRoutePath(PAGE_KEYS.CONFIGURATOR, language)}>
-              <Button variant="outline" size="lg" className="font-semibold">
+              <Button
+                variant="outline"
+                size="lg"
+                className="font-semibold border-sky-700 text-sky-800 hover:bg-sky-50 hover:text-sky-900 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800 dark:hover:text-white"
+              >
                 {t("home.booking.cta")}
               </Button>
             </Link>
@@ -290,10 +294,37 @@ export default function Home() {
           </div>
           <div className="text-center mt-8">
             <Link href={getInternalRoutePath(PAGE_KEYS.REVIEWS, language)}>
-              <Button variant="outline" size="lg" className="font-semibold">
+              <Button
+                variant="outline"
+                size="lg"
+                className="font-semibold border-sky-700 text-sky-800 hover:bg-sky-50 hover:text-sky-900 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800 dark:hover:text-white"
+              >
                 {t("home.reviews.cta")}
               </Button>
             </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-800 dark:text-slate-100 text-center mb-10">
+            {t("home.faq.title")}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {[1, 2, 3, 4].map((num) => (
+              <div
+                key={num}
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-6"
+              >
+                <h3 className="text-base font-bold text-slate-800 dark:text-slate-100 mb-2">
+                  {t(`home.faq.q${num}`)}
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {t(`home.faq.a${num}`)}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
