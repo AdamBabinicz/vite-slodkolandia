@@ -114,12 +114,7 @@ export default function Kontakt() {
       <div className="pt-16">
         <section className="py-20 bg-gradient-to-br from-sky-50 to-emerald-50 dark:from-slate-900 dark:to-slate-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              className="text-center"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
+            <div className="text-center">
               <div className="flex justify-center mb-6">
                 <div className="w-16 h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full flex items-center justify-center">
                   <Phone className="h-8 w-8 text-white" />
@@ -142,7 +137,7 @@ export default function Kontakt() {
                   {t("contactPage.badgeIndividualQuotes")}
                 </Badge>
               </div>
-            </motion.div>
+            </div>
           </div>
         </section>
 
