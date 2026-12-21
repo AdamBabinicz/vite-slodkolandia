@@ -156,7 +156,7 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     await expect(page.getByRole("alert")).toBeVisible();
     await fileInput.setInputFiles({ name: "poziome.png", mimeType: "image/png", buffer: await makePng(1200, 675) });
     await expect(page.getByText(/1200×675 px/)).toBeVisible();
-    await page.getByRole("button", { name: /Generuj wizualizację i wycenę/i }).click();
+    await page.getByRole("button", { name: /Generuj wizualizację i\s+wycenę/i }).click();
     await expect(page.locator("canvas")).toBeVisible();
     await expect(page.getByText(/Wycenione zamówienie/i)).toBeVisible();
   });
@@ -191,7 +191,7 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     await page.goto("/konfigurator", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Dodaj: Namiot imprezowy 6×6 m/i }).click();
     await page.getByRole("button", { name: /Dalej: Zdjęcie terenu/i }).click();
-    await expect(page.getByRole("button", { name: /Generuj wizualizację i wycenę/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Generuj wizualizację i\s+wycenę/i })).toBeVisible();
     await page.getByRole("button", { name: /Zmień język|Change language/i }).first().click();
     await page.getByRole("menuitem", { name: /English/i }).click();
     await expect(page).toHaveURL(/\/en\/configurator$/);

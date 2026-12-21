@@ -19,6 +19,15 @@ const KONTAKT_SHELL = `<div id="root"><div class="min-h-screen flex flex-col"><m
 
 const GALERIA_SHELL = `<div id="root"><div class="min-h-screen flex flex-col"><main class="flex-1"><div class="pt-16 min-h-screen"><section class="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="text-center"><div class="flex justify-center mb-6"><div class="w-16 h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full"></div></div><h1 class="text-4xl md:text-5xl font-bold text-slate-800 dark:text-white mb-6">Zobacz Nasze Atrakcje w Akcji!</h1><p class="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">Galeria zdjęć z naszych realizacji eventowych. Odkryj, jak wyglądają nasze atrakcje na prawdziwych imprezach i eventach w Radomiu i okolicach.</p><div class="inline-flex items-center rounded-full border border-transparent font-semibold text-lg px-4 py-2 bg-white/80 dark:bg-card dark:text-card-foreground">Ponad 500 zrealizowanych eventów</div></div></div></section></div></main></div></div>`;
 
+const fixShellOrphans = (html: string): string =>
+  html.replace(/>([^<]+)</g, (_, text: string) =>
+    ">" +
+    text
+      .replace(/(^|[\s(\["„])([aiouwzAIOUWZ]) +/g, "$1$2\u00A0")
+      .replace(/(^|[\s(\["„])([aiouwzAIOUWZ]) +/g, "$1$2\u00A0") +
+    "<"
+  );
+
 const preloadConfiguratorChunk = (): Plugin => {
   let configuratorHtml: string | null = null;
   let ofertaHtml: string | null = null;
@@ -86,7 +95,7 @@ const preloadConfiguratorChunk = (): Plugin => {
             `<link data-rh="true" href="${cfgUrl}" rel="canonical" />`
           )
           .replace("</head>", `    ${nativePreloads}\n  </head>`)
-          .replace('<div id="root"></div>', KONFIGURATOR_SHELL);
+          .replace('<div id="root"></div>', fixShellOrphans(KONFIGURATOR_SHELL));
         const cssAsset = Object.values(ctx.bundle).find(
           (item) => item.type === "asset" && item.fileName.endsWith(".css") && html.includes(item.fileName)
         );
@@ -124,7 +133,7 @@ const preloadConfiguratorChunk = (): Plugin => {
             .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/, `<meta name="twitter:description" content="${ofDesc}" />`)
             .replace(/<link\s+data-rh="true"[\s\S]*?rel="canonical"[\s\S]*?\/>/, `<link data-rh="true" href="${ofUrl}" rel="canonical" />`)
             .replace("</head>", `    ${ofertaPreloads}\n  </head>`)
-            .replace('<div id="root"></div>', OFERTA_SHELL);
+            .replace('<div id="root"></div>', fixShellOrphans(OFERTA_SHELL));
           if (cssAsset && cssAsset.type === "asset") {
             const escaped = cssAsset.fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const cssRe = new RegExp(`<link\\s+rel="stylesheet"[^>]*href="/${escaped}"[^>]*>`);
@@ -160,7 +169,7 @@ const preloadConfiguratorChunk = (): Plugin => {
             .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/, `<meta name="twitter:description" content="${onDesc}" />`)
             .replace(/<link\s+data-rh="true"[\s\S]*?rel="canonical"[\s\S]*?\/>/, `<link data-rh="true" href="${onUrl}" rel="canonical" />`)
             .replace("</head>", `    ${onasPreloads}\n  </head>`)
-            .replace('<div id="root"></div>', ONAS_SHELL);
+            .replace('<div id="root"></div>', fixShellOrphans(ONAS_SHELL));
           if (cssAsset && cssAsset.type === "asset") {
             const escaped = cssAsset.fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const cssRe = new RegExp(`<link\\s+rel="stylesheet"[^>]*href="/${escaped}"[^>]*>`);
@@ -196,7 +205,7 @@ const preloadConfiguratorChunk = (): Plugin => {
             .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/, `<meta name="twitter:description" content="${ceDesc}" />`)
             .replace(/<link\s+data-rh="true"[\s\S]*?rel="canonical"[\s\S]*?\/>/, `<link data-rh="true" href="${ceUrl}" rel="canonical" />`)
             .replace("</head>", `    ${cennikPreloads}\n  </head>`)
-            .replace('<div id="root"></div>', CENNIK_SHELL);
+            .replace('<div id="root"></div>', fixShellOrphans(CENNIK_SHELL));
           if (cssAsset && cssAsset.type === "asset") {
             const escaped = cssAsset.fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const cssRe = new RegExp(`<link\\s+rel="stylesheet"[^>]*href="/${escaped}"[^>]*>`);
@@ -232,7 +241,7 @@ const preloadConfiguratorChunk = (): Plugin => {
             .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/, `<meta name="twitter:description" content="${koDesc}" />`)
             .replace(/<link\s+data-rh="true"[\s\S]*?rel="canonical"[\s\S]*?\/>/, `<link data-rh="true" href="${koUrl}" rel="canonical" />`)
             .replace("</head>", `    ${kontaktPreloads}\n  </head>`)
-            .replace('<div id="root"></div>', KONTAKT_SHELL);
+            .replace('<div id="root"></div>', fixShellOrphans(KONTAKT_SHELL));
           if (cssAsset && cssAsset.type === "asset") {
             const escaped = cssAsset.fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const cssRe = new RegExp(`<link\\s+rel="stylesheet"[^>]*href="/${escaped}"[^>]*>`);
@@ -268,7 +277,7 @@ const preloadConfiguratorChunk = (): Plugin => {
             .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/, `<meta name="twitter:description" content="${gaDesc}" />`)
             .replace(/<link\s+data-rh="true"[\s\S]*?rel="canonical"[\s\S]*?\/>/, `<link data-rh="true" href="${gaUrl}" rel="canonical" />`)
             .replace("</head>", `    ${galeriaPreloads}\n  </head>`)
-            .replace('<div id="root"></div>', GALERIA_SHELL);
+            .replace('<div id="root"></div>', fixShellOrphans(GALERIA_SHELL));
           if (cssAsset && cssAsset.type === "asset") {
             const escaped = cssAsset.fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const cssRe = new RegExp(`<link\\s+rel="stylesheet"[^>]*href="/${escaped}"[^>]*>`);
