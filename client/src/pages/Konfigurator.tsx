@@ -740,6 +740,7 @@ export default function Konfigurator() {
       "stoly-krzesla-obrusy-item-0": "stoly",
       "stoly-krzesla-obrusy-item-1": "krzesla",
       "stoly-krzesla-obrusy-item-2": "obrusy",
+      "stoly-krzesla-obrusy-item-5": "ogrzewanie",
       "dmuchane-atrakcje": "dmuchance",
       "wata-cukrowa": "wata",
       "popcorn": "popcorn",

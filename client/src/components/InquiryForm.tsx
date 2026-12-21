@@ -36,6 +36,7 @@ export default function InquiryForm() {
     { id: "stoly", labelKey: "inquiryForm.attractionOptionTables" },
     { id: "krzesla", labelKey: "inquiryForm.attractionOptionChairs" },
     { id: "obrusy", labelKey: "inquiryForm.attractionOptionLinens" },
+    { id: "ogrzewanie", labelKey: "inquiryForm.attractionOptionHeating" },
     { id: "dmuchance", labelKey: "inquiryForm.attractionOptionInflatables" },
     { id: "wata", labelKey: "inquiryForm.attractionOptionCottonCandy" },
     { id: "popcorn", labelKey: "inquiryForm.attractionOptionPopcorn" },
@@ -229,7 +230,7 @@ export default function InquiryForm() {
                 {/* Zachowano oryginalne klasy Label */}
                 {t("inquiryForm.attractionsLabel")}
               </Label>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {attractionOptions.map((option) => (
                   <div key={option.id} className="flex items-center space-x-2">
                     <Checkbox

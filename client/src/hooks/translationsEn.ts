@@ -217,6 +217,7 @@ export const enTranslations: Record<string, string> = {
     "inquiryForm.attractionOptionTables": "Tables",
     "inquiryForm.attractionOptionChairs": "Chairs",
     "inquiryForm.attractionOptionLinens": "Linens",
+    "inquiryForm.attractionOptionHeating": "Tent Heater",
     "inquiryForm.attractionOptionInflatables": "Inflatable Attractions",
     "inquiryForm.attractionOptionCottonCandy": "Cotton Candy",
     "inquiryForm.attractionOptionPopcorn": "Popcorn Machines",

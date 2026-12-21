@@ -241,6 +241,7 @@ const plTranslations: Record<string, string> = {
     "inquiryForm.attractionOptionTables": "Stoły",
     "inquiryForm.attractionOptionChairs": "Krzesła",
     "inquiryForm.attractionOptionLinens": "Obrusy",
+    "inquiryForm.attractionOptionHeating": "Ogrzewanie namiotu",
     "inquiryForm.attractionOptionInflatables": "Dmuchane Atrakcje",
     "inquiryForm.attractionOptionCottonCandy": "Wata Cukrowa",
     "inquiryForm.attractionOptionPopcorn": "Maszyny do Popcornu",
