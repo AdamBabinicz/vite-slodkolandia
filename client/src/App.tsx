@@ -224,6 +224,25 @@ function RouteSuspenseFallback() {
       </div>
     );
   }
+    const isONas = typeof window !== "undefined" && /^\/(o-nas|en\/about-us)\/?$/.test(window.location.pathname);
+  if (isONas) {
+    return (
+      <div className="pt-16 min-h-screen">
+        <section className="py-20 bg-gradient-to-br from-sky-50 to-emerald-50 dark:from-slate-900 dark:to-slate-800">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <div className="flex justify-center mb-6">
+                <div className="w-16 h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full" />
+              </div>
+              <h1 className="text-2xl md:text-4xl font-bold text-slate-800 dark:text-slate-100 mb-6">O Naszej Firmie</h1>
+              <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">Jesteśmy firmą z pasją do tworzenia niezapomnianych chwil. Specjalizujemy się w wynajmie atrakcji eventowych, które sprawiają, że każda impreza staje się wyjątkowa.</p>
+              <div className="inline-flex items-center rounded-full border border-transparent font-semibold text-lg px-4 py-2 bg-secondary text-secondary-foreground">Namioty do 30 km • atrakcje do 100 km</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
   if (!isKonf) return <div className="min-h-screen" />;
   return (
     <section className="pt-24 pb-16 md:pt-28 md:pb-20 bg-slate-50 dark:bg-slate-950 min-h-screen">

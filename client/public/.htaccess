@@ -76,10 +76,14 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^oferta/?$ /oferta.html [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^o-nas/?$ /o-nas.html [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(o-nas|oferta|galeria|cennik|kontakt|polityka-prywatnosci|regulamin|opinie-klientow|konfigurator|wynajem-namiotow-radom|en(/(about-us|offer|gallery|pricing|contact|privacy-policy|terms-of-service|client-reviews|configurator|tent-rental-radom))?)/?$ /index.html [L]
 RewriteCond %{REQUEST_URI} !^/index\.html$
 RewriteCond %{REQUEST_URI} !^/konfigurator\.html$
 RewriteCond %{REQUEST_URI} !^/oferta\.html$
+RewriteCond %{REQUEST_URI} !^/o-nas\.html$
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ - [R=404,L]

@@ -11,9 +11,12 @@ const KONFIGURATOR_SHELL = `<div id="root"><div class="min-h-screen flex flex-co
 
 const OFERTA_SHELL = `<div id="root"><div class="min-h-screen flex flex-col"><main class="flex-1"><div class="pt-16 min-h-screen"><section class="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="text-center"><h1 class="text-2xl md:text-4xl font-bold text-slate-800 dark:text-white mb-6">Nasza Oferta Atrakcji Eventowych</h1><p class="text-lg md:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">Odkryj pełną gamę profesjonalnych atrakcji i usług eventowych. Od namiotów imprezowych po kompleksową obsługę wydarzeń.</p><div class="inline-flex items-center rounded-full border border-transparent font-semibold text-base md:text-lg px-4 py-2 bg-white/80 dark:bg-card dark:text-card-foreground">Namioty do 30 km • atrakcje do 100 km</div></div></div></section></div></main></div></div>`;
 
+const ONAS_SHELL = `<div id="root"><div class="min-h-screen flex flex-col"><main class="flex-1"><div class="pt-16 min-h-screen"><section class="py-20 bg-gradient-to-br from-sky-50 to-emerald-50 dark:from-slate-900 dark:to-slate-800"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="text-center"><div class="flex justify-center mb-6"><div class="w-16 h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full"></div></div><h1 class="text-2xl md:text-4xl font-bold text-slate-800 dark:text-slate-100 mb-6">O Naszej Firmie</h1><p class="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">Jesteśmy firmą z pasją do tworzenia niezapomnianych chwil. Specjalizujemy się w wynajmie atrakcji eventowych, które sprawiają, że każda impreza staje się wyjątkowa.</p><div class="inline-flex items-center rounded-full border border-transparent font-semibold text-lg px-4 py-2 bg-secondary text-secondary-foreground">Namioty do 30 km • atrakcje do 100 km</div></div></div></section></div></main></div></div>`;
+
 const preloadConfiguratorChunk = (): Plugin => {
   let configuratorHtml: string | null = null;
   let ofertaHtml: string | null = null;
+  let onasHtml: string | null = null;
   return {
     name: "preload-configurator-chunk",
     transformIndexHtml: {
@@ -121,12 +124,55 @@ const preloadConfiguratorChunk = (): Plugin => {
           }
         }
 
+                const onasChunk = Object.values(ctx.bundle).find(
+          (item) => item.type === "chunk" && item.name === "ONas"
+        );
+        if (onasChunk && onasChunk.type === "chunk") {
+          const onasTargets = [
+            onasChunk.fileName,
+            ...onasChunk.imports.filter(
+              (f) => !f.includes("vendor-motion") && !html.includes(f)
+            ),
+          ].map((f) => `/${f}`);
+          const onasPreloads = onasTargets
+            .map((h) => `<link rel="modulepreload" crossorigin href="${h}" />`)
+            .join("\n    ");
+          const onTitle = "O Nas - SŁODKOLANDIA wita: | Pasja do Eventów w Radomiu";
+          const onDesc = "Dowiedz się więcej o firmie SŁODKOLANDIA wita:, naszej misji i doświadczeniu w organizacji niezapomnianych imprez w Radomiu oraz innych miejscowościach.";
+          const onUrl = "https://www.slodkolandia.cba.pl/o-nas";
+          onasHtml = html
+            .replace(/<script>\(function\(\)\{var p=location\.pathname;var h=p==="\/"[\s\S]*?\}\)\(\);<\/script>\s*/, "")
+            .replace(/<title>[\s\S]*?<\/title>/, `<title>${onTitle}</title>`)
+            .replace(/<meta\s+name="description"[\s\S]*?\/>/, `<meta name="description" content="${onDesc}" />`)
+            .replace(/<meta\s+property="og:url"[\s\S]*?\/>/, `<meta property="og:url" content="${onUrl}" />`)
+            .replace(/<meta\s+property="og:title"[\s\S]*?\/>/, `<meta property="og:title" content="${onTitle}" />`)
+            .replace(/<meta\s+property="og:description"[\s\S]*?\/>/, `<meta property="og:description" content="${onDesc}" />`)
+            .replace(/<meta\s+name="twitter:title"[\s\S]*?\/>/, `<meta name="twitter:title" content="${onTitle}" />`)
+            .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/, `<meta name="twitter:description" content="${onDesc}" />`)
+            .replace(/<link\s+data-rh="true"[\s\S]*?rel="canonical"[\s\S]*?\/>/, `<link data-rh="true" href="${onUrl}" rel="canonical" />`)
+            .replace("</head>", `    ${onasPreloads}\n  </head>`)
+            .replace('<div id="root"></div>', ONAS_SHELL);
+          if (cssAsset && cssAsset.type === "asset") {
+            const escaped = cssAsset.fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const cssRe = new RegExp(`<link\\s+rel="stylesheet"[^>]*href="/${escaped}"[^>]*>`);
+            const cssText = typeof cssAsset.source === "string" ? cssAsset.source : Buffer.from(cssAsset.source).toString("utf8");
+            onasHtml = onasHtml.replace(cssRe, () => `<style>${cssText}</style>`);
+          }
+        }
+
         const snippet = `<script>(function(){var p=location.pathname;if(p==="/konfigurator"||p==="/konfigurator/"||p==="/en/configurator"||p==="/en/configurator/"){${JSON.stringify(targets)}.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.href=h;document.head.appendChild(l);});}})();</script>`;
         return html.replace("</head>", `    ${snippet}\n  </head>`);
       },
     },
     closeBundle() {
-            if (ofertaHtml) {
+                  if (onasHtml) {
+        fs.writeFileSync(
+          path.resolve(__dirname, "dist/client/o-nas.html"),
+          onasHtml,
+          "utf8"
+        );
+      }
+      if (ofertaHtml) {
         fs.writeFileSync(
           path.resolve(__dirname, "dist/client/oferta.html"),
           ofertaHtml,

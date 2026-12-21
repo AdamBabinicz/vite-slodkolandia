@@ -438,7 +438,7 @@ const plTranslations: Record<string, string> = {
       "Po kontakcie przygotowujemy wycenę, następnie wymagamy wpłaty zadatku 200 zł. Resztę kwoty można uregulować przy odbiorze sprzętu.",
     "aboutUsPage.heroTitle": "O Naszej Firmie",
     "aboutUsPage.heroDescription":
-      "Jesteśmy firmą z pasją do tworzenia niezapomnianych chwil. Specializujemy się w wynajmie atrakcji eventowych, które sprawiają, że każda impreza staje się wyjątkowa.",
+      "Jesteśmy firmą z pasją do tworzenia niezapomnianych chwil. Specjalizujemy się w wynajmie atrakcji eventowych, które sprawiają, że każda impreza staje się wyjątkowa.",
     "aboutUsPage.badgeFounded": "Namioty do 30 km • atrakcje do 100 km",
     "aboutUsPage.storyTitle": "Nasza Historia",
     "aboutUsPage.storyPara1":

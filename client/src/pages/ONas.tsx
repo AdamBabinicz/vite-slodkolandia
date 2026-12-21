@@ -116,12 +116,7 @@ export default function ONas() {
       <div className="pt-16">
         <section className="py-20 bg-gradient-to-br from-sky-50 to-emerald-50 dark:from-slate-900 dark:to-slate-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              className="text-center"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
+            <div className="text-center">
               <div className="flex justify-center mb-6">
                 <div className="w-16 h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full flex items-center justify-center">
                   <Users className="h-8 w-8 text-white" />
@@ -136,7 +131,7 @@ export default function ONas() {
               <Badge variant="secondary" className="text-lg px-4 py-2">
                 {t("aboutUsPage.badgeFounded")}
               </Badge>
-            </motion.div>
+            </div>
           </div>
         </section>
 
@@ -348,9 +343,9 @@ export default function ONas() {
                     <div key={index} className="flex items-start space-x-3">
                       <CheckCircle className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
                       <div>
-                        <h4 className="font-semibold text-slate-800 dark:text-slate-100">
+                        <h3 className="font-semibold text-slate-800 dark:text-slate-100">
                           {t(cert.nameKey)}
-                        </h4>
+                        </h3>
                         <p className="text-sm text-slate-600 dark:text-slate-300">
                           {t(cert.descriptionKey)}
                         </p>
