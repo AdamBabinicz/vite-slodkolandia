@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -310,9 +311,47 @@ const preloadConfiguratorChunk = (): Plugin => {
       },
     },
     closeBundle() {
+      const distDir = path.resolve(__dirname, "dist/client");
+      const htmlFiles: string[] = ["index.html"];
       generated.forEach((content, outFile) => {
-        fs.writeFileSync(path.resolve(__dirname, "dist/client", outFile), content, "utf8");
+        fs.writeFileSync(path.join(distDir, outFile), content, "utf8");
+        htmlFiles.push(outFile);
       });
+
+      const hashes = new Set<string>();
+      const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+      const jsTypes = new Set(["", "text/javascript", "application/javascript", "module"]);
+      htmlFiles.forEach((file) => {
+        const doc = fs.readFileSync(path.join(distDir, file), "utf8");
+        let match: RegExpExecArray | null;
+        scriptRe.lastIndex = 0;
+        while ((match = scriptRe.exec(doc)) !== null) {
+          const attrs = match[1] || "";
+          if (/\bsrc\s*=/i.test(attrs)) continue;
+          const typeMatch = /\btype\s*=\s*["']?([^"'\s>]+)/i.exec(attrs);
+          const typeVal = typeMatch ? typeMatch[1].toLowerCase() : "";
+          if (!jsTypes.has(typeVal)) continue;
+          const normalized = (match[2] || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+          const digest = crypto.createHash("sha256").update(normalized, "utf8").digest("base64");
+          hashes.add(`'sha256-${digest}'`);
+        }
+      });
+
+      if (hashes.size === 0) {
+        throw new Error("[csp-hashes] Nie znaleziono zadnych inline <script> w dist/client/*.html");
+      }
+      const htDistPath = path.join(distDir, ".htaccess");
+      const htDist = fs.readFileSync(htDistPath, "utf8");
+      const oldScriptSrc = "script-src 'self' https: 'unsafe-inline' 'wasm-unsafe-eval';";
+      if (!htDist.includes(oldScriptSrc)) {
+        throw new Error("[csp-hashes] Brak oczekiwanej dyrektywy script-src w dist/client/.htaccess");
+      }
+      const hashList = Array.from(hashes).join(" ");
+      const updatedHt = htDist.replace(
+        oldScriptSrc,
+        `script-src 'self' https: ${hashList} 'wasm-unsafe-eval';`
+      );
+      fs.writeFileSync(htDistPath, updatedHt, "utf8");
     },
   };
 };

@@ -149,6 +149,15 @@ if (!/img-src[^;]*\bblob:/.test(htContent)) fail("CSP img-src w .htaccess nie za
 else ok("CSP img-src pozwala na blob:");
 if (!/script-src[^;]*'wasm-unsafe-eval'/.test(htContent)) fail("CSP script-src w .htaccess nie zawiera 'wasm-unsafe-eval' (ONNX WASM)");
 else ok("CSP script-src pozwala na 'wasm-unsafe-eval'");
+const scriptSrcMatch = htContent.match(/script-src ([^;]+);/);
+const scriptSrcVal = scriptSrcMatch ? scriptSrcMatch[1] : "";
+const shaCount = (scriptSrcVal.match(/'sha256-[A-Za-z0-9+/=]+'/g) || []).length;
+if (scriptSrcVal.includes("'unsafe-inline'")) fail("CSP script-src w dist/client/.htaccess nadal zawiera 'unsafe-inline'");
+else if (shaCount === 0) fail("CSP script-src w dist/client/.htaccess nie zawiera hashy SHA-256");
+else ok(`CSP script-src bez 'unsafe-inline' (hashe SHA-256: ${shaCount})`);
+const strippedIndex = html.replace(/<script\b[\s\S]*?<\/script>/gi, "").replace(/<style\b[\s\S]*?<\/style>/gi, "");
+if (/\son[a-z]+\s*=/i.test(strippedIndex)) fail("index.html zawiera inline event handler (np. onload=), ktory zablokuje CSP");
+else ok("index.html bez inline event handlerow (on*=)");
 // 6b. Wszystkie 12 statycznych shelli PL+EN pod LCP/CLS (inline CSS, min-h-screen, modulepreload, lang, .htaccess)
 const STATIC_SHELLS = [
   { route: "/konfigurator", file: "konfigurator.html", chunkPrefix: "/assets/Konfigurator-", lang: "pl", locale: "pl_PL" },
