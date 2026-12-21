@@ -37,14 +37,14 @@ export default function WynajemNamiotowRadom() {
   };
 
   return (
-    <section className="py-12 md:py-16 px-4 bg-gradient-to-b from-sky-50/70 to-white dark:from-slate-950 dark:to-slate-900">
+    <section className="pt-24 pb-12 md:pt-28 md:pb-16 px-4 bg-gradient-to-b from-sky-50/70 to-white dark:from-slate-950 dark:to-slate-900">
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       </Helmet>
 
       <div className="max-w-5xl mx-auto space-y-12">
         <div className="text-center space-y-5">
-          <Badge className="bg-sky-100 text-sky-900 dark:bg-emerald-900/60 dark:text-emerald-200 px-3 py-1 text-xs font-semibold">
+          <Badge className="max-w-full whitespace-normal text-center bg-sky-100 text-sky-900 dark:bg-emerald-900/60 dark:text-emerald-200 px-3 py-1 text-xs font-semibold">
             {t("tentsLanding.badge")}
           </Badge>
           <h1 className="text-3xl md:text-5xl font-bold text-slate-900 dark:text-white tracking-tight">
@@ -97,25 +97,30 @@ export default function WynajemNamiotowRadom() {
         </div>
 
         <Card className="border-slate-200 dark:border-slate-800 dark:bg-slate-900">
-          <CardContent className="p-6 space-y-4">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+          <CardContent className="p-4 sm:p-6 space-y-4">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
               {t("tentsLanding.pricesTitle")}
             </h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead>
+            <div className="w-full">
+              <table className="block md:table w-full text-sm text-left">
+                <thead className="hidden md:table-header-group">
                   <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
                     <th className="py-2 pr-4">{t("tentsLanding.colItem")}</th>
                     <th className="py-2 pr-4">{t("tentsLanding.colDetails")}</th>
                     <th className="py-2 text-right">{t("tentsLanding.colPrice")}</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="block md:table-row-group">
                   {rows.map((r) => (
-                    <tr key={r.name} className="border-b border-slate-100 dark:border-slate-800 text-slate-800 dark:text-slate-200">
-                      <td className="py-3 pr-4 font-semibold">{t(r.name)}</td>
-                      <td className="py-3 pr-4 text-slate-600 dark:text-slate-300">{t(r.spec)}</td>
-                      <td className="py-3 text-right font-bold text-sky-800 dark:text-emerald-400 whitespace-nowrap tabular-nums">
+                    <tr
+                      key={r.name}
+                      className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-3 md:table-row border-b border-slate-100 dark:border-slate-800 last:border-b-0 text-slate-800 dark:text-slate-200"
+                    >
+                      <td className="font-semibold md:table-cell md:py-3 md:pr-4">{t(r.name)}</td>
+                      <td className="order-3 w-full text-xs text-slate-600 dark:text-slate-300 md:order-none md:w-auto md:text-sm md:table-cell md:py-3 md:pr-4">
+                        {t(r.spec)}
+                      </td>
+                      <td className="order-2 font-bold text-sky-800 dark:text-emerald-400 whitespace-nowrap tabular-nums md:order-none md:table-cell md:py-3 md:text-right">
                         {t(r.price)}
                       </td>
                     </tr>
