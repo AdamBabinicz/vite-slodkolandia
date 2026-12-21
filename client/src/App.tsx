@@ -243,6 +243,29 @@ function RouteSuspenseFallback() {
       </div>
     );
   }
+    const isCennik = typeof window !== "undefined" && /^\/(cennik|en\/pricing)\/?$/.test(window.location.pathname);
+  if (isCennik) {
+    return (
+      <div className="pt-16 min-h-screen">
+        <section className="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <div className="flex justify-center mb-6">
+                <div className="w-16 h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full" />
+              </div>
+              <h1 className="text-2xl md:text-4xl font-bold text-slate-800 dark:text-white mb-6">Cennik Naszych Usług</h1>
+              <p className="text-lg md:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">Przejrzyste stawki i indywidualne wyceny. Bezpłatny dowóz do 30 km od Radomia — namioty i meble do 30 km, a dmuchańce, watę, popcorn i fontannę do 100 km.</p>
+              <div className="flex flex-wrap justify-center gap-3 md:gap-4">
+                <div className="inline-flex items-center rounded-full border border-transparent font-semibold text-sm md:text-base px-3 py-1.5 md:px-4 md:py-2 bg-white/80 dark:bg-card dark:text-card-foreground">{"\u{1F69A}"} Darmowy transport do 30 km</div>
+                <div className="inline-flex items-center rounded-full border border-transparent font-semibold text-sm md:text-base px-3 py-1.5 md:px-4 md:py-2 bg-white/80 dark:bg-card dark:text-card-foreground">{"\u{1F6E0}\uFE0F"} Montaż i demontaż w cenie</div>
+                <div className="inline-flex items-center rounded-full border border-transparent font-semibold text-sm md:text-base px-3 py-1.5 md:px-4 md:py-2 bg-white/80 dark:bg-card dark:text-card-foreground">{"\u{1F6E1}\uFE0F"} Ubezpieczenie OC</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
   if (!isKonf) return <div className="min-h-screen" />;
   return (
     <section className="pt-24 pb-16 md:pt-28 md:pb-20 bg-slate-50 dark:bg-slate-950 min-h-screen">

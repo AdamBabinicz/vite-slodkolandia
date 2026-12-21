@@ -13,10 +13,13 @@ const OFERTA_SHELL = `<div id="root"><div class="min-h-screen flex flex-col"><ma
 
 const ONAS_SHELL = `<div id="root"><div class="min-h-screen flex flex-col"><main class="flex-1"><div class="pt-16 min-h-screen"><section class="py-20 bg-gradient-to-br from-sky-50 to-emerald-50 dark:from-slate-900 dark:to-slate-800"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="text-center"><div class="flex justify-center mb-6"><div class="w-16 h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full"></div></div><h1 class="text-2xl md:text-4xl font-bold text-slate-800 dark:text-slate-100 mb-6">O Naszej Firmie</h1><p class="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">Jesteśmy firmą z pasją do tworzenia niezapomnianych chwil. Specjalizujemy się w wynajmie atrakcji eventowych, które sprawiają, że każda impreza staje się wyjątkowa.</p><div class="inline-flex items-center rounded-full border border-transparent font-semibold text-lg px-4 py-2 bg-secondary text-secondary-foreground">Namioty do 30 km • atrakcje do 100 km</div></div></div></section></div></main></div></div>`;
 
+const CENNIK_SHELL = `<div id="root"><div class="min-h-screen flex flex-col"><main class="flex-1"><div class="pt-16 min-h-screen"><section class="py-12 md:py-20 bg-gradient-to-br from-sky-100 to-emerald-100 dark:from-slate-900 dark:to-slate-800"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="text-center"><div class="flex justify-center mb-6"><div class="w-16 h-16 bg-gradient-to-br from-sky-500 to-emerald-500 rounded-full"></div></div><h1 class="text-2xl md:text-4xl font-bold text-slate-800 dark:text-white mb-6">Cennik Naszych Usług</h1><p class="text-lg md:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-8">Przejrzyste stawki i indywidualne wyceny. Bezpłatny dowóz do 30 km od Radomia — namioty i meble do 30 km, a dmuchańce, watę, popcorn i fontannę do 100 km.</p><div class="flex flex-wrap justify-center gap-3 md:gap-4"><div class="inline-flex items-center rounded-full border border-transparent font-semibold text-sm md:text-base px-3 py-1.5 md:px-4 md:py-2 bg-white/80 dark:bg-card dark:text-card-foreground">\u{1F69A} Darmowy transport do 30 km</div><div class="inline-flex items-center rounded-full border border-transparent font-semibold text-sm md:text-base px-3 py-1.5 md:px-4 md:py-2 bg-white/80 dark:bg-card dark:text-card-foreground">\u{1F6E0}\uFE0F Montaż i demontaż w cenie</div><div class="inline-flex items-center rounded-full border border-transparent font-semibold text-sm md:text-base px-3 py-1.5 md:px-4 md:py-2 bg-white/80 dark:bg-card dark:text-card-foreground">\u{1F6E1}\uFE0F Ubezpieczenie OC</div></div></div></div></section></div></main></div></div>`;
+
 const preloadConfiguratorChunk = (): Plugin => {
   let configuratorHtml: string | null = null;
   let ofertaHtml: string | null = null;
   let onasHtml: string | null = null;
+  let cennikHtml: string | null = null;
   return {
     name: "preload-configurator-chunk",
     transformIndexHtml: {
@@ -160,12 +163,55 @@ const preloadConfiguratorChunk = (): Plugin => {
           }
         }
 
+                const cennikChunk = Object.values(ctx.bundle).find(
+          (item) => item.type === "chunk" && item.name === "Cennik"
+        );
+        if (cennikChunk && cennikChunk.type === "chunk") {
+          const cennikTargets = [
+            cennikChunk.fileName,
+            ...cennikChunk.imports.filter(
+              (f) => !f.includes("vendor-motion") && !html.includes(f)
+            ),
+          ].map((f) => `/${f}`);
+          const cennikPreloads = cennikTargets
+            .map((h) => `<link rel="modulepreload" crossorigin href="${h}" />`)
+            .join("\n    ");
+          const ceTitle = "Cennik Usług - SŁODKOLANDIA wita: Atrakcje Imprezowe | Radom";
+          const ceDesc = "Sprawdź nasz cennik wynajmu namiotów, dmuchańców i innych atrakcji. Konkurencyjne ceny w Radomiu.";
+          const ceUrl = "https://www.slodkolandia.cba.pl/cennik";
+          cennikHtml = html
+            .replace(/<script>\(function\(\)\{var p=location\.pathname;var h=p==="\/"[\s\S]*?\}\)\(\);<\/script>\s*/, "")
+            .replace(/<title>[\s\S]*?<\/title>/, `<title>${ceTitle}</title>`)
+            .replace(/<meta\s+name="description"[\s\S]*?\/>/, `<meta name="description" content="${ceDesc}" />`)
+            .replace(/<meta\s+property="og:url"[\s\S]*?\/>/, `<meta property="og:url" content="${ceUrl}" />`)
+            .replace(/<meta\s+property="og:title"[\s\S]*?\/>/, `<meta property="og:title" content="${ceTitle}" />`)
+            .replace(/<meta\s+property="og:description"[\s\S]*?\/>/, `<meta property="og:description" content="${ceDesc}" />`)
+            .replace(/<meta\s+name="twitter:title"[\s\S]*?\/>/, `<meta name="twitter:title" content="${ceTitle}" />`)
+            .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/, `<meta name="twitter:description" content="${ceDesc}" />`)
+            .replace(/<link\s+data-rh="true"[\s\S]*?rel="canonical"[\s\S]*?\/>/, `<link data-rh="true" href="${ceUrl}" rel="canonical" />`)
+            .replace("</head>", `    ${cennikPreloads}\n  </head>`)
+            .replace('<div id="root"></div>', CENNIK_SHELL);
+          if (cssAsset && cssAsset.type === "asset") {
+            const escaped = cssAsset.fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const cssRe = new RegExp(`<link\\s+rel="stylesheet"[^>]*href="/${escaped}"[^>]*>`);
+            const cssText = typeof cssAsset.source === "string" ? cssAsset.source : Buffer.from(cssAsset.source).toString("utf8");
+            cennikHtml = cennikHtml.replace(cssRe, () => `<style>${cssText}</style>`);
+          }
+        }
+
         const snippet = `<script>(function(){var p=location.pathname;if(p==="/konfigurator"||p==="/konfigurator/"||p==="/en/configurator"||p==="/en/configurator/"){${JSON.stringify(targets)}.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.href=h;document.head.appendChild(l);});}})();</script>`;
         return html.replace("</head>", `    ${snippet}\n  </head>`);
       },
     },
     closeBundle() {
-                  if (onasHtml) {
+                        if (cennikHtml) {
+        fs.writeFileSync(
+          path.resolve(__dirname, "dist/client/cennik.html"),
+          cennikHtml,
+          "utf8"
+        );
+      }
+      if (onasHtml) {
         fs.writeFileSync(
           path.resolve(__dirname, "dist/client/o-nas.html"),
           onasHtml,
