@@ -155,6 +155,29 @@ const shaCount = (scriptSrcVal.match(/'sha256-[A-Za-z0-9+/=]+'/g) || []).length;
 if (scriptSrcVal.includes("'unsafe-inline'")) fail("CSP script-src w dist/client/.htaccess nadal zawiera 'unsafe-inline'");
 else if (shaCount === 0) fail("CSP script-src w dist/client/.htaccess nie zawiera hashy SHA-256");
 else ok(`CSP script-src bez 'unsafe-inline' (hashe SHA-256: ${shaCount})`);
+if (/(^|\s)https:(\s|$)/.test(scriptSrcVal)) fail("CSP script-src nadal zawiera wildcard https:");
+else ok("CSP script-src bez wildcardu https: (jawny allowlist)");
+const allowedOrigins = scriptSrcVal.split(/\s+/).filter((t) => t.startsWith("https://"));
+const isAllowedScriptOrigin = (host) =>
+  allowedOrigins.some((pat) => {
+    const pHost = pat.replace(/^https:\/\//, "").replace(/\/.*$/, "");
+    return pHost.startsWith("*.") ? host.endsWith(pHost.slice(1)) : host === pHost;
+  });
+const htmlToScan = fs.readdirSync(DIST).filter((f) => f.endsWith(".html") && f !== "action-bridge.html");
+const blockedExternal = [];
+for (const hf of htmlToScan) {
+  const hp = path.join(DIST, hf);
+  if (!fs.existsSync(hp)) continue;
+  const content = fs.readFileSync(hp, "utf8");
+  for (const m of content.matchAll(/<script\b[^>]*\bsrc=["'](https:\/\/[^"']+)["']/gi)) {
+    const host = new URL(m[1]).hostname;
+    if (!isAllowedScriptOrigin(host)) blockedExternal.push(`${hf}: ${host}`);
+  }
+}
+if (blockedExternal.length > 0) fail("Zewnetrzne <script src> spoza CSP allowlist: " + blockedExternal.join(", "));
+else ok("Wszystkie zewnetrzne <script src> w dist/client/*.html mieszcza sie w CSP allowlist");
+if (!/Permissions-Policy/i.test(htContent)) fail("Brak naglowka Permissions-Policy w .htaccess");
+else ok("Naglowek Permissions-Policy obecny w .htaccess");
 const strippedIndex = html.replace(/<script\b[\s\S]*?<\/script>/gi, "").replace(/<style\b[\s\S]*?<\/style>/gi, "");
 if (/\son[a-z]+\s*=/i.test(strippedIndex)) fail("index.html zawiera inline event handler (np. onload=), ktory zablokuje CSP");
 else ok("index.html bez inline event handlerow (on*=)");

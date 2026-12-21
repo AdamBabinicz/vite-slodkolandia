@@ -5,6 +5,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { plTranslations } from "./client/src/hooks/translationsPl";
+import { fixPolishOrphans } from "./client/src/utils/polishTypography";
 import { enTranslations } from "./client/src/hooks/translationsEn";
 import { pageSpecificSEOMeta, SLODKOLANDIA_BASE_URL } from "./client/src/config/seoMeta";
 import { PAGE_KEYS, getLocalizedPath, type Language, type PageKey } from "./client/src/config/paths";
@@ -160,13 +161,7 @@ const escapeAttr = (value: string): string =>
   escapeHtml(value).replace(/"/g, "&quot;");
 
 const fixShellOrphans = (html: string): string =>
-  html.replace(/>([^<]+)</g, (_, text: string) =>
-    ">" +
-    text
-      .replace(/(^|[\s(\["„])([aiouwzAIOUWZ]) +/g, "$1$2\u00A0")
-      .replace(/(^|[\s(\["„])([aiouwzAIOUWZ]) +/g, "$1$2\u00A0") +
-    "<"
-  );
+  html.replace(/>([^<]+)</g, (_, text: string) => ">" + fixPolishOrphans(text) + "<");
 
 const requireText = (dict: Record<string, string>, key: string, lang: Language): string => {
   const val = dict[key];
@@ -342,14 +337,14 @@ const preloadConfiguratorChunk = (): Plugin => {
       }
       const htDistPath = path.join(distDir, ".htaccess");
       const htDist = fs.readFileSync(htDistPath, "utf8");
-      const oldScriptSrc = "script-src 'self' https: 'unsafe-inline' 'wasm-unsafe-eval';";
-      if (!htDist.includes(oldScriptSrc)) {
-        throw new Error("[csp-hashes] Brak oczekiwanej dyrektywy script-src w dist/client/.htaccess");
+      const scriptSrcMatch = htDist.match(/script-src ([^;]+);/);
+      if (!scriptSrcMatch || !scriptSrcMatch[1].includes("'unsafe-inline'")) {
+        throw new Error("[csp-hashes] Brak dyrektywy script-src z 'unsafe-inline' w dist/client/.htaccess");
       }
       const hashList = Array.from(hashes).join(" ");
       const updatedHt = htDist.replace(
-        oldScriptSrc,
-        `script-src 'self' https: ${hashList} 'wasm-unsafe-eval';`
+        scriptSrcMatch[0],
+        `script-src ${scriptSrcMatch[1].replace("'unsafe-inline'", hashList)};`
       );
       fs.writeFileSync(htDistPath, updatedHt, "utf8");
     },
