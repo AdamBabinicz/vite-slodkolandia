@@ -6,7 +6,7 @@ export const enTranslations: Record<string, string> = {
     "nav.offer": "Offer",
     "nav.photo": "Photos",
     "nav.pricing": "Pricing",
-    "nav.contact": "Contact", "nav.configurator": "Configurator", "configurator.items.tent6x6": "Party Tent 6×6 m (up to 30 guests)", "configurator.items.tent6x10": "Party Tent 6×10 m (up to 60 guests)", "configurator.items.table": "Banquet table (180×75 cm)", "configurator.items.chair": "Banquet chair", "configurator.items.tablecloth": "White tablecloth", "configurator.items.inflatable": "Inflatable castle / slide", "configurator.items.cottonCandy": "Cotton candy (with operator / hr)", "configurator.items.popcorn": "Popcorn (with operator / hr)", "configurator.items.chocolateFountain": "Chocolate fountain (table included)",
+    "nav.contact": "Contact", "nav.configurator": "Configurator", "configurator.items.tent6x6": "Party Tent 6×6 m (up to 30 guests)", "configurator.items.tent6x10": "Party Tent 6×10 m (up to 60 guests)", "configurator.items.table": "Banquet table (180×75 cm)", "configurator.items.chair": "Banquet chair", "configurator.items.tablecloth": "White tablecloth", "configurator.items.heater": "Tent heater", "configurator.items.inflatable": "Inflatable castle / slide", "configurator.items.cottonCandy": "Cotton candy (with operator / hr)", "configurator.items.popcorn": "Popcorn (with operator / hr)", "configurator.items.chocolateFountain": "Chocolate fountain (table included)",
     "nav.terms": "Terms of Service",
     "nav.privacyPolicy": "Privacy Policy",
     "nav.allAttractions": "All Attractions",

@@ -703,7 +703,7 @@ export default function Konfigurator() {
           return {
             label: cfg ? itemLabels[cfg.labelKey] : l.offerId,
             quantity: l.quantity,
-            subtotalText: `${l.isFromPrice ? t("configurator.priceFromPrefix") : ""}${l.isFromPrice ? t("configurator.priceFromPrefix") : ""}{l.subtotal} PLN`,
+            subtotalText: `${l.isFromPrice ? t("configurator.priceFromPrefix") : ""}${l.subtotal} PLN`,
           };
         }),
         totalText: `${quote.hasFromPrices ? t("configurator.priceFromPrefix") : ""}${quote.totalPln} PLN`,
@@ -719,7 +719,7 @@ export default function Konfigurator() {
     const lines = quote.lines.map((l) => {
       const cfg = items.find((i) => i.offerId === l.offerId);
       const label = cfg ? itemLabels[cfg.labelKey] : l.offerId;
-      return `- ${label} x ${l.quantity} (${l.isFromPrice ? t("configurator.priceFromPrefix") : ""}${l.isFromPrice ? t("configurator.priceFromPrefix") : ""}{l.subtotal} PLN)`;
+      return `- ${label} x ${l.quantity} (${l.isFromPrice ? t("configurator.priceFromPrefix") : ""}${l.subtotal} PLN)`;
     });
     const addons: string[] = [];
     if (hasTent && freeGrass) addons.push(t("configurator.draft.addonGrass"));

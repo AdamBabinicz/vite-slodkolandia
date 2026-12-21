@@ -29,7 +29,7 @@ const plTranslations: Record<string, string> = {
     "nav.offer": "Oferta",
     "nav.photo": "Foto",
     "nav.pricing": "Cennik",
-    "nav.contact": "Kontakt", "nav.configurator": "Konfigurator", "configurator.items.tent6x6": "Namiot imprezowy 6×6 m (do 30 osób)", "configurator.items.tent6x10": "Namiot imprezowy 6×10 m (do 60 osób)", "configurator.items.table": "Stół bankietowy (180×75 cm)", "configurator.items.chair": "Krzesło bankietowe", "configurator.items.tablecloth": "Biały obrus na stół", "configurator.items.inflatable": "Zamek / zjeżdżalnia dmuchana", "configurator.items.cottonCandy": "Wata cukrowa (z obsługą / godz.)", "configurator.items.popcorn": "Popcorn (z obsługą / godz.)", "configurator.items.chocolateFountain": "Fontanna czekoladowa (ze stołem)",
+    "nav.contact": "Kontakt", "nav.configurator": "Konfigurator", "configurator.items.tent6x6": "Namiot imprezowy 6×6 m (do 30 osób)", "configurator.items.tent6x10": "Namiot imprezowy 6×10 m (do 60 osób)", "configurator.items.table": "Stół bankietowy (180×75 cm)", "configurator.items.chair": "Krzesło bankietowe", "configurator.items.tablecloth": "Biały obrus na stół", "configurator.items.heater": "Ogrzewanie do namiotu", "configurator.items.inflatable": "Zamek / zjeżdżalnia dmuchana", "configurator.items.cottonCandy": "Wata cukrowa (z obsługą / godz.)", "configurator.items.popcorn": "Popcorn (z obsługą / godz.)", "configurator.items.chocolateFountain": "Fontanna czekoladowa (ze stołem)",
     "nav.terms": "Regulamin",
     "nav.privacyPolicy": "Polityka Prywatności",
     "nav.allAttractions": "Wszystkie Atrakcje",

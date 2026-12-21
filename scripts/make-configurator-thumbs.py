@@ -11,6 +11,7 @@ ITEMS = {
     "stol.avif": "img/s/3.avif",
     "krzeslo.avif": "img/s/19.avif",
     "obrus.avif": "img/s/obrus.avif",
+    "ogrzewanie.avif": "img/s/ogrzewanie.avif",
     "dmuchaniec.avif": "img/d/1.avif",
     "wata.avif": "img/w/11-.avif",
     "popcorn.avif": "img/p/1.avif",
@@ -25,7 +26,7 @@ for out_name, src_rel in ITEMS.items():
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error",
         "-i", str(src),
-        "-vf", "scale=192:192:force_original_aspect_ratio=increase,crop=192:192",
+        "-vf", ("scale=192:192:force_original_aspect_ratio=decrease,pad=192:192:(ow-iw)/2:(oh-ih)/2:color=#e8edf2" if out_name == "ogrzewanie.avif" else "scale=192:192:force_original_aspect_ratio=increase,crop=192:192"),
         "-c:v", "libaom-av1", "-crf", "36", "-still-picture", "1", "-frames:v", "1",
         str(dst),
     ], check=True)
