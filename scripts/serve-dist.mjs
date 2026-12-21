@@ -52,7 +52,18 @@ const server = http.createServer((req, res) => {
     }
     const norm = urlPath.replace(/\/+$/, "") || "/";
     res.writeHead(validRoutes.has(norm) ? 200 : 404, { "Content-Type": MIME[".html"] });
-    const cfgHtml = path.join(DIST, "konfigurator.html"); const htmlFile = norm === "/konfigurator" && fs.existsSync(cfgHtml) ? cfgHtml : path.join(DIST, "index.html"); fs.createReadStream(htmlFile).pipe(res);
+    const SHELL_MAP = {
+      "/konfigurator": "konfigurator.html",
+      "/oferta": "oferta.html",
+      "/o-nas": "o-nas.html",
+      "/cennik": "cennik.html",
+      "/kontakt": "kontakt.html",
+      "/galeria": "galeria.html",
+    };
+    const shellName = SHELL_MAP[norm];
+    const shellPath = shellName ? path.join(DIST, shellName) : "";
+    const htmlFile = shellPath && fs.existsSync(shellPath) ? shellPath : path.join(DIST, "index.html");
+    fs.createReadStream(htmlFile).pipe(res);
     return;
   }
   const ext = path.extname(filePath).toLowerCase();

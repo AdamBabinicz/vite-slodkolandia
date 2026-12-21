@@ -149,17 +149,32 @@ if (!/img-src[^;]*\bblob:/.test(htContent)) fail("CSP img-src w .htaccess nie za
 else ok("CSP img-src pozwala na blob:");
 if (!/script-src[^;]*'wasm-unsafe-eval'/.test(htContent)) fail("CSP script-src w .htaccess nie zawiera 'wasm-unsafe-eval' (ONNX WASM)");
 else ok("CSP script-src pozwala na 'wasm-unsafe-eval'");
-// 6. Dedykowany konfigurator.html pod LCP (bez preloadu Hero i z natywnym modulepreload)
-const cfgHtmlPath = path.join(DIST, "konfigurator.html");
-if (!fs.existsSync(cfgHtmlPath)) {
-  fail("Brak dist/client/konfigurator.html");
-} else {
-  const cfgHtml = fs.readFileSync(cfgHtmlPath, "utf8");
-  if (!cfgHtml.includes('rel="modulepreload"') || !cfgHtml.includes("/assets/Konfigurator-")) fail("konfigurator.html nie ma natywnego modulepreload dla Konfigurator-*.js");
-  else if (cfgHtml.includes("/img/n/32.avif")) fail("konfigurator.html nadal zawiera preload Hero z /");
-  else if (!cfgHtml.includes("Zaplanuj Imprezę na Swoim Terenie")) fail("konfigurator.html nie zawiera statycznego nagłówka pod LCP");
-  else if (!htContent.includes("/konfigurator.html [L]")) fail("Brak reguły RewriteRule ^konfigurator/?$ /konfigurator.html [L] w .htaccess");
-  else ok("konfigurator.html poprawny (natywny modulepreload, brak preloadu Hero, statyczny LCP shell, reguła .htaccess)");
+// 6b. Wszystkie 6 statycznych shelli pod LCP/CLS (inline CSS, min-h-screen, modulepreload, .htaccess)
+const STATIC_SHELLS = [
+  { route: "/konfigurator", file: "konfigurator.html", chunkPrefix: "/assets/Konfigurator-", headingRe: /Zaplanuj Imprezę na\s+Swoim Terenie/ },
+  { route: "/oferta", file: "oferta.html", chunkPrefix: "/assets/Oferta-", headingRe: /Nasza Oferta Atrakcji Eventowych/ },
+  { route: "/o-nas", file: "o-nas.html", chunkPrefix: "/assets/ONas-", headingRe: /O\s+Naszej Firmie/ },
+  { route: "/cennik", file: "cennik.html", chunkPrefix: "/assets/Cennik-", headingRe: /Cennik Naszych Usług/ },
+  { route: "/kontakt", file: "kontakt.html", chunkPrefix: "/assets/Kontakt-", headingRe: /Skontaktuj się z\s+Nami/ },
+  { route: "/galeria", file: "galeria.html", chunkPrefix: "/assets/Galeria-", headingRe: /Zobacz Nasze Atrakcje w\s+Akcji!/ },
+];
+const noCacheMatch = htContent.match(/<FilesMatch "\^\(([^"]+)\)\$">/);
+const noCacheList = noCacheMatch ? noCacheMatch[1] : "";
+for (const s of STATIC_SHELLS) {
+  const sp = path.join(DIST, s.file);
+  if (!fs.existsSync(sp)) { fail(`Brak dist/client/${s.file}`); continue; }
+  const sHtml = fs.readFileSync(sp, "utf8");
+  const escapedFile = s.file.replace(".", "\\.");
+  if (!sHtml.includes('rel="modulepreload"') || !sHtml.includes(s.chunkPrefix)) fail(`${s.file} nie ma natywnego modulepreload dla ${s.chunkPrefix}*.js`);
+  else if (sHtml.includes("/img/n/32.avif")) fail(`${s.file} zawiera preload Hero z /`);
+  else if (!sHtml.includes("<style>")) fail(`${s.file} nie ma inline <style> (blokujący CSS)`);
+  else if (/rel="stylesheet"[^>]*href="\/assets\//.test(sHtml)) fail(`${s.file} nadal zawiera blokujący link CSS z /assets/`);
+  else if (!sHtml.includes("min-h-screen")) fail(`${s.file} nie ma min-h-screen (ryzyko CLS stopki)`);
+  else if (!s.headingRe.test(sHtml)) fail(`${s.file} nie zawiera statycznego nagłówka <h1>`);
+  else if (!htContent.includes(`/${s.file} [L]`)) fail(`Brak reguły RewriteRule dla /${s.file} w .htaccess`);
+  else if (!htContent.includes(`!^/${escapedFile}$`)) fail(`Brak wykluczenia ${s.file} z 404 w .htaccess`);
+  else if (!noCacheList.includes(escapedFile)) fail(`Brak ${s.file} w regule no-cache <FilesMatch> w .htaccess`);
+  else ok(`${s.file} poprawny (inline CSS, min-h-screen, modulepreload, <h1>, .htaccess)`);
 }
 // 7. Strażnik modeli AI ONNX (obecność i minimalny rozmiar)
 for (const [rel, minBytes] of [

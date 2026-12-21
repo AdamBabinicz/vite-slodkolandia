@@ -26,7 +26,7 @@ RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
     <FilesMatch "\.(css|js)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
-    <FilesMatch "^(index\.html|konfigurator\.html|agent-manifest\.json|agent-mcp\.json|links\.json|slodkolandia\.network\.json|slodkolandia\.hocon|site-actions\.js|slodkolandia-catalog\.js|bridge-actions\.js|action-bridge\.html|llms\.txt)$">
+    <FilesMatch "^(index\.html|konfigurator\.html|oferta\.html|o-nas\.html|cennik\.html|kontakt\.html|galeria\.html|agent-manifest\.json|agent-mcp\.json|links\.json|slodkolandia\.network\.json|slodkolandia\.hocon|site-actions\.js|slodkolandia-catalog\.js|bridge-actions\.js|action-bridge\.html|llms\.txt)$">
         Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
         Header set Pragma "no-cache"
         Header set Expires "0"

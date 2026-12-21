@@ -138,7 +138,7 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
 
   test("Konfigurator odrzuca pionowe zdjęcie, przyjmuje poziome i generuje podgląd oraz wycenę", async ({ page }) => {
     await page.goto("/konfigurator", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Dodaj: Namiot imprezowy 6×6 m/i }).click();
+    await page.getByRole("button", { name: /Dodaj: Namiot imprezowy 6×6\s+m/i }).click();
     await page.getByRole("button", { name: /Dalej: Zdjęcie terenu/i }).click();
     const makePng = async (w: number, h: number) => {
       const b64 = await page.evaluate(({ w, h }) => {
@@ -189,7 +189,7 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
 
   test("Konfigurator zachowuje krok i wybór po przełączeniu języka", async ({ page }) => {
     await page.goto("/konfigurator", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Dodaj: Namiot imprezowy 6×6 m/i }).click();
+    await page.getByRole("button", { name: /Dodaj: Namiot imprezowy 6×6\s+m/i }).click();
     await page.getByRole("button", { name: /Dalej: Zdjęcie terenu/i }).click();
     await expect(page.getByRole("button", { name: /Generuj wizualizację i\s+wycenę/i })).toBeVisible();
     await page.getByRole("button", { name: /Zmień język|Change language/i }).first().click();
@@ -211,7 +211,7 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
   test("Przycisk Namioty imprezowe na / jest czytelny na hover w motywie jasnym", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     await page.evaluate(() => document.documentElement.classList.remove("dark"));
-    const btn = page.getByRole("button", { name: /Namioty imprezowe \(do 30 km\)/i });
+    const btn = page.getByRole("button", { name: /Namioty imprezowe \(do 30\s+km\)/i });
     await btn.scrollIntoViewIfNeeded();
     await btn.hover();
     await page.waitForTimeout(200);
@@ -220,5 +220,65 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
       .withRules(["color-contrast"])
       .analyze();
     expect(axe.violations).toEqual([]);
+  });
+  test("Integracja konfigurator -> /kontakt przenosi wycenę, ogrzewanie i checkboxy", async ({ page }) => {
+    await page.goto("/konfigurator", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Dodaj: Namiot imprezowy 6×6\s+m/i }).click();
+    await page.getByRole("button", { name: /Dodaj: Ogrzewanie do namiotu/i }).click();
+    await page.getByRole("button", { name: /Dalej: Zdjęcie terenu/i }).click();
+    await page.getByRole("button", { name: /Generuj wizualizację i\s+wycenę/i }).click();
+    await page.getByRole("button", { name: /Przejdź do zapytania o\s+termin/i }).click();
+    await expect(page).toHaveURL(/\/kontakt$/);
+    const msg = await page.locator("#message").inputValue();
+    expect(msg).toMatch(/Ogrzewanie do namiotu/i);
+    expect(msg).toMatch(/\d+\s*PLN/);
+    expect(msg).not.toContain("{l.subtotal}");
+    expect(msg).not.toMatch(/\bod\s+od\b/i);
+    await expect(page.locator("#namioty")).toBeChecked();
+    await expect(page.locator("#ogrzewanie")).toBeChecked();
+  });
+
+  test("Formularz kontaktowy wysyła payload JSON do Formspree (mock) i resetuje pola", async ({ page }) => {
+    let capturedBody: Record<string, unknown> | null = null;
+    await page.route("https://formspree.io/**", async (route) => {
+      capturedBody = JSON.parse(route.request().postData() || "{}");
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true }),
+      });
+    });
+    await page.goto("/kontakt", { waitUntil: "networkidle" });
+    await page.locator("#name").fill("Jan Testowy");
+    await page.locator("#email").fill("jan@example.com");
+    await page.locator("#message").fill("Wiadomość testowa z automatycznego testu E2E.");
+    await page.getByRole("button", { name: /Wyślij Zapytanie/i }).click();
+    await expect(page.getByText(/Zapytanie wysłane!/i).first()).toBeVisible();
+    expect(capturedBody).not.toBeNull();
+    expect((capturedBody as Record<string, unknown>).email).toBe("jan@example.com");
+    await expect(page.locator("#name")).toHaveValue("");
+  });
+
+  test("Wszystkie 6 statycznych shelli HTML ma inline CSS, min-h-screen i brak preloadu Hero", async ({ request }) => {
+    for (const route of ["/konfigurator", "/oferta", "/o-nas", "/cennik", "/kontakt", "/galeria"]) {
+      const res = await request.get(route);
+      expect(res.status(), route).toBe(200);
+      const html = await res.text();
+      expect(html, `${route} inline <style>`).toContain("<style>");
+      expect(html, `${route} brak blokujacego CSS`).not.toMatch(/rel="stylesheet"[^>]*href="\/assets\//);
+      expect(html, `${route} min-h-screen`).toContain("min-h-screen");
+      expect(html, `${route} brak preloadu Hero`).not.toContain("/img/n/32.avif");
+    }
+  });
+
+  test("Pozostałe trasy EN renderują się bez błędów JS", async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => pageErrors.push(String(err)));
+    for (const route of ["/en/about-us", "/en/gallery", "/en/pricing", "/en/configurator", "/en/tent-rental-radom"]) {
+      await page.goto(route, { waitUntil: "networkidle" });
+      await expect(page.locator("h1").first()).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    }
+    expect(pageErrors).toEqual([]);
   });
 });
