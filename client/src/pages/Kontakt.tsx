@@ -184,7 +184,7 @@ export default function Kontakt() {
                       </p>
                       <a
                         href={method.action}
-                        className="text-sky-600 dark:text-sky-400 hover:text-sky-700 font-semibold text-sm block"
+                        className="text-sky-700 dark:text-sky-400 hover:text-sky-800 dark:hover:text-sky-300 font-semibold text-sm block"
                         target={
                           method.action.startsWith("http")
                             ? "_blank"
@@ -222,7 +222,7 @@ export default function Kontakt() {
                 </p>
                 <a
                   href="tel:+48531890827"
-                  className="h-11 bg-white text-sky-600 dark:text-sky-400 px-8 rounded-full text-lg font-semibold hover:bg-slate-100 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg inline-flex items-center justify-center gap-2"
+                  className="h-11 bg-white text-sky-700 dark:text-sky-400 px-8 rounded-full text-lg font-semibold hover:bg-slate-100 transition-all duration-300 ease-in-out transform hover:scale-105 shadow-lg inline-flex items-center justify-center gap-2"
                 >
                   <Phone className="h-5 w-5 mr-2 inline" />
                   +48 531 890 827
@@ -269,7 +269,7 @@ export default function Kontakt() {
                           <span className="text-slate-700 dark:text-slate-200 font-medium">
                             {t(schedule.dayKey)}
                           </span>
-                          <span className="text-sky-600 dark:text-sky-400 font-semibold">
+                          <span className="text-sky-700 dark:text-sky-400 font-semibold">
                             {t(schedule.hoursKey)}
                           </span>
                         </div>
