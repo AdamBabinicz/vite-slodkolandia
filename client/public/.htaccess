@@ -44,7 +44,7 @@ RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
         Header always set Access-Control-Allow-Headers "Content-Type, Authorization"
     </FilesMatch>
     <FilesMatch "^action-bridge\.html$">
-        Header always unset X-Frame-Options
+        Header unset X-Frame-Options
         Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-ancestors *;"
     </FilesMatch>
     Header append Vary "Accept-Encoding"
