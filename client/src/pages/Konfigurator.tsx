@@ -1420,6 +1420,15 @@ export default function Konfigurator() {
                   />
                 </div>
 
+                {placedItems.length === 0 && (
+                  <div
+                    role="status"
+                    className="rounded-lg border border-sky-200 bg-sky-50 dark:border-sky-800 dark:bg-sky-950/60 p-3 text-sm text-sky-950 dark:text-sky-100"
+                  >
+                    {t("configurator.step3.emptyCanvasNotice")}
+                  </div>
+                )}
+
                 <div className="flex flex-wrap items-center gap-4 text-sm text-slate-700 dark:text-slate-300">
                   <span>
                     {t("configurator.step3.terrainArea")}{" "}

@@ -857,6 +857,7 @@ export const enTranslations: Record<string, string> = {
     "configurator.step3.sideLeft": "Left",
     "configurator.step3.sideRight": "Right",
     "configurator.step3.canvasAria": "Interactive panoramic event layout",
+    "configurator.step3.emptyCanvasNotice": "Selected items do not require separate placement on the 2D plan (e.g. chairs, tablecloths, heaters, or indoor equipment), but they are included in the quote below.",
     "configurator.step3.terrainArea": "Terrain area:",
     "configurator.step3.usedArea": "Occupied (with safety margin):",
     "configurator.step3.refPhotoAlt": "Reference terrain photo",

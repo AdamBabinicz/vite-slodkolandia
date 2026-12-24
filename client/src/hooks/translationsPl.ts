@@ -865,6 +865,7 @@ export const plTranslations: Record<string, string> = {
     "configurator.step3.sideLeft": "Lewo",
     "configurator.step3.sideRight": "Prawo",
     "configurator.step3.canvasAria": "Interaktywny panoramiczny podgląd rozstawienia sprzętu",
+    "configurator.step3.emptyCanvasNotice": "Wybrane pozycje nie wymagają osobnego rozrysowania na planie 2D (np. krzesła, obrusy, nagrzewnice lub sprzęt do wnętrza), ale są ujęte w wycenie poniżej.",
     "configurator.step3.terrainArea": "Powierzchnia terenu:",
     "configurator.step3.usedArea": "Zajęte (z buforem bezpieczeństwa):",
     "configurator.step3.refPhotoAlt": "Zdjęcie orientacyjne terenu",
