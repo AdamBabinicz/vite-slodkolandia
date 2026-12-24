@@ -1504,6 +1504,26 @@ export default function Konfigurator() {
                           </tr>
                         );
                       })}
+                      {hasTent && freeGrass && (
+                        <tr className="border-b border-slate-100 dark:border-slate-800 text-emerald-800 dark:text-emerald-300">
+                          <td className="py-2.5 pr-4 font-medium">
+                            {t("configurator.draft.addonGrass")}
+                          </td>
+                          <td className="py-2.5 pr-4 tabular-nums">—</td>
+                          <td className="py-2.5 pr-4 tabular-nums">0 PLN</td>
+                          <td className="py-2.5 text-right font-semibold tabular-nums">0 PLN</td>
+                        </tr>
+                      )}
+                      {hasTent && freeLighting && (
+                        <tr className="border-b border-slate-100 dark:border-slate-800 text-emerald-800 dark:text-emerald-300">
+                          <td className="py-2.5 pr-4 font-medium">
+                            {t("configurator.draft.addonLighting")}
+                          </td>
+                          <td className="py-2.5 pr-4 tabular-nums">—</td>
+                          <td className="py-2.5 pr-4 tabular-nums">0 PLN</td>
+                          <td className="py-2.5 text-right font-semibold tabular-nums">0 PLN</td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
