@@ -140,6 +140,8 @@ export const ruleBasedLayoutAdvisor: LayoutAdvisor = {
     const expandable: { item: ResolvedConfiguratorItem; idx: number }[] = [];
     let usedAreaM2 = 0;
     let overflow = false;
+    let remainingOverflowTables =
+      tentCount > 0 && tableCount > totalMaxTables ? tableCount - totalMaxTables : 0;
 
     for (const item of items) {
       const qty = Math.max(0, quantities[item.offerId] || 0);
@@ -154,6 +156,18 @@ export const ruleBasedLayoutAdvisor: LayoutAdvisor = {
           (item.footprintM.widthM + item.safetyMarginM) *
           (item.footprintM.depthM + item.safetyMarginM) *
           qty;
+      } else if (
+        isInsideTent &&
+        item.renderKind === "table" &&
+        remainingOverflowTables > 0 &&
+        item.footprintM.widthM > 0
+      ) {
+        const overflowQty = Math.min(qty, remainingOverflowTables);
+        usedAreaM2 +=
+          (item.footprintM.widthM + item.safetyMarginM) *
+          (item.footprintM.depthM + item.safetyMarginM) *
+          overflowQty;
+        remainingOverflowTables -= overflowQty;
       }
 
       if (!item.placedOnCanvas || !item.renderKind) continue;
