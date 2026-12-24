@@ -88,12 +88,72 @@ interface SavedWizardState {
 let cachedWizardPhoto: TerrainPhoto | null = null;
 let cachedWizardPhotoScene: { label: "indoor" | "outdoor" | "uncertain"; indoorPct: number; outdoorPct: number } | null = null;
 
+const VALID_WARNING_CODES = new Set<string>([
+  "TERRAIN_TOO_SMALL",
+  "TABLES_EXCEED_TENT",
+  "CHAIRS_EXCEED_TENT",
+  "TABLES_WITHOUT_TENT",
+  "OVERFLOW_ITEMS",
+  "INDOOR_ITEM_WITH_OUTDOOR",
+]);
+const VALID_STYLES = new Set<string>(["family", "compact", "throughput"]);
+const VALID_SIDES = new Set<string>(["bottom", "top", "left", "right"]);
+
+function isValidPlacedItem(v: unknown): v is PlacedItem {
+  if (!v || typeof v !== "object") return false;
+  const it = v as Record<string, unknown>;
+  return (
+    typeof it.instanceId === "string" &&
+    typeof it.offerId === "string" &&
+    typeof it.category === "string" &&
+    typeof it.renderKind === "string" &&
+    typeof it.labelKey === "string" &&
+    typeof it.src === "string" &&
+    typeof it.fallbackSrc === "string" &&
+    typeof it.xNorm === "number" && Number.isFinite(it.xNorm) && it.xNorm >= 0 && it.xNorm <= 1 &&
+    typeof it.yNorm === "number" && Number.isFinite(it.yNorm) && it.yNorm >= 0 && it.yNorm <= 1 &&
+    typeof it.widthM === "number" && Number.isFinite(it.widthM) && it.widthM > 0 &&
+    typeof it.depthM === "number" && Number.isFinite(it.depthM) && it.depthM > 0 &&
+    typeof it.heightM === "number" && Number.isFinite(it.heightM) && it.heightM >= 0 &&
+    typeof it.layerOrder === "number" && Number.isFinite(it.layerOrder) &&
+    (it.rotationDeg === undefined || it.rotationDeg === 0 || it.rotationDeg === 90)
+  );
+}
+
+function isValidLayoutWarning(v: unknown): v is LayoutWarning {
+  if (!v || typeof v !== "object") return false;
+  const w = v as Record<string, unknown>;
+  return (
+    typeof w.code === "string" &&
+    VALID_WARNING_CODES.has(w.code) &&
+    (w.detail === undefined || (typeof w.detail === "number" && Number.isFinite(w.detail)))
+  );
+}
+
+function sanitizeLayoutContext(raw: unknown): LayoutContext {
+  if (!raw || typeof raw !== "object") return DEFAULT_LAYOUT_CONTEXT;
+  const c = raw as Record<string, unknown>;
+  return {
+    style: typeof c.style === "string" && VALID_STYLES.has(c.style)
+      ? (c.style as LayoutContext["style"])
+      : DEFAULT_LAYOUT_CONTEXT.style,
+    entrance: typeof c.entrance === "string" && VALID_SIDES.has(c.entrance)
+      ? (c.entrance as LayoutContext["entrance"])
+      : DEFAULT_LAYOUT_CONTEXT.entrance,
+    powerCorner: typeof c.powerCorner === "string" && VALID_SIDES.has(c.powerCorner)
+      ? (c.powerCorner as LayoutContext["powerCorner"])
+      : DEFAULT_LAYOUT_CONTEXT.powerCorner,
+  };
+}
+
 function loadWizardState(): Partial<SavedWizardState> | null {
   try {
     const raw = sessionStorage.getItem(WIZARD_STATE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? (parsed as Partial<SavedWizardState>) : null;
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Partial<SavedWizardState>)
+      : null;
   } catch {
     return null;
   }
@@ -114,9 +174,15 @@ export default function Konfigurator() {
   const [quantities, setQuantities] = useState<Record<string, number>>(() => {
     const init: Record<string, number> = {};
     for (const item of items) init[item.offerId] = item.defaultQty;
-    return saved?.quantities && typeof saved.quantities === "object"
-      ? { ...init, ...saved.quantities }
-      : init;
+    if (saved?.quantities && typeof saved.quantities === "object" && !Array.isArray(saved.quantities)) {
+      for (const item of items) {
+        const val = (saved.quantities as Record<string, unknown>)[item.offerId];
+        if (typeof val === "number" && Number.isFinite(val)) {
+          init[item.offerId] = Math.max(0, Math.min(MAX_ITEM_QTY, Math.round(val)));
+        }
+      }
+    }
+    return init;
   });
   const [freeGrass, setFreeGrass] = useState(() =>
     typeof saved?.freeGrass === "boolean" ? saved.freeGrass : true
@@ -143,16 +209,20 @@ export default function Konfigurator() {
   const [isDraggingFile, setIsDraggingFile] = useState(false);
 
   const [placedItems, setPlacedItems] = useState<PlacedItem[]>(() =>
-    Array.isArray(saved?.placedItems) ? saved.placedItems : []
+    Array.isArray(saved?.placedItems) ? saved.placedItems.filter(isValidPlacedItem) : []
   );
   const [layoutWarnings, setLayoutWarnings] = useState<LayoutWarning[]>(() =>
-    Array.isArray(saved?.layoutWarnings) ? saved.layoutWarnings : []
+    Array.isArray(saved?.layoutWarnings) ? saved.layoutWarnings.filter(isValidLayoutWarning) : []
   );
   const [usedAreaM2, setUsedAreaM2] = useState(() =>
-    typeof saved?.usedAreaM2 === "number" ? saved.usedAreaM2 : 0
+    typeof saved?.usedAreaM2 === "number" && Number.isFinite(saved.usedAreaM2) && saved.usedAreaM2 >= 0
+      ? saved.usedAreaM2
+      : 0
   );
   const [terrainAreaM2, setTerrainAreaM2] = useState(() =>
-    typeof saved?.terrainAreaM2 === "number" ? saved.terrainAreaM2 : 0
+    typeof saved?.terrainAreaM2 === "number" && Number.isFinite(saved.terrainAreaM2) && saved.terrainAreaM2 >= 0
+      ? saved.terrainAreaM2
+      : 0
   );
   const [advisorMode, setAdvisorMode] = useState<"rules" | "onnx">(() =>
     saved?.advisorMode === "onnx" ? "onnx" : "rules"
@@ -163,15 +233,13 @@ export default function Konfigurator() {
       : "outdoor"
   );
   const [layoutContext, setLayoutContext] = useState<LayoutContext>(() =>
-    saved?.layoutContext && typeof saved.layoutContext === "object"
-      ? { ...DEFAULT_LAYOUT_CONTEXT, ...saved.layoutContext }
-      : DEFAULT_LAYOUT_CONTEXT
+    sanitizeLayoutContext(saved?.layoutContext)
   );
   const [layoutScore, setLayoutScore] = useState<number | null>(() =>
-    typeof saved?.layoutScore === "number" ? saved.layoutScore : null
+    typeof saved?.layoutScore === "number" && Number.isFinite(saved.layoutScore) ? saved.layoutScore : null
   );
   const [fitProb, setFitProb] = useState<number | null>(() =>
-    typeof saved?.fitProb === "number" ? saved.fitProb : null
+    typeof saved?.fitProb === "number" && Number.isFinite(saved.fitProb) ? saved.fitProb : null
   );
   const [fallbackReason, setFallbackReason] = useState<"too_many_items" | "model_unavailable" | null>(null);
   const [isDark, setIsDark] = useState<boolean>(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
