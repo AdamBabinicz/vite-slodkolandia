@@ -298,6 +298,7 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
   });
 
   test("Konfigurator pozwala wpisać dowolne ilości i na mobile przewija do mapki terenu", async ({ page }) => {
+    await page.route("**/*cookie-script.com/**", (r) => r.abort());
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/konfigurator", { waitUntil: "networkidle" });
 

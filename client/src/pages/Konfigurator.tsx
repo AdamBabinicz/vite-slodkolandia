@@ -550,15 +550,24 @@ export default function Konfigurator() {
     });
 
     for (const it of canvasSel) {
-      if (it.footprintM.widthM > tw || it.footprintM.depthM > td) {
+      const w = it.footprintM.widthM;
+      const d = it.footprintM.depthM;
+      const fitsNormal = w <= tw && d <= td;
+      const fitsRotated = d <= tw && w <= td;
+      if (!fitsNormal && !fitsRotated) {
         const name = itemLabels[it.labelKey] || it.offerId;
-        return t("configurator.validation.itemLargerThanTerrain", { name, itemW: it.footprintM.widthM, itemD: it.footprintM.depthM, tw, td });
+        return t("configurator.validation.itemLargerThanTerrain", { name, itemW: w, itemD: d, tw, td });
       }
     }
 
     let groundAreaM2 = 0;
     for (const it of canvasSel) {
-      if (hasSelectedTent && it.insideTentPreferred) continue;
+      if (hasSelectedTent && it.insideTentPreferred) {
+        if (it.renderKind === "table" && interiorStats.overflowTables > 0) {
+          groundAreaM2 += it.footprintM.widthM * it.footprintM.depthM * interiorStats.overflowTables;
+        }
+        continue;
+      }
       const qty = quantities[it.offerId] || 0;
       groundAreaM2 += it.footprintM.widthM * it.footprintM.depthM * qty;
     }
@@ -567,7 +576,7 @@ export default function Konfigurator() {
       return t("configurator.validation.areaExceeded", { used: groundAreaM2.toFixed(1), area: areaM2.toFixed(1) });
     }
     return null;
-  }, [dimensionsValid, terrainWidthM, terrainDepthM, items, quantities, itemLabels, t]);
+  }, [dimensionsValid, terrainWidthM, terrainDepthM, items, quantities, interiorStats.overflowTables, itemLabels, t]);
 
   useEffect(() => {
     setFitError(null);
