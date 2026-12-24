@@ -333,21 +333,48 @@ export async function planWithOnnxLayoutAdvisor(
       };
     });
 
-    const layoutScore =
+    const resolved = resolveResidualOverlaps(updated, terrain, context.style, itemsByOffer);
+
+    // Ukryj ocenę sprzed post-processingu, jeśli nadal występują kolizje lub wyjście poza teren
+    let hasPhysicalIssue = false;
+    for (let i = 0; i < resolved.length && !hasPhysicalIssue; i++) {
+      const a = resolved[i];
+      const ax0 = a.xNorm * tw - a.widthM / 2;
+      const ax1 = ax0 + a.widthM;
+      const ay1 = a.yNorm * td;
+      const ay0 = ay1 - a.depthM;
+      if (ax0 < -0.05 || ax1 > tw + 0.05 || ay0 < -0.05 || ay1 > td + 0.05) {
+        hasPhysicalIssue = true;
+        break;
+      }
+      for (let j = i + 1; j < resolved.length; j++) {
+        const b = resolved[j];
+        const bx0 = b.xNorm * tw - b.widthM / 2;
+        const bx1 = bx0 + b.widthM;
+        const by1 = b.yNorm * td;
+        const by0 = by1 - b.depthM;
+        if (Math.min(ax1, bx1) - Math.max(ax0, bx0) > 0.05 && Math.min(ay1, by1) - Math.max(ay0, by0) > 0.05) {
+          hasPhysicalIssue = true;
+          break;
+        }
+      }
+    }
+
+    const rawLayoutScore =
       qualityData && Number.isFinite(Number(qualityData[0]))
         ? Math.round(clamp(Number(qualityData[0]), 0, 1) * 100)
         : undefined;
-    const fitProb =
+    const rawFitProb =
       qualityData && Number.isFinite(Number(qualityData[1]))
         ? Math.round(clamp(Number(qualityData[1]), 0, 1) * 100)
         : undefined;
 
     return {
       ...base,
-      placed: resolveResidualOverlaps(updated, terrain, context.style, itemsByOffer),
+      placed: resolved,
       advisorMode: "onnx",
-      layoutScore,
-      fitProb,
+      layoutScore: hasPhysicalIssue ? undefined : rawLayoutScore,
+      fitProb: hasPhysicalIssue ? undefined : rawFitProb,
       context,
     };
   } catch (err) {
