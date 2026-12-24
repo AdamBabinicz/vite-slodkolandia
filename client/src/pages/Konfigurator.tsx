@@ -158,7 +158,9 @@ export default function Konfigurator() {
     saved?.advisorMode === "onnx" ? "onnx" : "rules"
   );
   const [sceneType, setSceneType] = useState<SceneType>(() =>
-    saved?.sceneType === "indoor" || saved?.sceneType === "outdoor" ? saved.sceneType : "outdoor"
+    saved?.sceneType === "indoor" || saved?.sceneType === "outdoor" || saved?.sceneType === "mixed"
+      ? saved.sceneType
+      : "outdoor"
   );
   const [layoutContext, setLayoutContext] = useState<LayoutContext>(() =>
     saved?.layoutContext && typeof saved.layoutContext === "object"
@@ -705,22 +707,30 @@ export default function Konfigurator() {
     const pt = getCanvasPoint(e);
     if (!pt || !floorPlanMod) return;
     const m = floorPlanMod.getPlanMetrics(pt.cw, pt.ch, { widthM: terrainWidthM, depthM: terrainDepthM });
-    const item = placedItems.find((i) => i.instanceId === drag.instanceId);
-    const halfW = item ? item.widthM / (2 * Math.max(4, terrainWidthM)) : 0.05;
-    const depthN = item ? item.depthM / Math.max(4, terrainDepthM) : 0.08;
-    const xNorm = Math.max(halfW, Math.min(1 - halfW, (pt.x - m.ox) / Math.max(1, m.pw) + drag.offsetXNorm));
-    const yNorm = Math.max(depthN, Math.min(1, (pt.y - m.oy) / Math.max(1, m.ph) + drag.offsetYNorm));
+    const tw = Math.max(4, terrainWidthM);
+    const td = Math.max(4, terrainDepthM);
+    const rawX = (pt.x - m.ox) / Math.max(1, m.pw) + drag.offsetXNorm;
+    const rawY = (pt.y - m.oy) / Math.max(1, m.ph) + drag.offsetYNorm;
     setPlacedItems((prev) =>
-      prev.map((it) =>
-        it.instanceId === drag.instanceId ? { ...it, xNorm, yNorm } : it
-      )
+      prev.map((it) => {
+        if (it.instanceId !== drag.instanceId) return it;
+        const xNorm =
+          it.widthM >= tw
+            ? 0.5
+            : Math.max(it.widthM / (2 * tw), Math.min(1 - it.widthM / (2 * tw), rawX));
+        const yNorm =
+          it.depthM >= td ? 1.0 : Math.max(it.depthM / td, Math.min(1, rawY));
+        return { ...it, xNorm, yNorm };
+      })
     );
   };
 
   const onPointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (dragStateRef.current) {
       dragStateRef.current = null;
-      e.currentTarget.releasePointerCapture(e.pointerId);
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
     }
   };
 
