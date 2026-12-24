@@ -309,7 +309,7 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     await heaterInput.fill("10");
     await expect(clothInput).toHaveValue("50");
     await expect(heaterInput).toHaveValue("10");
-    await expect(page.getByText(/1500 PLN/)).toBeVisible();
+    await expect(page.getByText(/1700 PLN/)).toBeVisible();
 
     await page.getByRole("button", { name: /Dodaj: Namiot imprezowy 6×6\s+m/i }).click();
     await page.getByRole("button", { name: /Dalej: Teren i wymiary/i }).click();

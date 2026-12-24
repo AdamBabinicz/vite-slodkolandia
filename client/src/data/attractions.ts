@@ -159,7 +159,7 @@ export const attractions: Attraction[] = [
         labelKey: "specification.label.heatingRentalItem",
         value: "specification.value.heatingRentalDesc",
         isTranslatableValue: true,
-        price: 50,
+        price: 70,
         currency: "pln",
         period: "impreza",
       },

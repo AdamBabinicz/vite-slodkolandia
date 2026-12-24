@@ -116,7 +116,7 @@ export const enTranslations: Record<string, string> = {
     "tentsLanding.r5Price": "PLN 20 / pc",
     "tentsLanding.r6Name": "Tent heater",
     "tentsLanding.r6Spec": "Heating unit for cooler days and evenings (with tent)",
-    "tentsLanding.r6Price": "PLN 50 / event",
+    "tentsLanding.r6Price": "PLN 70 / event",
     "tentsLanding.faqTitle": "Tent Rental FAQ",
     "tentsLanding.q1": "Which tent size fits 30 or 60 guests?",
     "tentsLanding.a1": "For up to 30 guests choose the 6×6 m tent. For 31–60 guests we recommend the 6×10 m tent. You can test the exact table layout in our 2D configurator.",

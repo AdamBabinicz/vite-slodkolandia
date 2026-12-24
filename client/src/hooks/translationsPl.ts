@@ -118,7 +118,7 @@ export const plTranslations: Record<string, string> = {
     "tentsLanding.r5Price": "20 PLN / szt.",
     "tentsLanding.r6Name": "Ogrzewanie do namiotu",
     "tentsLanding.r6Spec": "Urządzenie grzewcze na chłodniejsze dni i wieczory (razem z namiotem)",
-    "tentsLanding.r6Price": "50 PLN / impreza",
+    "tentsLanding.r6Price": "70 PLN / impreza",
     "tentsLanding.faqTitle": "Najczęstsze pytania o wynajem namiotów",
     "tentsLanding.q1": "Jaki namiot wybrać na 30 lub 60 gości?",
     "tentsLanding.a1": "Na komunię, chrzciny lub urodziny do 30 osób wystarczy namiot 6×6 m. Dla 31–60 gości polecamy większy wariant 6×10 m. Dokładny układ stołów sprawdzisz w naszym konfiguratorze 2D.",
