@@ -903,7 +903,7 @@ export const plTranslations: Record<string, string> = {
     "configurator.step1.cityOutsideRadius": "Poza promieniem 100 km (ok. {km} km) — wycena indywidualna.",
     "configurator.step1.cityUnknown": "Koszt dojazdu potwierdzimy indywidualnie.",
     "configurator.step1.estimatedTotal": "Razem szacunkowo",
-    "configurator.step1.next": "Dalej: Zdjęcie terenu",
+    "configurator.step1.next": "Dalej: Teren i wymiary",
     "configurator.step2.title": "Podaj wymiary terenu (zdjęcie orientacyjne — opcjonalne)",
     "configurator.step2.previewAlt": "Podgląd wgranego terenu",
     "configurator.step2.replacePhoto": "Zmień zdjęcie",

@@ -139,7 +139,7 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
   test("Konfigurator odrzuca pionowe zdjęcie, przyjmuje poziome i generuje podgląd oraz wycenę", async ({ page }) => {
     await page.goto("/konfigurator", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Dodaj: Namiot imprezowy 6×6\s+m/i }).click();
-    await page.getByRole("button", { name: /Dalej: Zdjęcie terenu/i }).click();
+    await page.getByRole("button", { name: /Dalej: Teren i wymiary/i }).click();
     const makePng = async (w: number, h: number) => {
       const b64 = await page.evaluate(({ w, h }) => {
         const c = document.createElement("canvas");
@@ -190,7 +190,7 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
   test("Konfigurator zachowuje krok i wybór po przełączeniu języka", async ({ page }) => {
     await page.goto("/konfigurator", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Dodaj: Namiot imprezowy 6×6\s+m/i }).click();
-    await page.getByRole("button", { name: /Dalej: Zdjęcie terenu/i }).click();
+    await page.getByRole("button", { name: /Dalej: Teren i wymiary/i }).click();
     await expect(page.getByRole("button", { name: /Generuj wizualizację i\s+wycenę/i })).toBeVisible();
     await page.getByRole("button", { name: /Zmień język|Change language/i }).first().click();
     await page.getByRole("menuitem", { name: /English/i }).click();
@@ -225,7 +225,7 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     await page.goto("/konfigurator", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Dodaj: Namiot imprezowy 6×6\s+m/i }).click();
     await page.getByRole("button", { name: /Dodaj: Ogrzewanie do namiotu/i }).click();
-    await page.getByRole("button", { name: /Dalej: Zdjęcie terenu/i }).click();
+    await page.getByRole("button", { name: /Dalej: Teren i wymiary/i }).click();
     await page.getByRole("button", { name: /Generuj wizualizację i\s+wycenę/i }).click();
     await page.getByRole("button", { name: /Przejdź do zapytania o\s+termin/i }).click();
     await expect(page).toHaveURL(/\/kontakt$/);
@@ -312,7 +312,7 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     await expect(page.getByText(/1500 PLN/)).toBeVisible();
 
     await page.getByRole("button", { name: /Dodaj: Namiot imprezowy 6×6\s+m/i }).click();
-    await page.getByRole("button", { name: /Dalej: Zdjęcie terenu/i }).click();
+    await page.getByRole("button", { name: /Dalej: Teren i wymiary/i }).click();
     await expect(page.getByRole("button", { name: /Generuj wizualizację i\s+wycenę/i })).toBeVisible();
 
     await page.getByRole("button", { name: /Generuj wizualizację i\s+wycenę/i }).click();
