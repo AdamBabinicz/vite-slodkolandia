@@ -499,6 +499,7 @@ export default function Konfigurator() {
         if (Math.abs(it.widthM - it.depthM) < 0.4) return it;
         const nextW = it.depthM;
         const nextD = it.widthM;
+        if (nextW > terrainWidthM || nextD > terrainDepthM) return it;
         const centerYNorm = it.yNorm - it.depthM / 2 / terrainDepthM;
         const nextX = Math.max(nextW / 2 / terrainWidthM, Math.min(1 - nextW / 2 / terrainWidthM, it.xNorm));
         const nextY = Math.max(nextD / terrainDepthM, Math.min(1, centerYNorm + nextD / 2 / terrainDepthM));
@@ -517,7 +518,11 @@ export default function Konfigurator() {
   const canRotateSelected = Boolean(
     selectedId &&
       placedItems.some(
-        (it) => it.instanceId === selectedId && Math.abs(it.widthM - it.depthM) >= 0.4
+        (it) =>
+          it.instanceId === selectedId &&
+          Math.abs(it.widthM - it.depthM) >= 0.4 &&
+          it.depthM <= terrainWidthM &&
+          it.widthM <= terrainDepthM
       )
   );
 
