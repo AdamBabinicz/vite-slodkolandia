@@ -138,7 +138,9 @@ function encodeScenarioV2(
     const totalInCat = catCounts[it.category] || 1;
     const rank = totalInCat > 1 ? r / (totalInCat - 1) : 0.5;
 
-    const canRot = Math.abs(it.widthM - it.depthM) >= 0.4;
+    const baseW = meta?.footprintM.widthM ?? it.widthM;
+    const baseD = meta?.footprintM.depthM ?? it.depthM;
+    const canRot = Math.abs(baseW - baseD) >= 0.4;
     const needsPwr = it.category === "inflatable" || it.category === "food";
     const isQueue = it.offerId === "wata-cukrowa" || it.offerId === "popcorn";
     const isIndoorOnly = meta?.venue === "indoor";
@@ -149,10 +151,10 @@ function encodeScenarioV2(
     features[base + 1] = logTw;
     features[base + 2] = logTd;
     features[base + 3] = aspect;
-    features[base + 4] = clamp(it.widthM / tw, 0, 1);
-    features[base + 5] = clamp(it.depthM / td, 0, 1);
-    features[base + 6] = clamp(it.depthM / tw, 0, 1);
-    features[base + 7] = clamp(it.widthM / td, 0, 1);
+    features[base + 4] = clamp(baseW / tw, 0, 1);
+    features[base + 5] = clamp(baseD / td, 0, 1);
+    features[base + 6] = clamp(baseD / tw, 0, 1);
+    features[base + 7] = clamp(baseW / td, 0, 1);
     features[base + 8] = clamp(it.heightM / 5.0, 0, 1);
     features[base + 9] = clamp(margin / minDim, 0, 1);
     features[base + 10] = canRot ? 1.0 : 0.0;
@@ -247,10 +249,10 @@ function resolveResidualOverlaps(
 
         if (ox > 0.01 && oy > 0.01) {
           moved = true;
-          const bothLarge =
-            (a.category === "tent" || a.category === "inflatable") &&
-            (b.category === "tent" || b.category === "inflatable");
-          if (bothLarge || ox <= oy) {
+          const canSeparateX = a.widthM + b.widthM + gap <= tw;
+          const canSeparateY = a.depthM + b.depthM + gap <= td;
+          const pushX = canSeparateX && !canSeparateY ? true : !canSeparateX && canSeparateY ? false : ox <= oy;
+          if (pushX) {
             const sign = dx === 0 ? (i < j ? 1 : -1) : Math.sign(dx);
             const pushM = ox * 0.52;
             a.xNorm -= (sign * pushM) / tw;
@@ -303,21 +305,30 @@ export async function planWithOnnxLayoutAdvisor(
     const rotData = outputs.rot_logits?.data as Float32Array | undefined;
     const qualityData = outputs.quality?.data as Float32Array | undefined;
 
+    const tw = Math.max(4, terrain.widthM);
+    const td = Math.max(4, terrain.depthM);
     const updated: PlacedItem[] = sorted.map((it, i) => {
       const x = Number(coordsData[i * 2]);
       const y = Number(coordsData[i * 2 + 1]);
       if (!Number.isFinite(x) || !Number.isFinite(y)) return it;
 
+      const meta = itemsByOffer.get(it.offerId);
+      const baseW = meta?.footprintM.widthM ?? it.widthM;
+      const baseD = meta?.footprintM.depthM ?? it.depthM;
+      const fitsNormal = baseW <= tw && baseD <= td;
+      const fitsRotated = baseD <= tw && baseW <= td;
       const rotLogit = rotData ? Number(rotData[i]) : -8;
-      const rotate90 =
+      const modelWantsRot =
         canRotFlags[i] && Number.isFinite(rotLogit) && sigmoid(rotLogit) > 0.5;
+      const rotate90 =
+        !fitsNormal && fitsRotated ? true : modelWantsRot && fitsRotated;
 
       return {
         ...it,
         xNorm: clamp(x, 0.0, 1.0),
         yNorm: clamp(y, 0.0, 1.0),
-        widthM: rotate90 ? it.depthM : it.widthM,
-        depthM: rotate90 ? it.widthM : it.depthM,
+        widthM: rotate90 ? baseD : baseW,
+        depthM: rotate90 ? baseW : baseD,
         rotationDeg: rotate90 ? 90 : 0,
       };
     });
