@@ -712,13 +712,15 @@ export function renderFloorPlanScene(opts: {
 
   // 5. Pasek nadmiarowych stołów (gdy przekroczono pojemność namiotów)
   if (interior.overflowTables > 0 && tents.length > 0) {
-    const showMax = Math.min(interior.overflowTables, 8);
-    const ow = Math.max(22, 1.8 * m.pxPerM);
+    const availW = Math.max(16, m.pw - 16);
+    const ow = Math.min(Math.max(22, 1.8 * m.pxPerM), availW);
     const oh = Math.max(10, 0.75 * m.pxPerM);
     const gap = Math.max(8, 0.5 * m.pxPerM);
+    const maxByWidth = Math.max(1, Math.floor((availW + gap) / (ow + gap)));
+    const showMax = Math.min(interior.overflowTables, 8, maxByWidth);
     const totalW = showMax * ow + (showMax - 1) * gap;
-    const oxStart = m.ox + Math.max(8, (m.pw - totalW) / 2);
-    const oyRow = m.oy + m.ph - oh - 28;
+    const oxStart = m.ox + Math.max(0, (m.pw - totalW) / 2);
+    const oyRow = Math.max(m.oy + 28, m.oy + m.ph - oh - 28);
 
     for (let i = 0; i < showMax; i++) {
       drawSingleTableWithChairs(ctx, oxStart + i * (ow + gap), oyRow, ow, oh, 0, true, isDark);
@@ -726,14 +728,17 @@ export function renderFloorPlanScene(opts: {
     const overText = texts.overflowBanner(interior.overflowTables);
     ctx.save();
     ctx.font = "700 11px Inter, system-ui, sans-serif";
+    const maxBannerW = cw - 16;
     const tw = ctx.measureText(overText).width;
-    roundRectPath(ctx, m.ox + (m.pw - tw - 18) / 2, oyRow - 25, tw + 18, 20, 999);
+    const bannerW = Math.min(tw + 18, maxBannerW);
+    const bannerX = Math.max(8, Math.min(cw - bannerW - 8, m.ox + (m.pw - bannerW) / 2));
+    roundRectPath(ctx, bannerX, oyRow - 25, bannerW, 20, 999);
     ctx.fillStyle = "rgba(194, 65, 12, 0.94)";
     ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(overText, m.ox + m.pw / 2, oyRow - 14.5);
+    ctx.fillText(overText, bannerX + bannerW / 2, oyRow - 14.5, Math.max(20, bannerW - 14));
     ctx.restore();
   }
 
