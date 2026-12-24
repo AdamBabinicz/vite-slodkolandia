@@ -81,7 +81,7 @@ export function estimateServiceQuote(args) {
     if (!offer) {
       return { ok: false, reason: "Nieznane offerId: " + String(sel.offerId), field: "selections" };
     }
-    const qty = typeof sel.quantity === "number" && Number.isFinite(sel.quantity) && sel.quantity > 0 ? Math.min(200, Math.round(sel.quantity)) : 0;
+    const qty = typeof sel.quantity === "number" && Number.isFinite(sel.quantity) && sel.quantity > 0 ? Math.min(9999, Math.round(sel.quantity)) : 0;
     if (qty <= 0) {
       return { ok: false, reason: "Ilość musi być większa od zera.", field: "selections" };
     }

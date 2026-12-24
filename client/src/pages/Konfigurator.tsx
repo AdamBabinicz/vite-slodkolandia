@@ -62,6 +62,7 @@ interface TerrainPhoto {
 }
 
 const WIZARD_STATE_KEY = "slodkolandia_wizard_state_v1";
+const MAX_ITEM_QTY = 9999;
 
 interface SavedWizardState {
   step: WizardStep;
@@ -190,6 +191,10 @@ export default function Konfigurator() {
     offsetYNorm: number;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const stepsBarRef = useRef<HTMLOListElement | null>(null);
+  const step3PlanRef = useRef<HTMLDivElement | null>(null);
+  const fitErrorRef = useRef<HTMLDivElement | null>(null);
+  const prevStepRef = useRef<WizardStep>(step);
 
   const terrainWidthM = Number(terrainWidthRaw.replace(",", "."));
   const terrainDepthM = Number(terrainDepthRaw.replace(",", "."));
@@ -241,7 +246,7 @@ export default function Konfigurator() {
     return map;
   }, [items, t]);
 
-  const setExactQty = (offerId: string, maxQty: number, raw: string) => {
+  const setExactQty = (offerId: string, raw: string) => {
     const digitsOnly = raw.replace(/\D+/g, "");
     if (digitsOnly === "") {
       setQtyDrafts((prev) => ({ ...prev, [offerId]: "" }));
@@ -250,7 +255,7 @@ export default function Konfigurator() {
     }
     const normalized = digitsOnly.replace(/^0+(?=\d)/, "");
     const parsed = Number.parseInt(normalized, 10);
-    const next = Number.isFinite(parsed) ? Math.max(0, Math.min(maxQty, parsed)) : 0;
+    const next = Number.isFinite(parsed) ? Math.max(0, Math.min(MAX_ITEM_QTY, parsed)) : 0;
     setQtyDrafts((prev) => ({ ...prev, [offerId]: String(next) }));
     setQuantities((prev) => ({ ...prev, [offerId]: next }));
   };
@@ -262,10 +267,10 @@ export default function Konfigurator() {
       return copy;
     });
   };
-  const updateQty = (offerId: string, maxQty: number, delta: number) => {
+  const updateQty = (offerId: string, delta: number) => {
     clearQtyDraft(offerId);
     setQuantities((prev) => {
-      const next = Math.max(0, Math.min(maxQty, (prev[offerId] || 0) + delta));
+      const next = Math.max(0, Math.min(MAX_ITEM_QTY, (prev[offerId] || 0) + delta));
       return { ...prev, [offerId]: next };
     });
   };
@@ -563,12 +568,25 @@ export default function Konfigurator() {
     setFitError(null);
   }, [terrainWidthRaw, terrainDepthRaw, quantities]);
 
+  useEffect(() => {
+    if (prevStepRef.current === step) return;
+    prevStepRef.current = step;
+    requestAnimationFrame(() => {
+      const target =
+        step === 3 ? (step3PlanRef.current ?? stepsBarRef.current) : stepsBarRef.current;
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }, [step]);
+
   const goToResult = () => {
     if (!dimensionsValid) return;
     const err = validatePhysicalFit();
     if (err) {
       setFitError(err);
       if (step !== 2) setStep(2);
+      requestAnimationFrame(() => {
+        fitErrorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
       return;
     }
     setFitError(null);
@@ -802,7 +820,7 @@ export default function Konfigurator() {
         </div>
 
         {/* Pasek kroków */}
-        <ol className="grid grid-cols-3 gap-3 max-w-3xl mx-auto mb-10" aria-label={t("configurator.steps.ariaLabel")}>
+        <ol ref={stepsBarRef} className="grid grid-cols-3 gap-3 max-w-3xl mx-auto mb-10 scroll-mt-20" aria-label={t("configurator.steps.ariaLabel")}>
           {[
             { num: 1 as WizardStep, label: t("configurator.steps.s1") },
             { num: 2 as WizardStep, label: t("configurator.steps.s2") },
@@ -880,7 +898,7 @@ export default function Konfigurator() {
                             className="h-8 w-8"
                             disabled={qty <= 0}
                             aria-label={`${t("configurator.step1.removeAria")}: ${itemLabels[item.labelKey]}`}
-                            onClick={() => updateQty(item.offerId, item.maxQty, -1)}
+                            onClick={() => updateQty(item.offerId, -1)}
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </Button>
@@ -890,23 +908,23 @@ export default function Konfigurator() {
                             pattern="[0-9]*"
                             role="spinbutton"
                             aria-valuemin={0}
-                            aria-valuemax={item.maxQty}
+                            aria-valuemax={MAX_ITEM_QTY}
                             aria-valuenow={qty}
                             aria-label={`${t("configurator.step1.qtyAria")}: ${itemLabels[item.labelKey]}`}
                             value={qtyDrafts[item.offerId] ?? String(qty)}
                             onFocus={(e) => e.currentTarget.select()}
-                            onChange={(e) => setExactQty(item.offerId, item.maxQty, e.target.value)}
+                            onChange={(e) => setExactQty(item.offerId, e.target.value)}
                             onBlur={() => clearQtyDraft(item.offerId)}
-                            className="h-8 w-16 px-2 text-center font-bold text-slate-900 dark:text-slate-100 tabular-nums"
+                            className="h-8 w-[4.5rem] px-1.5 text-center font-bold text-slate-900 dark:text-slate-100 tabular-nums"
                           />
                           <Button
                             type="button"
                             size="icon"
                             variant="outline"
                             className="h-8 w-8"
-                            disabled={qty >= item.maxQty}
+                            disabled={qty >= MAX_ITEM_QTY}
                             aria-label={`${t("configurator.step1.addAria")}: ${itemLabels[item.labelKey]}`}
-                            onClick={() => updateQty(item.offerId, item.maxQty, 1)}
+                            onClick={() => updateQty(item.offerId, 1)}
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </Button>
@@ -1185,8 +1203,9 @@ export default function Konfigurator() {
               )}
               {fitError && (
                 <div
+                  ref={fitErrorRef}
                   role="alert"
-                  className="flex items-start gap-2.5 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/70 p-3.5 text-sm font-medium text-red-900 dark:text-red-200"
+                  className="flex items-start gap-2.5 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/70 p-3.5 text-sm font-medium text-red-900 dark:text-red-200 scroll-mt-20"
                 >
                   <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
                   <span>{fitError}</span>
@@ -1216,7 +1235,7 @@ export default function Konfigurator() {
         {/* KROK 3: WYNIK — PANORAMA + GOTOWE ZAMÓWIENIE */}
         {step === 3 && (
           <div className="space-y-6">
-            <Card className="border-slate-200 dark:border-slate-800 dark:bg-slate-900">
+            <Card ref={step3PlanRef} className="border-slate-200 dark:border-slate-800 dark:bg-slate-900 scroll-mt-20">
               <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <CardTitle className="text-2xl text-slate-900 dark:text-slate-100">

@@ -156,7 +156,7 @@ export function estimateServiceQuote(selections: QuoteSelection[], areaInput: { 
   const lines: QuoteLineResult[] = [];
   for (const sel of selections) {
     const offer = CATALOG_OFFERS.find((o) => o.id === sel.offerId);
-    const qty = typeof sel.quantity === "number" && Number.isFinite(sel.quantity) && sel.quantity > 0 ? Math.min(200, Math.round(sel.quantity)) : 0;
+    const qty = typeof sel.quantity === "number" && Number.isFinite(sel.quantity) && sel.quantity > 0 ? Math.min(9999, Math.round(sel.quantity)) : 0;
     if (!offer || qty <= 0) continue;
     lines.push({
       offerId: offer.id,

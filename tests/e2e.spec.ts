@@ -296,4 +296,25 @@ test.describe("Interakcje, SEO i endpointy Agentic Discovery", () => {
     }
     expect(pageErrors).toEqual([]);
   });
+
+  test("Konfigurator pozwala wpisać dowolne ilości i na mobile przewija do mapki terenu", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/konfigurator", { waitUntil: "networkidle" });
+
+    const clothInput = page.getByRole("spinbutton", { name: /Ilość:\s*Biały obrus na stół/i });
+    const heaterInput = page.getByRole("spinbutton", { name: /Ilość:\s*Ogrzewanie do namiotu/i });
+
+    await clothInput.fill("50");
+    await heaterInput.fill("10");
+    await expect(clothInput).toHaveValue("50");
+    await expect(heaterInput).toHaveValue("10");
+    await expect(page.getByText(/1500 PLN/)).toBeVisible();
+
+    await page.getByRole("button", { name: /Dodaj: Namiot imprezowy 6×6\s+m/i }).click();
+    await page.getByRole("button", { name: /Dalej: Zdjęcie terenu/i }).click();
+    await expect(page.getByRole("button", { name: /Generuj wizualizację i\s+wycenę/i })).toBeVisible();
+
+    await page.getByRole("button", { name: /Generuj wizualizację i\s+wycenę/i }).click();
+    await expect(page.locator("canvas")).toBeInViewport({ timeout: 5000 });
+  });
 });
