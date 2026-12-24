@@ -136,8 +136,10 @@ export const ruleBasedLayoutAdvisor: LayoutAdvisor = {
       warnings.push({ code: "CHAIRS_EXCEED_TENT", detail: totalMaxChairs });
     }
 
+    const MAX_CANVAS_ITEMS = 60;
     const expandable: { item: ResolvedConfiguratorItem; idx: number }[] = [];
     let usedAreaM2 = 0;
+    let overflow = false;
 
     for (const item of items) {
       const qty = Math.max(0, quantities[item.offerId] || 0);
@@ -158,7 +160,9 @@ export const ruleBasedLayoutAdvisor: LayoutAdvisor = {
       if (isIndoorExcludedFromOutdoor) continue;
       if (isInsideTent && item.renderKind === "table") continue;
 
-      for (let i = 0; i < qty; i++) {
+      const pushLimit = Math.min(qty, MAX_CANVAS_ITEMS);
+      if (qty > MAX_CANVAS_ITEMS) overflow = true;
+      for (let i = 0; i < pushLimit; i++) {
         expandable.push({ item, idx: i });
       }
     }
@@ -174,6 +178,10 @@ export const ruleBasedLayoutAdvisor: LayoutAdvisor = {
       service: 6,
     };
     expandable.sort((a, b) => priority[a.item.category] - priority[b.item.category]);
+    if (expandable.length > MAX_CANVAS_ITEMS) {
+      overflow = true;
+      expandable.length = MAX_CANVAS_ITEMS;
+    }
 
     const backRow = expandable.filter(
       (e) => e.item.category === "tent" || e.item.category === "inflatable"
@@ -182,56 +190,109 @@ export const ruleBasedLayoutAdvisor: LayoutAdvisor = {
       (e) => e.item.category !== "tent" && e.item.category !== "inflatable"
     );
 
-    const placed: PlacedItem[] = [];
-    let overflow = false;
+    const getOrientedDims = (item: ResolvedConfiguratorItem) => {
+      const w0 = item.footprintM.widthM;
+      const d0 = item.footprintM.depthM;
+      const fitsNormal = w0 <= terrainW && d0 <= terrainD;
+      const fitsRotated = d0 <= terrainW && w0 <= terrainD;
+      if (!fitsNormal && fitsRotated) {
+        return { w: d0, d: w0, rotationDeg: 90 as const };
+      }
+      return { w: w0, d: d0, rotationDeg: 0 as const };
+    };
 
-    const placeRow = (
+    const placed: PlacedItem[] = [];
+
+    const placeBand = (
       row: typeof expandable,
       yBase: number,
-      rowDepthLimitM: number
+      bandTopFrac: number,
+      bandBotFrac: number
     ) => {
       if (row.length === 0) return;
-      const gapM = 0.9;
-      const totalWidthM =
-        row.reduce((acc, e) => acc + e.item.footprintM.widthM, 0) +
-        gapM * (row.length - 1);
+      const gapM = terrainW < 10 ? 0.45 : 0.9;
+      const usableW = Math.max(2, terrainW * 0.92);
 
-      if (totalWidthM > terrainW * 0.95) {
-        overflow = true;
+      type Entry = { item: ResolvedConfiguratorItem; idx: number; w: number; d: number; rotationDeg: 0 | 90 };
+      const entries: Entry[] = row.map(({ item, idx }) => {
+        const dims = getOrientedDims(item);
+        return { item, idx, ...dims };
+      });
+
+      const subRows: Entry[][] = [[]];
+      let curW = 0;
+      for (const entry of entries) {
+        const need = entry.w + (subRows[subRows.length - 1].length > 0 ? gapM : 0);
+        if (subRows[subRows.length - 1].length > 0 && curW + need > usableW) {
+          subRows.push([entry]);
+          curW = entry.w;
+          overflow = true;
+        } else {
+          subRows[subRows.length - 1].push(entry);
+          curW += need;
+        }
       }
 
-      const scaleFit = totalWidthM > terrainW * 0.92 ? (terrainW * 0.92) / totalWidthM : 1;
-      let cursorM = -((totalWidthM * scaleFit) / 2);
+      const rowMaxDepths = subRows.map((sr) => Math.max(...sr.map((e) => e.d)));
+      const rowGapM = Math.min(0.8, Math.max(0.35, terrainD * 0.04));
+      const bandTopM = bandTopFrac * terrainD;
+      const bandBotM = bandBotFrac * terrainD;
+      const bandHeightM = Math.max(1, bandBotM - bandTopM);
+      const totalRowsH =
+        rowMaxDepths.reduce((a, b) => a + b, 0) + rowGapM * Math.max(0, subRows.length - 1);
+      if (totalRowsH > bandHeightM) overflow = true;
 
-      row.forEach(({ item, idx }) => {
-        const w = item.footprintM.widthM;
-        const d = item.footprintM.depthM;
-        if (d > rowDepthLimitM && d > terrainD * 0.95) {
-          overflow = true;
+      let cursorYM = bandTopM + Math.max(0, (bandHeightM - totalRowsH) / 2);
+
+      subRows.forEach((sr, rIdx) => {
+        const rowW = sr.reduce((acc, e) => acc + e.w, 0) + gapM * Math.max(0, sr.length - 1);
+        if (rowW > terrainW) overflow = true;
+        const rowD = rowMaxDepths[rIdx];
+        const centerYM = subRows.length === 1 ? yBase * terrainD - rowD / 2 : cursorYM + rowD / 2;
+        cursorYM += rowD + rowGapM;
+
+        let cursorXM = -rowW / 2;
+        for (const e of sr) {
+          const centerXM = cursorXM + e.w / 2;
+          cursorXM += e.w + gapM;
+
+          const xNorm =
+            e.w >= terrainW
+              ? 0.5
+              : clamp(0.5 + centerXM / terrainW, e.w / (2 * terrainW), 1 - e.w / (2 * terrainW));
+          const frontYM = centerYM + e.d / 2;
+          const yNorm =
+            e.d >= terrainD ? 1.0 : clamp(frontYM / terrainD, e.d / terrainD, 1.0);
+
+          placed.push({
+            instanceId: `${e.item.offerId}-${e.idx}`,
+            offerId: e.item.offerId,
+            category: e.item.category,
+            renderKind: e.item.renderKind!,
+            labelKey: e.item.labelKey,
+            xNorm,
+            yNorm,
+            widthM: e.w,
+            depthM: e.d,
+            heightM: e.item.heightM,
+            rotationDeg: e.rotationDeg,
+            layerOrder: e.item.layerOrder,
+            src: e.item.fallbackSrc,
+            fallbackSrc: e.item.fallbackSrc,
+          });
         }
-        const centerM = cursorM + (w * scaleFit) / 2;
-        cursorM += (w + gapM) * scaleFit;
-
-        placed.push({
-          instanceId: `${item.offerId}-${idx}`,
-          offerId: item.offerId,
-          category: item.category,
-          renderKind: item.renderKind!,
-          labelKey: item.labelKey,
-          xNorm: clamp(0.5 + centerM / terrainW, 0.1, 0.9),
-          yNorm: yBase,
-          widthM: w,
-          depthM: d,
-          heightM: item.heightM,
-          layerOrder: item.layerOrder,
-          src: item.fallbackSrc,
-          fallbackSrc: item.fallbackSrc,
-        });
       });
     };
 
-    placeRow(backRow, 0.36, terrainD * 0.6);
-    placeRow(frontRow, sceneType === "indoor" ? 0.84 : 0.72, terrainD * 0.4);
+    const hasFront = frontRow.length > 0;
+    const hasBack = backRow.length > 0;
+    placeBand(backRow, 0.36, 0.05, hasFront ? 0.56 : 0.95);
+    placeBand(
+      frontRow,
+      sceneType === "indoor" ? 0.84 : 0.72,
+      hasBack ? 0.58 : 0.08,
+      0.95
+    );
 
     const fitsTerrain = usedAreaM2 <= terrainAreaM2 * 0.92 && !overflow;
     if (!fitsTerrain) {
