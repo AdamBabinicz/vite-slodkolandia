@@ -551,15 +551,39 @@ export function renderFloorPlanScene(opts: {
       ctx.strokeStyle = isCol ? "#ef4444" : isSel ? "#10b981" : isDark ? "#38bdf8" : "#0284c7";
       ctx.stroke();
 
-      // Strzałka wejścia na dole
-      const doorW = Math.max(18, w * 0.22);
+      // Strzałka wejścia zgodnie z wybraną stroną działki
+      const tentEnt = layoutContext?.entrance ?? "bottom";
+      const doorW = Math.max(16, Math.min(w * 0.6, w * 0.22));
+      const doorH = Math.max(16, Math.min(h * 0.6, h * 0.22));
       ctx.fillStyle = isDark ? "#0f172a" : "#ffffff";
-      ctx.fillRect(x + w / 2 - doorW / 2, y + h - 3, doorW, 6);
+      if (tentEnt === "top") {
+        ctx.fillRect(x + w / 2 - doorW / 2, y - 3, doorW, 6);
+      } else if (tentEnt === "left") {
+        ctx.fillRect(x - 3, y + h / 2 - doorH / 2, 6, doorH);
+      } else if (tentEnt === "right") {
+        ctx.fillRect(x + w - 3, y + h / 2 - doorH / 2, 6, doorH);
+      } else {
+        ctx.fillRect(x + w / 2 - doorW / 2, y + h - 3, doorW, 6);
+      }
       ctx.fillStyle = isCol ? "#ef4444" : isSel ? "#10b981" : isDark ? "#38bdf8" : "#0284c7";
       ctx.beginPath();
-      ctx.moveTo(x + w / 2, y + h + 9);
-      ctx.lineTo(x + w / 2 - 6, y + h + 1);
-      ctx.lineTo(x + w / 2 + 6, y + h + 1);
+      if (tentEnt === "top") {
+        ctx.moveTo(x + w / 2, y - 9);
+        ctx.lineTo(x + w / 2 - 6, y - 1);
+        ctx.lineTo(x + w / 2 + 6, y - 1);
+      } else if (tentEnt === "left") {
+        ctx.moveTo(x - 9, y + h / 2);
+        ctx.lineTo(x - 1, y + h / 2 - 6);
+        ctx.lineTo(x - 1, y + h / 2 + 6);
+      } else if (tentEnt === "right") {
+        ctx.moveTo(x + w + 9, y + h / 2);
+        ctx.lineTo(x + w + 1, y + h / 2 - 6);
+        ctx.lineTo(x + w + 1, y + h / 2 + 6);
+      } else {
+        ctx.moveTo(x + w / 2, y + h + 9);
+        ctx.lineTo(x + w / 2 - 6, y + h + 1);
+        ctx.lineTo(x + w / 2 + 6, y + h + 1);
+      }
       ctx.closePath();
       ctx.fill();
     } else if (item.renderKind === "inflatable") {
@@ -713,28 +737,47 @@ export function renderFloorPlanScene(opts: {
     ctx.restore();
   }
 
-  // 5b. Znaczniki wejscia i punktu zasilania (v2)
+  // 5b. Znaczniki wejścia i punktu zasilania (odsunięte od linijek i siebie)
   if (layoutContext) {
+    ctx.save();
+    ctx.font = "700 10px Inter, system-ui, sans-serif";
+    const entText = texts.entrance;
+    const pwrText = texts.power;
+    const etw = ctx.measureText(entText).width + 14;
+    const ptw = ctx.measureText(pwrText).width + 12;
+    const eth = 20;
+    const pth = 18;
+
     const entPos: Record<LayoutContext["entrance"], [number, number]> = {
-      bottom: [m.ox + m.pw * 0.5, m.oy + m.ph],
-      top: [m.ox + m.pw * 0.5, m.oy],
-      left: [m.ox, m.oy + m.ph * 0.5],
-      right: [m.ox + m.pw, m.oy + m.ph * 0.5],
+      bottom: [m.ox + m.pw * 0.5, m.oy + m.ph + 12],
+      top: [m.ox + m.pw * 0.5, m.oy + 14],
+      left: [m.ox + etw / 2 + 4, m.oy + m.ph * 0.5],
+      right: [m.ox + m.pw - etw / 2 - 4, m.oy + m.ph * 0.5],
     };
     const pwrPos: Record<LayoutContext["powerCorner"], [number, number]> = {
-      left: [m.ox, m.oy + m.ph * 0.22],
-      right: [m.ox + m.pw, m.oy + m.ph * 0.22],
-      top: [m.ox + m.pw * 0.22, m.oy],
-      bottom: [m.ox + m.pw * 0.22, m.oy + m.ph],
+      left: [m.ox + ptw / 2 + 4, m.oy + Math.max(13, m.ph * 0.22)],
+      right: [m.ox + m.pw - ptw / 2 - 4, m.oy + Math.max(13, m.ph * 0.22)],
+      top: [m.ox + Math.max(ptw / 2 + 4, m.pw * 0.22), m.oy + 13],
+      bottom: [m.ox + Math.max(ptw / 2 + 4, m.pw * 0.22), m.oy + m.ph + 12],
     };
     const [ex, ey] = entPos[layoutContext.entrance];
-    const [px, py] = pwrPos[layoutContext.powerCorner];
+    let [px, py] = pwrPos[layoutContext.powerCorner];
 
-    ctx.save();
-    const entText = texts.entrance;
-    ctx.font = "700 10px Inter, system-ui, sans-serif";
-    const etw = ctx.measureText(entText).width + 14;
-    roundRectPath(ctx, ex - etw / 2, ey - 10, etw, 20, 6);
+    // Rozsuń znaczniki, jeśli leżą na tej samej krawędzi i nachodzą na siebie
+    const overlapX = Math.abs(px - ex) < (etw + ptw) / 2 + 6;
+    const overlapY = Math.abs(py - ey) < (eth + pth) / 2 + 4;
+    if (overlapX && overlapY) {
+      if (layoutContext.powerCorner === "left" || layoutContext.powerCorner === "right") {
+        py = Math.max(m.oy + pth / 2 + 4, ey - eth / 2 - pth / 2 - 6);
+        if (Math.abs(py - ey) < (eth + pth) / 2 + 4) {
+          py = Math.min(m.oy + m.ph - pth / 2 - 4, ey + eth / 2 + pth / 2 + 6);
+        }
+      } else {
+        px = Math.max(m.ox + ptw / 2 + 4, ex - etw / 2 - ptw / 2 - 8);
+      }
+    }
+
+    roundRectPath(ctx, ex - etw / 2, ey - eth / 2, etw, eth, 6);
     ctx.fillStyle = "#059669";
     ctx.fill();
     ctx.strokeStyle = "#ffffff";
@@ -745,9 +788,7 @@ export function renderFloorPlanScene(opts: {
     ctx.textBaseline = "middle";
     ctx.fillText(entText, ex, ey + 0.5);
 
-    const pwrText = texts.power;
-    const ptw = ctx.measureText(pwrText).width + 12;
-    roundRectPath(ctx, px - ptw / 2, py - 9, ptw, 18, 6);
+    roundRectPath(ctx, px - ptw / 2, py - pth / 2, ptw, pth, 6);
     ctx.fillStyle = "#d97706";
     ctx.fill();
     ctx.strokeStyle = "#ffffff";
