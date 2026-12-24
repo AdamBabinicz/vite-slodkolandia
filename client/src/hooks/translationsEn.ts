@@ -909,6 +909,7 @@ export const enTranslations: Record<string, string> = {
     "configurator.step2.sceneOutdoor": "AI detected: Outdoor ({pct}%).",
     "configurator.step2.sceneIndoor": "AI detected: Indoor ({pct}%).",
     "configurator.step2.sceneUncertain": "AI scene check: mixed / uncertain (continue normally).",
+    "configurator.step2.sceneUnavailable": "Automatic AI photo analysis is unavailable (you can continue normally — your photo will still be attached to the plan).",
     "configurator.step2.widthLabel": "Available width (meters) *",
     "configurator.step2.depthLabel": "Available depth (meters) *",
     "configurator.step2.invalidDims": "Enter valid dimensions ({min}–{max} m).",

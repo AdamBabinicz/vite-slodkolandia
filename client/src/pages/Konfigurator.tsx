@@ -204,6 +204,7 @@ export default function Konfigurator() {
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [photoScene, setPhotoScene] = useState<{ label: "indoor" | "outdoor" | "uncertain"; indoorPct: number; outdoorPct: number } | null>(() => cachedWizardPhotoScene);
   const [photoSceneLoading, setPhotoSceneLoading] = useState(false);
+  const [photoSceneFailed, setPhotoSceneFailed] = useState(false);
   const sceneRunIdRef = useRef(0);
   const [fitError, setFitError] = useState<string | null>(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
@@ -378,6 +379,7 @@ export default function Konfigurator() {
         });
         setPhotoError(null);
         setPhotoScene(null);
+        setPhotoSceneFailed(false);
         setPhotoSceneLoading(true);
         const sRunId = ++sceneRunIdRef.current;
         void import("@/lib/sceneClassifier")
@@ -389,6 +391,7 @@ export default function Konfigurator() {
           .catch(() => {
             if (sceneRunIdRef.current !== sRunId) return;
             setPhotoScene(null);
+            setPhotoSceneFailed(true);
           })
           .finally(() => {
             if (sceneRunIdRef.current !== sRunId) return;
@@ -1254,6 +1257,14 @@ export default function Konfigurator() {
                   </div>
                 );
               })()}
+              {photo && !photoSceneLoading && !photoScene && photoSceneFailed && (
+                <div
+                  role="status"
+                  className="rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60 p-3 text-xs text-slate-700 dark:text-slate-300"
+                >
+                  {t("configurator.step2.sceneUnavailable")}
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">

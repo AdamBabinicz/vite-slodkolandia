@@ -917,6 +917,7 @@ export const plTranslations: Record<string, string> = {
     "configurator.step2.sceneOutdoor": "AI rozpoznało: Plener ({pct}%).",
     "configurator.step2.sceneIndoor": "AI rozpoznało: Wnętrze ({pct}%).",
     "configurator.step2.sceneUncertain": "AI: typ otoczenia niepewny / mieszany (możesz kontynuować).",
+    "configurator.step2.sceneUnavailable": "Automatyczna analiza zdjęcia AI jest niedostępna (możesz kontynuować — zdjęcie zostanie dołączone do planu).",
     "configurator.step2.widthLabel": "Dostępna szerokość terenu [m] *",
     "configurator.step2.depthLabel": "Dostępna głębokość terenu [m] *",
     "configurator.step2.invalidDims": "Podaj poprawne wymiary terenu ({min}–{max} m).",
