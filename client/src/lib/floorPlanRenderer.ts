@@ -463,7 +463,7 @@ export function renderFloorPlanScene(opts: {
 
   // Przypisanie stołów i krzeseł do namiotów
   const tents = items.filter((it) => it.renderKind === "tent");
-  const tentCapacity = (it: PlacedItem) => (it.depthM >= 9 ? { t: 8, c: 60 } : { t: 4, c: 30 });
+  const tentCapacity = (it: PlacedItem) => (Math.max(it.widthM, it.depthM) >= 9 ? { t: 8, c: 60 } : { t: 4, c: 30 });
   let remTables = interior.tableCount;
   let remChairs = interior.chairCount;
   const tentAlloc = new Map<string, { t: number; c: number }>();
