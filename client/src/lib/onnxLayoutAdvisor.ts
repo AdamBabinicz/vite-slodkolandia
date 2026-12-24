@@ -360,6 +360,15 @@ export async function planWithOnnxLayoutAdvisor(
       }
     }
 
+    const hasCapacityOrFitWarning = base.warnings.some(
+      (w) =>
+        w.code === "TABLES_EXCEED_TENT" ||
+        w.code === "CHAIRS_EXCEED_TENT" ||
+        w.code === "OVERFLOW_ITEMS" ||
+        w.code === "TERRAIN_TOO_SMALL"
+    );
+    const hideQuality = hasPhysicalIssue || hasCapacityOrFitWarning;
+
     const rawLayoutScore =
       qualityData && Number.isFinite(Number(qualityData[0]))
         ? Math.round(clamp(Number(qualityData[0]), 0, 1) * 100)
@@ -373,8 +382,8 @@ export async function planWithOnnxLayoutAdvisor(
       ...base,
       placed: resolved,
       advisorMode: "onnx",
-      layoutScore: hasPhysicalIssue ? undefined : rawLayoutScore,
-      fitProb: hasPhysicalIssue ? undefined : rawFitProb,
+      layoutScore: hideQuality ? undefined : rawLayoutScore,
+      fitProb: hideQuality ? undefined : rawFitProb,
       context,
     };
   } catch (err) {
